@@ -223,6 +223,9 @@ class ShizukuClient(private val ctx: Context) {
 
     companion object {
         private const val REQUEST_CODE = 0xCA11
-        private const val USER_SERVICE_VERSION = 12
+
+        // One source of truth: the version the daemon reports. A hand-copied
+        // number here once drifted and made every daemon look stale.
+        const val USER_SERVICE_VERSION = dev.lyo.callrec.userservice.BuildConfig.VERSION_CODE_USERSERVICE
     }
 }

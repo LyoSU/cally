@@ -4,6 +4,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- Recording didn't start at all in 0.6.0-beta.1 and beta.2: the app treated its own recorder as outdated and kept restarting it, leaving extra recorder processes behind.
+
 ## [0.6.0-beta.2] — 2026-12-14
 
 ### Added
