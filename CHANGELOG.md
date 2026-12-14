@@ -4,24 +4,35 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0-beta.1] — 2026-12-14
+
 ### Added
-- **English locale.** The remaining UI strings hardcoded in Kotlin (onboarding permissions, sample rate, waveform caption, tone/non-speech labels, "Me"/"Other party", seconds) moved into resources; date formats now follow the device locale instead of a hardcoded `uk`; `locale_config.xml` now lists `en` and `uk`.
+- English UI, now the default language. Ukrainian stays available and is picked automatically on Ukrainian devices (#44, thanks @Claydoesnotplay).
+- Choose where recordings are saved (Settings → Recordings folder), with an optional one-time move of existing recordings. Folders that can't be written to properly, such as some cloud folders, fall back to the app's own folder (#12, #32, thanks @elphamale).
+- When a recording fails, the notification and the home screen say why, in plain words.
 
 ### Changed
-- **English is now the default UI language** (`values/`); Ukrainian remains available (`values-uk/`). Devices set to any language other than Ukrainian now fall back to English instead of Ukrainian.
-- **Toolchain upgrade: Gradle 8.11.1 → 9.6.1, AGP 8.9.1 → 9.3.1, Kotlin 2.1.20 → 2.3.21, KSP → 2.3.10, compileSdk 36 → 37** ([#25](https://github.com/LyoSU/cally/pull/25), [#22](https://github.com/LyoSU/cally/pull/22), [#20](https://github.com/LyoSU/cally/pull/20), [#17](https://github.com/LyoSU/cally/pull/17), [#6](https://github.com/LyoSU/cally/pull/6), landed as one batch because none of them build on their own). Along with it: `core-ktx` 1.19.0, `lifecycle` 2.11.0, `media` 1.8.0, coroutines 1.11.0, serialization 1.11.0. This required removing the `org.jetbrains.kotlin.android` plugin from every module (AGP 9 has built-in Kotlin support and fails on apply), removing the deleted `android.defaults.buildfeatures.buildconfig` property, and dropping the `-Xjvm-default=all` and `-Xcontext-receivers` compiler flags (both deprecated in Kotlin 2.2+, neither was needed: the project has no `context(...)` anywhere). `targetSdk` deliberately stays at 36: raising the target API changes runtime behavior and has to ship separately, with on-device testing.
+- Recording starts once the call is answered. Before, a slowly answered call was probed while still ringing, which could lock the phone into mic-only recording.
+- A method that records silence is only blacklisted when another method in the same call proves the call audio was live, and old blacklist entries expire after 20 good calls or 30 days.
+- A quiet track is kept instead of deleted.
+- Transcript titles follow the app language.
+- Shorter, plainer text across the app.
+- Toolchain: AGP 9.5.1, Gradle 9.8.2, Kotlin 2.4.21, KSP 2.3.13, compileSdk 37, Compose BOM 2026.09.00, Room 2.8.5. `targetSdk` stays at 36.
 
 ### Fixed
--
-
-### Security
--
-
-### Removed
--
-
-### Deprecated
--
+- A call that ended while recording was starting could leave the recorder stuck until the app was restarted.
+- A full disk or an encoder error crashed the app mid-call and lost both tracks.
+- The recorder didn't recover after Shizuku or its service died, or after an app update.
+- After Android restarted the service, it could start a recording with no call.
+- Play/pause in the playback notification crashed the app.
+- The first recording after a cold start ignored the chosen folder and format.
+- Two recordings could get the same ID, and the newer one overwrote the older one's notes and transcript.
+- Sharing or transcribing a long call could run out of memory; mixes made at a non-default sample rate played at the wrong speed.
+- Transcription broke on some provider error responses and on JSON wrapped in text.
+- Onboarding couldn't be finished on Android 12.
+- Swiping a recording away sometimes didn't delete it.
+- Typing in the transcription settings could drop characters.
+- The caller's number was taken from the wrong call-log entry during call waiting.
 
 ## [0.5.1] — 2026-08-15
 
@@ -176,7 +187,8 @@ First public release. MVP scaffold.
 - A Bluetooth headset during a call may break recording on some HALs.
 - Samsung One UI 5.1+ needs a fallback to MIC-only strategies: VOICE_* from the shell UID returns silence.
 
-[Unreleased]: https://github.com/LyoSU/cally/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.1...HEAD
+[0.6.0-beta.1]: https://github.com/LyoSU/cally/compare/v0.5.1...v0.6.0-beta.1
 [0.5.1]: https://github.com/LyoSU/cally/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/LyoSU/cally/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/LyoSU/cally/compare/v0.4.0...v0.4.1
