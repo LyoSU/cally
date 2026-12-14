@@ -1,45 +1,45 @@
 ---
 name: Device coverage report
-about: Я протестував на новому пристрої — внесу результат у device matrix
+about: I tested on a new device and want to add the result to the device matrix
 title: 'device: '
 labels: device-coverage
 assignees: ''
 
 ---
 
-## Пристрій
+## Device
 
 - **Manufacturer/Model:** <!-- e.g. Samsung Galaxy S24 Ultra -->
 - **Android:** <!-- e.g. 14 (One UI 6.1) -->
 - **Security patch:** <!-- e.g. 2026-04 -->
 - **Build.FINGERPRINT:** <!-- adb shell getprop ro.build.fingerprint -->
 
-## Результат
+## Result
 
-- **Стратегія, що спрацювала:** <!-- DualUplinkDownlink / DualMicDownlink / SingleVoiceCallStereo / SingleVoiceCallMono / SingleMic -->
-- **Шкала результату:** <!-- ✅ обидві сторони / ⚠️ дисбаланс / 🟥 MIC-only / ❌ crash -->
-- **Uplink RMS (приблизно):** <!-- з Settings → Debug -->
-- **Downlink RMS (приблизно):**
-- **Чи стабільний на 5+ дзвінках поспіль:** <!-- так / ні / не тестував -->
+- **Strategy that worked:** <!-- DualUplinkDownlink / DualMicDownlink / SingleVoiceCallStereo / SingleVoiceCallMono / SingleMic -->
+- **Result scale:** <!-- ✅ both sides / ⚠️ imbalance / 🟥 MIC-only / ❌ crash -->
+- **Uplink RMS (approx.):** <!-- from Settings → Debug -->
+- **Downlink RMS (approx.):**
+- **Stable over 5+ calls in a row:** <!-- yes / no / not tested -->
 
-## Сценарії
+## Scenarios
 
-- [ ] Звичайний дзвінок (cellular voice)
-- [ ] З BT-гарнітурою під час дзвінка
-- [ ] З speakerphone toggle
-- [ ] Перемикання SIM 1↔2 під час дзвінка
-- [ ] Довгий дзвінок (10+ хв)
+- [ ] Regular call (cellular voice)
+- [ ] With a BT headset during the call
+- [ ] With speakerphone toggle
+- [ ] Switching SIM 1↔2 during the call
+- [ ] Long call (10+ min)
 
-## Зразок аудіо (опційно)
+## Audio sample (optional)
 
-<!-- 10-20 сек тестового дзвінка самому собі (другою SIM/SIP), щоб ми могли почути якість.
-     НЕ викладайте справжні розмови з третіми сторонами без їх згоди. -->
+<!-- 10-20 s of a test call to yourself (second SIM/SIP), so we can hear the quality.
+     Do NOT upload real conversations with third parties without their consent. -->
 
-## Нотатки
+## Notes
 
-<!-- Особливості HAL, специфіка vendor'а, recurring quirks -->
+<!-- HAL quirks, vendor specifics, recurring issues -->
 
-## Чекліст
+## Checklist
 
-- [ ] Я готовий додати рядок у [`docs/device-matrix.md`](../../docs/device-matrix.md) через PR (або хочу щоб maintainer додав сам)
-- [ ] Прибрав з логів / аудіо чутливу інформацію
+- [ ] I'm ready to add a row to [`docs/device-matrix.md`](../../docs/device-matrix.md) via PR (or I'd like a maintainer to add it)
+- [ ] I removed sensitive information from logs / audio

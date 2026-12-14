@@ -1,80 +1,80 @@
 # Contributing to cally
 
-Дякую за бажання допомогти. Цей документ — як долучитися без зайвих кіл.
+Thanks for wanting to help. This document explains how to get involved without going in circles.
 
-> **Українська спільнота:** все рідною — issues, PRs, комміти. Англійська теж окей якщо вам зручніше.
+> **Language:** issues, PRs and commits are welcome in English or Ukrainian.
 
-## Що корисно прямо зараз
+## What helps most right now
 
-Найбільший дефіцит — **device coverage**. Ми тестували на обмеженій кількості Pixel/Samsung; обхід чутливий до vendor HAL. Якщо ви маєте телефон поза `docs/device-matrix.md` — `./gradlew installDebug`, зробіть тестовий дзвінок, і повідомте у issue:
+The biggest gap is **device coverage**. We've tested on a limited set of Pixel/Samsung devices; the bypass is sensitive to the vendor HAL. If you have a phone not listed in `docs/device-matrix.md`, run `./gradlew installDebug`, make a test call, and report in an issue:
 
 - `Build.MANUFACTURER`, `Build.MODEL`, `Build.FINGERPRINT`
-- Версія Android, патч-рівень
-- Яка з 5 strategies спрацювала (видно у Settings → Debug, або в logcat `RecorderController`)
-- Чи був передзвінок з гудками, BT-гарнітурою, перемиканням SIM
-- Sample uplink/downlink WAV (10-20 сек, можна з тестового дзвінка самому собі)
+- Android version, patch level
+- Which of the 5 strategies worked (shown in Settings → Debug, or in logcat `RecorderController`)
+- Whether the call involved ringback tones, a BT headset, or SIM switching
+- A sample uplink/downlink WAV (10-20 s; a test call to yourself is fine)
 
-Внеси результат у `docs/device-matrix.md` і відкрий PR.
+Add the result to `docs/device-matrix.md` and open a PR.
 
-## Інші бажані напрямки
+## Other wanted areas
 
-- **i18n** — англомовна локаль (`values-en/strings.xml`). Більш екзотичні мови теж welcome.
-- **SAF integration** — `OpenDocumentTree` + `MediaStore` mirror.
-- **Encrypted vault** — AES-GCM шифрування записів за PIN/biometric.
-- **Дизайн** — додаток зараз функціональний; UX-критика і Material 3 Expressive вилизування цінне.
+- **i18n**: more locales beyond English and Ukrainian are welcome.
+- **SAF integration**: `OpenDocumentTree` + `MediaStore` mirror.
+- **Encrypted vault**: AES-GCM encryption of recordings behind PIN/biometric.
+- **Design**: the app is functional; UX critique and Material 3 Expressive polish are valuable.
 
 ## Workflow
 
 1. Fork → branch (`feat/xyz`, `fix/xyz`, `docs/xyz`).
-2. Маленькі логічні комміти (Conventional Commits заохочується: `feat(playback):`, `fix:`, `docs:`).
-3. PR проти `main`. Опишіть чому, не що (диф і так видно).
-4. Лінк на issue якщо є.
-5. **Якщо PR змінює user-visible behavior — оновіть `## [Unreleased]` секцію `CHANGELOG.md`.** Це обов'язково. Деталі правил версіонування і релізів — у [`RELEASING.md`](RELEASING.md).
-6. CI має пройти (lint + unit tests + assembleDebug).
+2. Small, logical commits (Conventional Commits encouraged: `feat(playback):`, `fix:`, `docs:`).
+3. PR against `main`. Explain why, not what (the diff shows that).
+4. Link the issue if there is one.
+5. **If the PR changes user-visible behavior, update the `## [Unreleased]` section of `CHANGELOG.md`.** This is mandatory. Versioning and release rules are in [`RELEASING.md`](RELEASING.md).
+6. CI must pass (lint + unit tests + assembleDebug).
 
-## Релізи і версіонування
+## Releases and versioning
 
-Ці правила — для maintainer'ів, але важливі і для контриб'юторів (щоб PR не блокувався при підготовці релізу):
+These rules are for maintainers, but contributors should know them too, so PRs don't get blocked during release prep:
 
-- **Кожен release-білд → +1 до `versionCode`** (Android відмовиться upgrade'нути APK з тим самим versionCode).
-- **Зміни в `IRecorderService.aidl`, `AudioRecorderJob` pump-логіці, `verifyCaller()`, `WrappedShellContext`, `HiddenApiBootstrap` → +1 до `userServiceVersion`.** Інакше Shizuku daemon з `daemon=true` не respawniться, і AIDL transactions не матчаться → silent failure у користувача.
-- Повна матриця і pre-flight checklist — [`RELEASING.md`](RELEASING.md).
+- **Every release build → +1 to `versionCode`** (Android refuses to upgrade an APK with the same versionCode).
+- **Changes to `IRecorderService.aidl`, `AudioRecorderJob` pump logic, `verifyCaller()`, `WrappedShellContext`, `HiddenApiBootstrap` → +1 to `userServiceVersion`.** Otherwise the Shizuku daemon with `daemon=true` won't respawn, AIDL transactions won't match, and the user gets a silent failure.
+- Full matrix and pre-flight checklist: [`RELEASING.md`](RELEASING.md).
 
-## Локальна збірка
+## Local build
 
 ```bash
-./gradlew :app:assembleDebug                  # APK у app/build/outputs/apk/debug/
+./gradlew :app:assembleDebug                  # APK in app/build/outputs/apk/debug/
 ./gradlew :app:lintDebug                      # AGP lint
-./gradlew test                                # unit тести
-./gradlew :app:connectedAndroidTest           # instrumented (потрібен пристрій)
+./gradlew test                                # unit tests
+./gradlew :app:connectedAndroidTest           # instrumented (needs a device)
 ```
 
-Підпис релізу опціональний для розробки — у `app/build.gradle.kts` блок `signingConfigs.release` активується тільки якщо є `keystore.properties` у корені проекту. Інструкція — у README.
+Release signing is optional for development: the `signingConfigs.release` block in `app/build.gradle.kts` activates only if `keystore.properties` exists in the project root. Instructions are in the README.
 
 ## Code style
 
-- Kotlin official code style (`kotlin.code.style=official` у `gradle.properties`).
-- Лінт-warning'и не зупиняють збірку (`warningsAsErrors=false`), але не плодимо нові.
-- Без коментарів-самоописів; коментар має пояснювати **чому**, не **що**. Якщо коментар повторює назву функції — видаліть.
-- Public API → KDoc, internal → можна без.
+- Kotlin official code style (`kotlin.code.style=official` in `gradle.properties`).
+- Lint warnings don't fail the build (`warningsAsErrors=false`), but don't add new ones.
+- No self-describing comments: a comment should explain **why**, not **what**. If a comment repeats the function name, delete it.
+- Public API → KDoc; internal code can go without.
 
-## Поведінка у спільноті
+## Community conduct
 
-[Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1) — тут.
+See the [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
 
-## Безпекові репорти
+## Security reports
 
-Не у публічних issues — див. [SECURITY.md](SECURITY.md).
+Not in public issues; see [SECURITY.md](SECURITY.md).
 
-## Ще документація
+## More documentation
 
-- [`PRIVACY.md`](PRIVACY.md) — точний perimeter обробки даних.
-- [`docs/architecture.md`](docs/architecture.md) — публічний overview архітектури.
-- [`docs/threat-model.md`](docs/threat-model.md) — від чого захищаємо, від чого ні.
-- [`docs/device-matrix.md`](docs/device-matrix.md) — реальні результати на конкретних пристроях.
-- [`RELEASING.md`](RELEASING.md) — обов'язкові правила релізного процесу і версіонування.
-- [`CLAUDE.md`](CLAUDE.md) — інструкції для AI-агентів, що працюють з кодом.
+- [`PRIVACY.md`](PRIVACY.md): the exact data-handling perimeter.
+- [`docs/architecture.md`](docs/architecture.md): public architecture overview.
+- [`docs/threat-model.md`](docs/threat-model.md): what we protect against, and what we don't.
+- [`docs/device-matrix.md`](docs/device-matrix.md): real results on specific devices.
+- [`RELEASING.md`](RELEASING.md): mandatory release process and versioning rules.
+- [`CLAUDE.md`](CLAUDE.md): instructions for AI agents working on the code.
 
-## Ліцензія
+## License
 
-Усі контрибуції — під GPL-3.0-or-later (як решта коду). Submitting PR = згода на цю ліцензію без додаткового CLA.
+All contributions are under GPL-3.0-or-later (like the rest of the code). Submitting a PR means agreeing to this license; no additional CLA.

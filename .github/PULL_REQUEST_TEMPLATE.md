@@ -1,35 +1,35 @@
 <!--
-Дякуємо за PR. Чекліст нижче — щоб ми не питали базові речі коментарями.
-Якщо щось не релевантне — просто закресли або видали.
+Thanks for the PR. The checklist below saves us from asking basic questions in comments.
+If something isn't relevant, strike it through or delete it.
 -->
 
-## Що змінилось
+## What changed
 
-<!-- Короткий опис: чому, не що (диф і так видно) -->
+<!-- Short description: why, not what (the diff shows that) -->
 
-## Тип зміни
+## Type of change
 
 - [ ] Bug fix
-- [ ] Нова фіча
-- [ ] Breaking change (зміна публічного UI / behavior / data format)
-- [ ] Зміна `IRecorderService.aidl` / `AudioRecorderJob` / `verifyCaller()` / `WrappedShellContext` (потребує bump `userServiceVersion`)
-- [ ] Документація / тести / CI / build infra
-- [ ] Refactor без зміни поведінки
+- [ ] New feature
+- [ ] Breaking change (change to public UI / behavior / data format)
+- [ ] Change to `IRecorderService.aidl` / `AudioRecorderJob` / `verifyCaller()` / `WrappedShellContext` (requires a `userServiceVersion` bump)
+- [ ] Documentation / tests / CI / build infra
+- [ ] Refactor with no behavior change
 
-## Чекліст
+## Checklist
 
-- [ ] Я прочитав [`CONTRIBUTING.md`](../CONTRIBUTING.md)
-- [ ] Тести проходять локально (`./gradlew test`)
-- [ ] Lint проходить (`./gradlew lintDebug`)
-- [ ] Я оновив `## [Unreleased]` секцію у [`CHANGELOG.md`](../CHANGELOG.md) (якщо зміна user-visible)
-- [ ] Якщо змінено AIDL / pump / verify / WrappedShellContext — bump `userServiceVersion` у `userservice/build.gradle.kts` (див. [`RELEASING.md`](../RELEASING.md))
-- [ ] Якщо це зміна device coverage — оновлено `docs/device-matrix.md`
-- [ ] Без emoji у коді, без коментарів-самоописів (див. CONTRIBUTING)
+- [ ] I've read [`CONTRIBUTING.md`](../CONTRIBUTING.md)
+- [ ] Tests pass locally (`./gradlew test`)
+- [ ] Lint passes (`./gradlew lintDebug`)
+- [ ] I've updated the `## [Unreleased]` section in [`CHANGELOG.md`](../CHANGELOG.md) (if the change is user-visible)
+- [ ] If AIDL / pump / verify / WrappedShellContext changed: bumped `userServiceVersion` in `userservice/build.gradle.kts` (see [`RELEASING.md`](../RELEASING.md))
+- [ ] If this changes device coverage: updated `docs/device-matrix.md`
+- [ ] No emoji in code, no self-describing comments (see CONTRIBUTING)
 
-## Тестував на
+## Tested on
 
-<!-- Pixel 7 / Samsung S22 / etc. — обов'язково для змін у `:userservice` -->
+<!-- Pixel 7 / Samsung S22 / etc. Required for changes in `:userservice` -->
 
-## Пов'язані issue / discussions
+## Related issues / discussions
 
 <!-- Closes #123 / Refs #456 -->

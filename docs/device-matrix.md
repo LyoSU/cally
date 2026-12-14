@@ -1,39 +1,39 @@
 # Device compatibility matrix
 
-Реальні результати тестів запису на конкретних пристроях. Заповнюйте через PR (див. [CONTRIBUTING.md](../CONTRIBUTING.md) → «Що корисно прямо зараз»).
+Real recording test results on specific devices. Contribute via PR (see [CONTRIBUTING.md](../CONTRIBUTING.md) → "What helps most right now").
 
-## Шкала результату
+## Result scale
 
-- ✅ — обидві сторони чути на достатньому рівні (uplink RMS > -40 dBFS, downlink RMS > -40 dBFS), без crash
-- ⚠️ — пишеться, але одна зі сторін тиха або з артефактами
-- 🟥 — fallback пройшов до MIC-only, downlink відсутній
-- ❌ — `STATE_UNINITIALIZED` / SecurityException / падіння
+- ✅ — both sides audible at a sufficient level (uplink RMS > -40 dBFS, downlink RMS > -40 dBFS), no crash
+- ⚠️ — records, but one side is quiet or has artifacts
+- 🟥 — fallback went down to MIC-only, no downlink
+- ❌ — `STATE_UNINITIALIZED` / SecurityException / crash
 
 ## Pixel
 
-| Пристрій | Android | Patch | Стратегія | Результат | Нотатки |
+| Device | Android | Patch | Strategy | Result | Notes |
 |---|---|---|---|---|---|
-| _додайте свій_ | | | | | |
+| _add yours_ | | | | | |
 
 ## Samsung
 
-| Пристрій | Android / One UI | Patch | Стратегія | Результат | Нотатки |
+| Device | Android / One UI | Patch | Strategy | Result | Notes |
 |---|---|---|---|---|---|
-| _додайте свій_ | | | | | |
+| _add yours_ | | | | | |
 
-## Інші (Xiaomi, Nothing, OnePlus, Honor, ...)
+## Others (Xiaomi, Nothing, OnePlus, Honor, ...)
 
-| Пристрій | Android | Patch | Стратегія | Результат | Нотатки |
+| Device | Android | Patch | Strategy | Result | Notes |
 |---|---|---|---|---|---|
-| _додайте свій_ | | | | | |
+| _add yours_ | | | | | |
 
-## Як заповнювати
+## How to contribute a row
 
-1. Установіть debug-білд: `./gradlew :app:installDebug`.
-2. Активуйте Shizuku, дайте дозвіл.
-3. Зробіть тестовий дзвінок самому собі (на іншу SIM/SIP-номер).
-4. У додатку → Settings → Debug подивіться яка стратегія застосувалася (або в logcat: `adb logcat -s RecorderController`).
-5. Прослухайте обидві доріжки у плеєрі — оцініть рівень.
-6. Внесіть рядок у відповідну таблицю + опціонально приведіть `Build.FINGERPRINT` у нотатках.
+1. Install the debug build: `./gradlew :app:installDebug`.
+2. Start Shizuku and grant the permission.
+3. Make a test call to yourself (to another SIM / SIP number).
+4. In the app, open Settings → Debug to see which strategy was used (or in logcat: `adb logcat -s RecorderController`).
+5. Listen to both tracks in the player and judge the level.
+6. Add a row to the matching table, optionally with `Build.FINGERPRINT` in the notes.
 
-Повна репродукування формату: `Build.MANUFACTURER` / `Build.MODEL` (Android `Build.VERSION.RELEASE`, патч `Build.VERSION.SECURITY_PATCH`), стратегія з `RecorderController` (наприклад `DualUplinkDownlink`), результат за шкалою вище.
+Full format for reproducibility: `Build.MANUFACTURER` / `Build.MODEL` (Android `Build.VERSION.RELEASE`, patch `Build.VERSION.SECURITY_PATCH`), the strategy from `RecorderController` (e.g. `DualUplinkDownlink`), and the result on the scale above.

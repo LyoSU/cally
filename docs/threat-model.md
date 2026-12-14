@@ -1,119 +1,119 @@
 # Threat model
 
-Цей документ — про те, від чого cally захищає, від чого **не захищає**, і чому. Privacy-tool без чіткого threat model = false sense of security.
+This document covers what cally protects against, what it **doesn't** protect against, and why. A privacy tool without a clear threat model is a false sense of security.
 
-## Цільова аудиторія (хто типовий користувач)
+## Target audience (who the typical user is)
 
-Three personas, що визначають design trade-offs:
+Three personas that drive the design trade-offs:
 
-1. **Privacy-conscious individual** — хоче зберегти свої розмови (медичні консультації, банківські переговори, договірні домовленості усно). Не довіряє Google native call recording. Не може / не хоче рутувати телефон.
-2. **Журналіст / дослідник у воєнний час** — потребує evidence-grade записи інтерв'ю / комунікацій з джерелами. Загроза — RU/BY surveillance, withdraw запитів від influence-операцій, hardware compromise.
-3. **Юрист / consultant** — потребує chain-of-custody-friendly записи переговорів для подальшого використання у судовій справі. Загроза — tampering, plausible deniability, корупційний тиск.
+1. **Privacy-conscious individual**: wants to keep their own conversations (medical consultations, bank negotiations, verbal contract agreements). Doesn't trust Google's native call recording. Can't or won't root their phone.
+2. **Journalist / researcher in wartime**: needs evidence-grade recordings of interviews and communications with sources. Threats: RU/BY surveillance, pressure from influence operations to withdraw requests, hardware compromise.
+3. **Lawyer / consultant**: needs chain-of-custody-friendly recordings of negotiations for later use in court. Threats: tampering, plausible deniability, corrupt pressure.
 
-## Threat actors і їх можливості
+## Threat actors and their capabilities
 
-### T1. Скорпорейтні surveillance (Google, Meta, etc.)
+### T1. Corporate surveillance (Google, Meta, etc.)
 
-**Можливості:** Google контролює AOSP, Pixel firmware, Phone app, Play Services, Android update channel.
+**Capabilities:** Google controls AOSP, Pixel firmware, the Phone app, Play Services and the Android update channel.
 
-**Що ми робимо проти:**
-- Не використовуємо Google services. Жодного Firebase / Crashlytics / Play Services API.
-- Не на Play Store (не дамо Google можливість banning + видалення з пристроїв через Play Protect).
-- HTTPS only для STT (не зливаємо bearer-token незашифровано).
-- AudioRecord створюється не через Phone app — мінімізуємо шлях, де Google може hook'нутись.
+**What we do about it:**
+- No Google services. No Firebase / Crashlytics / Play Services APIs.
+- Not on the Play Store (Google can't ban the app or remove it from devices via Play Protect).
+- HTTPS only for STT (the bearer token never travels unencrypted).
+- AudioRecord isn't created through the Phone app, minimizing the path where Google could hook in.
 
-**Що ми не робимо:**
-- Не захищаємо від Google Play Protect (якщо встановлено) marking app як «harmful» — користувач може мусити dismiss warning.
-- Не захищаємо від firmware-level capture з боку OEM (Samsung Knox, Xiaomi MIUI tracker, etc.).
-- Не захищаємо від breaking change з боку AOSP — наступне Android-оновлення може closed bypass.
+**What we don't do:**
+- No protection against Google Play Protect (if installed) flagging the app as "harmful"; the user may have to dismiss a warning.
+- No protection against firmware-level capture by the OEM (Samsung Knox, Xiaomi MIUI tracker, etc.).
+- No protection against breaking changes in AOSP: the next Android update may close the bypass.
 
-### T2. State-level adversary (RU, BY, ін. authoritarian regimes)
+### T2. State-level adversary (RU, BY, other authoritarian regimes)
 
-**Можливості:** legal compulsion of cloud providers, network-level traffic analysis, malware deployment targeting specific individuals.
+**Capabilities:** legal compulsion of cloud providers, network-level traffic analysis, malware deployment targeting specific individuals.
 
-**Що ми робимо проти:**
-- Audio stays on-device by default (без введення API key — нуль network).
-- Self-hosted endpoint опція — повністю усуває cloud залежність.
-- Backup-rules excludes — нема cloud-replication через Google.
-- `verifyCaller()` + signing pin — не дозволяє іншому Shizuku-permitted додатку тихо bind'нутись до нашого daemon.
+**What we do about it:**
+- Audio stays on-device by default (no API key entered, zero network).
+- A self-hosted endpoint option removes the cloud dependency entirely.
+- Backup rules exclude data, so there's no cloud replication through Google.
+- `verifyCaller()` + signing pin stop another Shizuku-permitted app from quietly binding to our daemon.
 
-**Що ми не робимо:**
-- Не захищаємо від physical seizure з розблокованим телефоном (записи в app sandbox видимі через `pm list packages` + `/data/data/...`).
-- Не захищаємо від forensic image знятого з вимкнутого rooted телефона.
-- Не захищаємо від targeted malware на тому ж пристрої з root.
-- Не захищаємо від traffic analysis (timing/size) при cloud-транскрипції — pattern «дзвінок → за 5хв payload ~5MB на known endpoint» легко детектується passive observer'ом на мережі.
+**What we don't do:**
+- No protection against physical seizure of an unlocked phone (recordings in the app sandbox are visible via `pm list packages` + `/data/data/...`).
+- No protection against a forensic image taken from a powered-off rooted phone.
+- No protection against targeted malware with root on the same device.
+- No protection against traffic analysis (timing/size) during cloud transcription: the pattern "call → ~5 MB payload to a known endpoint 5 minutes later" is easy for a passive network observer to detect.
 
 ### T3. Jealous spouse / corporate espionage / targeted opportunist
 
-**Можливості:** physical access to unlocked phone for short period, social engineering, ADB exploitation.
+**Capabilities:** brief physical access to an unlocked phone, social engineering, ADB exploitation.
 
-**Що ми робимо проти:**
-- App-private storage — нероутова shell з sideload'нутого malware не дотягнеться до записів без явного доступу.
-- ADB backup disabled у `backup_rules.xml`.
-- Persistent recording notification (`setOngoing(true)`, `VISIBILITY_PUBLIC`) — не приховуємо факт активного запису.
+**What we do about it:**
+- App-private storage: a non-root shell from sideloaded malware can't reach recordings without explicit access.
+- ADB backup disabled in `backup_rules.xml`.
+- Persistent recording notification (`setOngoing(true)`, `VISIBILITY_PUBLIC`): we don't hide the fact that recording is active.
 
-**Що ми не робимо:**
-- Не лочимо додаток PIN'ом / biometric (планується у v0.x). Будь-хто з розблокованим телефоном може відкрити і прослухати.
-- Не шифруємо записи на диску — vault feature на roadmap, не у v0.1.0.
-- API ключ STT зберігається plaintext у DataStore (sandbox). Корінний adversary витягне.
+**What we don't do:**
+- No PIN / biometric app lock (planned for v0.x). Anyone with the unlocked phone can open the app and listen.
+- Recordings aren't encrypted on disk; the vault feature is on the roadmap, not in v0.1.0.
+- The STT API key is encrypted at rest with an Android Keystore-backed key (since v0.2.0), but an adversary with root on the device can still extract it.
 
-### T4. Сам користувач, що ловиться у all-party-consent юрисдикції
+### T4. The user themselves, caught in an all-party-consent jurisdiction
 
-**Можливості:** сам користувач випадково записує без відома співрозмовника у юрисдикції, що цього вимагає.
+**Capabilities:** the user unintentionally records without the other party's knowledge in a jurisdiction that requires consent.
 
-**Що ми робимо:**
-- README → Юридичний контекст + Користувачам поза Україною — попередження про різні правові режими.
-- Notification про активний запис ВИДИМА (`VISIBILITY_PUBLIC`) — не приховуємо запис від співрозмовника якщо він гляне на екран.
-- Onboarding hint про legal disclaimer.
+**What we do:**
+- README → Legal, plus the in-app legal disclaimer, warn about the different legal regimes.
+- The active recording notification is VISIBLE (`VISIBILITY_PUBLIC`): we don't hide the recording from the other party if they glance at the screen.
+- An onboarding hint about the legal disclaimer.
 
-**Що ми не робимо:**
-- Не emit'ємо disclosure beep автоматично — це політичне рішення (UA legal context не вимагає, embedding це у tool суперечить privacy-by-default дизайну). Користувач може ввімкнути ringtone-через-speaker самостійно якщо хоче.
-- Не визначаємо локацію автоматично, щоб не накласти юрисдикційний gating.
+**What we don't do:**
+- No automatic disclosure beep. This is a policy decision: the Ukrainian legal context doesn't require it, and building it into the tool contradicts the privacy-by-default design. Users can play a tone through the speaker themselves if they want.
+- No automatic location detection, to avoid imposing jurisdiction gating.
 
-### T5. Compromise через ланцюг постачання (supply chain)
+### T5. Supply chain compromise
 
-**Можливості:** malicious dependency, malicious commit після compromise maintainer account.
+**Capabilities:** a malicious dependency, a malicious commit after a maintainer account compromise.
 
-**Що ми робимо проти:**
-- GPL-3.0 + публічний source — хто завгодно може audit.
-- `gradle/libs.versions.toml` — single source of truth для версій залежностей. Easier to audit.
-- Жодних binary blobs у source (немає prebuilt .aar / .so).
-- Signing key — окремий від dev-машини, signing config gitignored.
-- Reproducible build — у roadmap (потрібен на v1.0 для F-Droid).
+**What we do about it:**
+- GPL-3.0 + public source: anyone can audit it.
+- `gradle/libs.versions.toml` is the single source of truth for dependency versions, which makes auditing easier.
+- No binary blobs in the source (no prebuilt .aar / .so).
+- The signing key is kept separate from the dev machine; the signing config is gitignored.
+- Reproducible builds are on the roadmap (required for F-Droid by v1.0).
 
-**Що ми не робимо:**
-- Не verify checksum'и transitive dependencies. Compromise maven central артефакту detect'нути не вміємо.
-- Не маємо CI з ізольованою signing-машиною (signing локально у автора).
-- Single-maintainer проєкт — bus factor 1. Якщо автор compromised, projект compromised.
+**What we don't do:**
+- No checksum verification of transitive dependencies. We can't detect a compromised Maven Central artifact.
+- No CI with an isolated signing machine (signing happens locally on the author's machine).
+- Single-maintainer project, bus factor 1. If the author is compromised, the project is compromised.
 
-## Out-of-scope
+## Out of scope
 
-cally **навмисно не намагається** захистити від:
+cally **deliberately doesn't try** to protect against:
 
-1. **Compromised телефон** (root malware, OEM backdoor, hardware-level keylogger).
-2. **Compromised endpoint provider** при cloud-транскрипції — вибір endpoint це ваша відповідальність.
-3. **Voice cloning / deepfake risk** — cally робить запис, але якщо хтось використає цей запис щоб клонувати ваш голос для шахрайства, це не наша поверхня атаки.
-4. **Network analysis traffic correlation** — Tor support не плануємо, бо OpenAI-compat endpoints зазвичай Tor-блокують.
-5. **VoIP** — фундаментально неможливо без accessibility-tap або system app status. Telegram/WhatsApp/Signal принципово вимикаються.
-6. **Recording-detection by counterparty** — деякі мобільні платформи вже додають watermark / inaudible signal детекції що йде запис. Ми не fight з цим. Якщо counterparty детектує — to bad.
+1. **A compromised phone** (root malware, OEM backdoor, hardware-level keylogger).
+2. **A compromised endpoint provider** during cloud transcription: choosing the endpoint is your responsibility.
+3. **Voice cloning / deepfake risk**: cally makes the recording, but if someone uses it to clone your voice for fraud, that's not our attack surface.
+4. **Network traffic correlation**: we don't plan Tor support, since OpenAI-compatible endpoints usually block Tor.
+5. **VoIP**: fundamentally impossible without an accessibility tap or system app status. Telegram/WhatsApp/Signal are excluded by design.
+6. **Recording detection by the other party**: some mobile platforms already add a watermark / inaudible signal to detect recording. We don't fight it. If the other party detects it, so be it.
 
-## Ризики, що залишаються відкритими (відомі gaps)
+## Open risks (known gaps)
 
-- ❌ Encrypted vault — поточно нема. Записи у app-private storage, але незашифровані.
-- ❌ App-lock (PIN/biometric) — нема.
-- ❌ Tamper-evidence (chain-of-custody) — нема hash-chain між сегментами.
-- ❌ Reproducible build — нема.
-- ❌ Multiple maintainers — нема.
-- ❌ Hardware-keyed encryption — нема StrongBox / Titan integration.
-- ❌ TLS pinning — використовуємо системний trust store. MITM з compromised CA можливий (low likelihood).
+- ❌ Encrypted vault: not yet. Recordings are in app-private storage but unencrypted.
+- ❌ App lock (PIN/biometric): none.
+- ❌ Tamper evidence (chain of custody): no hash chain between segments.
+- ❌ Reproducible build: none.
+- ❌ Multiple maintainers: none.
+- ❌ Hardware-keyed encryption: no StrongBox / Titan integration.
+- ❌ TLS pinning: we use the system trust store. MITM via a compromised CA is possible (low likelihood).
 
-Усі ці gaps — у roadmap. Не приховуємо.
+All of these gaps are on the roadmap. We don't hide them.
 
-## Що користувач може робити сам для покращення
+## What users can do themselves
 
-1. **Не активуйте cloud-транскрипцію** якщо вам не комфортно з тим що audio передається на endpoint. Транскрипт можна записати руками з прослуховування.
-2. **Self-host endpoint** якщо потрібна транскрипція без cloud — vLLM-Omni з Qwen2.5-Omni-7B або vLLM з Gemma 4 audio-multimodal на власному GPU-сервері (потрібен endpoint що підтримує OpenAI chat-completions з `input_audio`).
-3. **Розблокуйте телефон тільки коли треба**, тримайте PIN/biometric.
-4. **Регулярно експортуйте** і чистіть старі записи (cleanup-job вже це робить за політикою).
-5. **Перевіряйте notification** — якщо запис активний а ви цього не очікуєте, щось не так.
-6. **GitHub releases SHA-256** — verify checksum завантаженого APK перед install.
+1. **Don't enable cloud transcription** if you're not comfortable with audio going to an endpoint. You can transcribe by hand while listening.
+2. **Self-host the endpoint** if you need transcription without the cloud: vLLM-Omni with Qwen2.5-Omni-7B, or vLLM with Gemma 4 audio-multimodal on your own GPU server (the endpoint must support OpenAI chat-completions with `input_audio`).
+3. **Unlock your phone only when needed**, and keep a PIN/biometric lock.
+4. **Export and clean up old recordings regularly** (the cleanup job already does this per policy).
+5. **Watch the notification**: if a recording is active and you didn't expect it, something is wrong.
+6. **GitHub releases SHA-256**: verify the checksum of the downloaded APK before installing.

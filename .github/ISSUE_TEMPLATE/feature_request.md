@@ -1,30 +1,30 @@
 ---
 name: Feature request
-about: Ідея для покращення
+about: An idea for an improvement
 title: 'feat: '
 labels: enhancement
 assignees: ''
 
 ---
 
-## Проблема
+## Problem
 
-<!-- Яку реальну проблему ви хочете розв'язати? Не "хочу X", а "у мене є use-case Y, який зараз робиться через Z, і це проблема тому що..." -->
+<!-- What real problem do you want to solve? Not "I want X", but "I have use case Y, which I currently handle via Z, and that's a problem because..." -->
 
-## Запропоноване рішення
+## Proposed solution
 
-<!-- Як саме фіча мала б працювати з точки зору користувача -->
+<!-- How the feature should work from the user's point of view -->
 
-## Альтернативи, що ви розглядали
+## Alternatives you've considered
 
-<!-- Що ще можна спробувати замість цієї фічі -->
+<!-- What else could be tried instead of this feature -->
 
-## Чи готові ви це реалізувати самі?
+## Are you willing to implement it yourself?
 
-- [ ] Так, я можу зробити PR (потрібне підтвердження від maintainer'а перш ніж я починаю)
-- [ ] Можу допомогти з тестуванням
-- [ ] Я просто пропоную, реалізації не очікую сам
+- [ ] Yes, I can make a PR (I need maintainer confirmation before I start)
+- [ ] I can help with testing
+- [ ] I'm just suggesting it; I don't plan to implement it
 
-## Додатковий контекст
+## Additional context
 
-<!-- Скріншоти, mockup'и, посилання на як це зроблено в інших проєктах -->
+<!-- Screenshots, mockups, links to how other projects do it -->

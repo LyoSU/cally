@@ -1,57 +1,57 @@
 # Security Policy
 
-## Звітування вразливостей
+## Reporting vulnerabilities
 
-**Не відкривайте публічний issue для security-вразливостей.**
+**Do not open a public issue for security vulnerabilities.**
 
-cally працює з sensitive surface (telephony audio, privileged Shizuku-binder, AIDL з shell-UID процесом). Помилка в `verifyCaller()`, race у lifecycle або бекдор у транскрипції можуть мати реальні наслідки для користувачів.
+cally works with a sensitive surface (telephony audio, a privileged Shizuku binder, AIDL to a shell-UID process). A bug in `verifyCaller()`, a lifecycle race or a backdoor in transcription can have real consequences for users.
 
-### Як повідомити
+### How to report
 
-- **Email:** `ua.lyo.su@gmail.com` (рядок теми: `[cally-security] стислий опис`)
-- **GitHub Private Vulnerability Reporting:** Security tab репозиторію → Report a vulnerability
-- Encrypted (PGP) — за запитом, key fingerprint надішлю у відповідь
+- **Email:** `ua.lyo.su@gmail.com` (subject line: `[cally-security] short description`)
+- **GitHub Private Vulnerability Reporting:** the repository's Security tab → Report a vulnerability
+- Encrypted (PGP): on request, I'll send the key fingerprint in reply
 
-### Що описати
+### What to include
 
-- Версія додатку (`versionName` + `versionCode`)
-- Android version, device, чи активний Shizuku
-- Кроки відтворення
-- Очікувана vs реальна поведінка
+- App version (`versionName` + `versionCode`)
+- Android version, device, whether Shizuku is active
+- Steps to reproduce
+- Expected vs actual behavior
 - Impact: confidentiality / integrity / availability
-- За можливості — PoC або crash-stacktrace
+- A PoC or crash stacktrace, if possible
 
 ### SLA
 
-- **Підтвердження отримання:** 72 години
-- **Triage + класифікація severity:** 7 днів
-- **Fix:** Critical — 14 днів, High — 30 днів, Medium — 90 днів, Low — без жорсткого терміну
-- **Координоване розкриття:** 90 днів від звіту АБО день фіксу (що раніше). Можу домовитися про довший embargo якщо exploit активно in-the-wild.
+- **Acknowledgement:** 72 hours
+- **Triage + severity classification:** 7 days
+- **Fix:** Critical: 14 days, High: 30 days, Medium: 90 days, Low: no hard deadline
+- **Coordinated disclosure:** 90 days from the report OR the day of the fix (whichever comes first). A longer embargo can be arranged if an exploit is actively in the wild.
 
 ### Hall of Fame
 
-Researcher'и, які звітують у відповідальний спосіб, додаються у `docs/security-credits.md` (з вашого дозволу). Bug bounty грошима поки немає — проєкт не комерційний; за активний research можу запросити на co-author грантових заявок.
+Researchers who report responsibly are added to `docs/security-credits.md` (with your permission). There's no monetary bug bounty yet, since the project is non-commercial; for active research I can invite you as a co-author on grant applications.
 
-## Підтримуваний scope
+## Scope
 
-В межах scope:
+In scope:
 
-- AIDL contract `:aidl/IRecorderService` — будь-який caller-bypass `verifyCaller()`
-- `WrappedShellContext` / `HiddenApiBootstrap` — privilege escalation поза наміром «AudioRecord з shell ідентичністю»
-- `RecorderService` lifecycle — race conditions, leak'и FD/PID, witness-confused-deputy
-- Транскрипція — leak API ключа, MITM на user endpoint, log-injection через transcript text
-- DataStore / `AppSettings` — несанкціонований доступ до ключа поза app sandbox
+- AIDL contract `:aidl/IRecorderService`: any caller bypass of `verifyCaller()`
+- `WrappedShellContext` / `HiddenApiBootstrap`: privilege escalation beyond the intended "AudioRecord with shell identity"
+- `RecorderService` lifecycle: race conditions, FD/PID leaks, witness-confused-deputy
+- Transcription: API key leaks, MITM on the user endpoint, log injection via transcript text
+- DataStore / `AppSettings`: unauthorized access to the key from outside the app sandbox
 
-Поза scope:
+Out of scope:
 
-- Soak-тестові надмірні battery drain (це performance bug, не security)
-- Атаки на Shizuku-сервер (звітуйте у [thedjchi/Shizuku/issues](https://github.com/thedjchi/Shizuku/issues) — активний community fork; upstream RikkaApps давно не оновлюється)
-- Атаки на user-configured STT endpoint (це їх відповідальність)
-- DoS через локальне переповнення сховища (користувач контролює)
-- `apk_extracted/` або інші локальні artifacts — це наш research локально, не shipped
+- Excessive battery drain in soak tests (a performance bug, not a security one)
+- Attacks on the Shizuku server (report them at [thedjchi/Shizuku/issues](https://github.com/thedjchi/Shizuku/issues), the active community fork; upstream RikkaApps hasn't been updated in a long time)
+- Attacks on the user-configured STT endpoint (that's the provider's responsibility)
+- DoS via local storage exhaustion (the user is in control)
+- `apk_extracted/` or other local artifacts: local research, not shipped
 
-## Що **не** є вразливістю
+## What is **not** a vulnerability
 
-- INTERNET permission присутній — це задокументовано (cloud STT opt-in). Не вразливість.
-- API ключ зберігається у DataStore plaintext — задокументовано в README → Безпека. На non-rooted пристрої це app-private storage. Якщо ви знайшли спосіб витягти його з іншого app sandbox без root — **це вразливість**.
-- Endpoint URL налаштовується користувачем — навіть HTTP буде відхилений `network_security_config`. Не вразливість якщо користувач сам ввів `http://...` і отримав refused — це by design.
+- The INTERNET permission being present: documented (cloud STT opt-in). Not a vulnerability.
+- The API key stored in DataStore: it's encrypted at rest with an Android Keystore-backed AES/GCM key (since v0.2.0) and lives in app-private storage. If you find a way to extract it from another app's sandbox without root, **that is a vulnerability**.
+- The user-configurable endpoint URL: even HTTP is rejected by `network_security_config`. If a user enters `http://...` and gets refused, that's by design, not a vulnerability.

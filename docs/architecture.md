@@ -1,6 +1,6 @@
 # Architecture
 
-Це публічний overview архітектури cally — без internal-bypass cookbooks (детальні engineering notes — приватні).
+A public overview of the cally architecture, without internal bypass cookbooks (detailed engineering notes are private).
 
 ## High-level
 
@@ -62,64 +62,64 @@
                                   Android/data/.../recordings/
 ```
 
-## Чому 3 модулі
+## Why 3 modules
 
-- **`:aidl`** — окремий Android-library модуль, що містить лише AIDL-контракт. Окремий, бо його імпортують і `:app` (caller-side) і `:userservice` (callee-side); жоден з них не повинен імпортувати другий.
-- **`:userservice`** — окремий Android-library модуль для коду, що буде завантажений і виконаний у Shizuku-spawned `app_process` (UID shell). Окремий R8/ProGuard preset (`consumer-rules.pro`) тримає `RecorderService` і `AudioRecorderJob` від minify-rename'у, бо Shizuku їх знаходить через FQCN reflection.
-- **`:app`** — звичайний Android application модуль, UI + foreground service + transcription + storage.
+- **`:aidl`**: a separate Android library module containing only the AIDL contract. It's separate because both `:app` (caller side) and `:userservice` (callee side) import it, and neither of them should import the other.
+- **`:userservice`**: a separate Android library module for code that is loaded and run in the Shizuku-spawned `app_process` (UID shell). Its own R8/ProGuard preset (`consumer-rules.pro`) keeps `RecorderService` and `AudioRecorderJob` from being renamed by minification, because Shizuku finds them by FQCN via reflection.
+- **`:app`**: a regular Android application module: UI + foreground service + transcription + storage.
 
-Така ізоляція дозволяє:
-1. R8 робити агресивний minify на `:app` коді (UI, transcription, storage), не торкаючись load-bearing classes у `:userservice`.
-2. Контракт `:aidl` змінювати атомарно — оновлення обох sides одним bump'ом `userServiceVersion`.
-3. Аудит security-критичного коду фокусувати на ~6 файлах у `:userservice` замість усього додатку.
+This isolation lets us:
+1. Run aggressive R8 minification on `:app` code (UI, transcription, storage) without touching load-bearing classes in `:userservice`.
+2. Change the `:aidl` contract atomically, updating both sides with a single `userServiceVersion` bump.
+3. Focus security audits of critical code on ~6 files in `:userservice` instead of the whole app.
 
-## Чому Shizuku, а не root / accessibility / system app
+## Why Shizuku, not root / accessibility / a system app
 
-| Підхід | Чому ні |
+| Approach | Why not |
 |---|---|
-| **Magisk root + system app** | Зриває Verified Boot. Play Integrity провалиться → банк-апи лажуть. |
-| **Magisk + LSPosed hooks** | Аналогічно. + tail risk: LSPosed module breaks на Android update. |
-| **AccessibilityService для core recording** | Заборонено політикою Play Store з 2022. Bad faith. |
-| **InCallService** | Доступний тільки app, що is default dialer. Користувач має мінятись Phone app — UX killer. |
-| **VOICE_RECOGNITION + post-process** | На Pixel Tensor majority calls — uplink-only, downlink dropped. На Samsung — gain mismatch. |
-| **`pm grant CAPTURE_AUDIO_OUTPUT`** | Permission protection level `signature\|privileged\|role`. `pm grant` не вміє. |
-| **Shizuku** | Користувач опт-ін'ить через Wireless Debugging без USB. Реалізує "privileged-execution-as-needed" без постійного elevated state. |
+| **Magisk root + system app** | Breaks Verified Boot. Play Integrity fails, so banking apps break. |
+| **Magisk + LSPosed hooks** | Same. Plus tail risk: LSPosed modules break on Android updates. |
+| **AccessibilityService for core recording** | Forbidden by Play Store policy since 2022. Bad faith. |
+| **InCallService** | Available only to the default dialer app. The user would have to switch Phone apps, a UX killer. |
+| **VOICE_RECOGNITION + post-processing** | On Pixel Tensor, most calls are uplink-only, downlink dropped. On Samsung, gain mismatch. |
+| **`pm grant CAPTURE_AUDIO_OUTPUT`** | The permission's protection level is `signature\|privileged\|role`. `pm grant` can't grant it. |
+| **Shizuku** | The user opts in via Wireless Debugging, no USB needed. Provides "privileged execution as needed" without a permanently elevated state. |
 
-## Recording strategies (чому fallback ladder)
+## Recording strategies (why a fallback ladder)
 
-Ми не покладаємось на одну стратегію тому що різні vendor HAL поводяться по-різному з shell-UID + telephony sources. `RecorderController` пробує по черзі:
+We don't rely on a single strategy because vendor HALs behave differently with shell UID + telephony sources. `RecorderController` tries in order:
 
-1. `VOICE_UPLINK` + `VOICE_DOWNLINK` паралельно — ідеал, два mono треки для незалежного balance у плеєрі.
-2. `MIC` + `VOICE_DOWNLINK` — Samsung-friendly: модем часто блокує UPLINK, MIC-uplink через speakerphone path обходить.
-3. `VOICE_CALL` stereo — L=uplink, R=downlink якщо HAL розрізняє.
-4. `VOICE_CALL` mono — mix-down від HAL.
-5. `MIC` only — last resort, через гучномовець.
+1. `VOICE_UPLINK` + `VOICE_DOWNLINK` in parallel: ideal, two mono tracks for independent balance in the player.
+2. `MIC` + `VOICE_DOWNLINK`: Samsung-friendly. The modem often blocks UPLINK; MIC uplink via the speakerphone path gets around it.
+3. `VOICE_CALL` stereo: L=uplink, R=downlink, if the HAL separates them.
+4. `VOICE_CALL` mono: mix-down from the HAL.
+5. `MIC` only: last resort, through the loudspeaker.
 
-Кожна спроба перевіряється **live-audibility verification**: 5-секундне вікно з RMS metering обох доріжок проти **адаптивного noise floor** (`AudioLevelMeter.calibratedFloor` — медіана першого ~500 мс семплів) + `AUDIBLE_DELTA = 0.008` (~+6 dB). Поріг навчається per-stream замість фіксованої константи — це коректно працює і на Pixel (mic drift ≈ -50 dBFS), і на Samsung (NS chip активний). Якщо тиша — strategy «провалилась», переходимо до наступної. «3 страйки» перед blacklist — Samsung модем іноді відкриває path не зразу.
+Each attempt goes through **live-audibility verification**: a 5-second window of RMS metering on both tracks against an **adaptive noise floor** (`AudioLevelMeter.calibratedFloor`, the median of the first ~500 ms of samples) + `AUDIBLE_DELTA = 0.008` (~+6 dB). The threshold is learned per stream instead of being a fixed constant, so it works on both Pixel (mic drift ≈ -50 dBFS) and Samsung (NS chip active). If it's silent, the strategy has "failed" and we move to the next one. "3 strikes" before blacklisting, because the Samsung modem sometimes doesn't open the path right away.
 
-Успішна стратегія кешується по `Build.FINGERPRINT` — наступний дзвінок стартує одразу з неї.
+The successful strategy is cached per `Build.FINGERPRINT`, so the next call starts with it directly.
 
 ## FGS architecture nuance
 
-Foreground service `CallMonitorService` має **`type=specialUse`**, а не `type=microphone`. Чому:
+The `CallMonitorService` foreground service has **`type=specialUse`**, not `type=microphone`. Why:
 
-- Реальний `AudioRecord` живе у Shizuku UserService (окремий процес, UID 2000).
-- Наш FGS не відкриває mic безпосередньо — він координує lifecycle, notification, encoding/storage.
-- Type=microphone викликав би Android'івське mic-attribution enforcement проти процесу, що не відкриває mic — architecturally неправильно.
-- Type=specialUse не subject до Android 14+ "FGS-from-background" рестрикцій.
+- The real `AudioRecord` lives in the Shizuku UserService (a separate process, UID 2000).
+- Our FGS doesn't open the mic itself; it coordinates lifecycle, notification, encoding/storage.
+- Type=microphone would trigger Android's mic-attribution enforcement against a process that doesn't open the mic, which is architecturally wrong.
+- Type=specialUse isn't subject to the Android 14+ "FGS-from-background" restrictions.
 
-`PROPERTY_SPECIAL_USE_FGS_SUBTYPE` повний rationale задекларований у маніфесті — Play Store-ready disclosure (хоч ми і не на Play).
+The full `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` rationale is declared in the manifest: Play Store-ready disclosure (even though we're not on Play).
 
-Для запуску FGS з фону (з `CallStateReceiver` коли телефон у Doze) використовуємо invisible 1×1 px overlay через `SYSTEM_ALERT_WINDOW` — стандартна exemption Android'а: апи що можуть малювати overlay допускаються до FGS-from-background.
+To start the FGS from the background (from `CallStateReceiver` while the phone is in Doze), we use an invisible 1×1 px overlay via `SYSTEM_ALERT_WINDOW`, a standard Android exemption: apps that can draw overlays are allowed to start an FGS from the background.
 
-## Daemon lifecycle (Shizuku UserService з `daemon=true`)
+## Daemon lifecycle (Shizuku UserService with `daemon=true`)
 
-UserService спавниться один раз і **продовжує жити після того як наш `:app` процес помирає** або користувач свайпає cally з recents. Наслідки:
+The UserService is spawned once and **keeps running after our `:app` process dies** or the user swipes cally from recents. Consequences:
 
-- ✅ Швидкий start запису на наступному дзвінку (0 spawn overhead).
-- ✅ Залишається binding'нутим до AudioFlinger session, не треба re-init.
-- ⚠️ Daemon — security surface. Будь-який Shizuku-permitted додаток може теоретично binder transact з нашим Stub'ом. Звідси `verifyCaller()` на кожен AIDL-метод: перевірка `Binder.getCallingUid()` + SHA-256 release-cert pin.
-- ⚠️ При upgrade APK — daemon перевіряє `BuildConfig.VERSION_CODE_USERSERVICE` проти своєї in-memory копії і респавниться при mismatch. Це чому `userServiceVersion` bump'ається на КОЖНУ зміну AIDL/pump/verify (інакше старий daemon після upgrade тихо breaks).
+- ✅ Fast recording start on the next call (zero spawn overhead).
+- ✅ Stays bound to the AudioFlinger session, no re-init needed.
+- ⚠️ The daemon is a security surface. In theory any Shizuku-permitted app can binder-transact with our Stub. Hence `verifyCaller()` on every AIDL method: a `Binder.getCallingUid()` check + SHA-256 release-cert pin.
+- ⚠️ On APK upgrade, the daemon compares `BuildConfig.VERSION_CODE_USERSERVICE` against its in-memory copy and respawns on mismatch. That's why `userServiceVersion` is bumped on EVERY AIDL/pump/verify change (otherwise the old daemon silently breaks after an upgrade).
 
 ## Storage layout
 
@@ -130,19 +130,19 @@ UserService спавниться один раз і **продовжує жит�
 │   ├── 2026-04-15T14-22-31_+380501234567_downlink.m4a
 │   └── ...
 └── transcripts/
-    └── 2026-04-15T14-22-31_+380501234567.json   (якщо запитано)
+    └── 2026-04-15T14-22-31_+380501234567.json   (if requested)
 
 cache/
 └── export/
-    └── <uuid>_stereo.m4a   (тимчасові stereo-mix файли для Share)
+    └── <uuid>_stereo.m4a   (temporary stereo-mix files for Share)
 ```
 
-Метадані (контактне ім'я, тривалість, успіх strategy) — у Room DB у app-private storage (`/data/data/dev.lyo.callrec/databases/`).
+Metadata (contact name, duration, strategy success) lives in the Room DB in app-private storage (`/data/data/dev.lyo.callrec/databases/`).
 
-## Подальше читання
+## Further reading
 
-- [`PRIVACY.md`](../PRIVACY.md) — точний perimeter обробки даних.
-- [`docs/threat-model.md`](threat-model.md) — від чого захищаємо, від чого ні.
-- [`docs/device-matrix.md`](device-matrix.md) — реальні результати на конкретних пристроях.
-- README → «Як працює обхід» — 8-layer stack описаний крок за кроком.
-- [`SECURITY.md`](../SECURITY.md) — як репортити security-вразливості.
+- [`PRIVACY.md`](../PRIVACY.md): the exact data-handling perimeter.
+- [`docs/threat-model.md`](threat-model.md): what we protect against, and what we don't.
+- [`docs/device-matrix.md`](device-matrix.md): real results on specific devices.
+- README → "How it works": a short summary of the bypass.
+- [`SECURITY.md`](../SECURITY.md): how to report security vulnerabilities.

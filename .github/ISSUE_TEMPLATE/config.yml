@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
     url: https://github.com/LyoSU/cally/security/advisories/new
-    about: Не відкривайте публічний issue для security-проблем — використовуйте приватний звіт. Деталі у SECURITY.md.
-  - name: Питання щодо використання
+    about: Don't open a public issue for security problems; use a private report. Details in SECURITY.md.
+  - name: Usage questions
     url: https://github.com/LyoSU/cally/discussions
-    about: Як налаштувати, як це працює, чому не записує — це у Discussions, не в Issues.
+    about: How to set it up, how it works, why it doesn't record — ask in Discussions, not Issues.
