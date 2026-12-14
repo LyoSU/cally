@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.util.Locale
 
 /**
  * One-shot mover: copies existing legacy (app-private) recordings into a
@@ -19,6 +18,11 @@ import java.util.Locale
  * documents and deletes the originals. Modeled on [dev.lyo.callrec.cleanup.CleanupJob] —
  * same "only finalised rows" guard, same per-file error isolation so one
  * corrupt/unreadable file doesn't abort the batch.
+ *
+ * Ordering per row is copy -> verify size -> update DB -> delete originals.
+ * A crash or failure at any step leaves the row pointing at a file that
+ * still exists; the worst case is a stray duplicate in the target folder,
+ * never a lost recording.
  */
 object FolderMigrationJob {
 
@@ -40,56 +44,71 @@ object FolderMigrationJob {
         var failed = 0
         _progress.value = Progress(done, total, failed)
 
-        for (row in rows) {
-            val newUp = migrateOne(ctx, treeUri, row.uplinkPath)
-            if (newUp == null) failed++
-            val newDn = row.downlinkPath?.let { dn ->
-                migrateOne(ctx, treeUri, dn).also { if (it == null) failed++ }
-            } ?: row.downlinkPath
+        try {
+            for (row in rows) {
+                val newUp = copyOne(ctx, treeUri, row.uplinkPath)
+                if (newUp == null) failed++
+                val newDn = row.downlinkPath?.let { dn ->
+                    copyOne(ctx, treeUri, dn).also { if (it == null) failed++ }
+                }
 
-            val finalUp = newUp ?: row.uplinkPath
-            if (finalUp != row.uplinkPath || newDn != row.downlinkPath) {
-                runCatching { dao.updateOutcome(row.callId, row.mode, finalUp, newDn) }
-                    .onFailure { L.w(TAG, "DB update failed for ${row.callId}", it) }
+                val finalUp = newUp ?: row.uplinkPath
+                val finalDn = newDn ?: row.downlinkPath
+                val copies = listOfNotNull(
+                    newUp?.takeIf { it != row.uplinkPath },
+                    newDn?.takeIf { it != row.downlinkPath },
+                )
+                if (copies.isNotEmpty()) {
+                    val updated = runCatching { dao.updateOutcome(row.callId, row.mode, finalUp, finalDn) }
+                        .onFailure { L.w(TAG, "DB update failed for ${row.callId}", it) }
+                        .isSuccess
+                    if (updated) {
+                        if (finalUp != row.uplinkPath) File(row.uplinkPath).delete()
+                        if (finalDn != row.downlinkPath) row.downlinkPath?.let { File(it).delete() }
+                    } else {
+                        // Row still points at the originals — drop the copies
+                        // so a retry doesn't leave duplicates behind.
+                        copies.forEach { RecordingPaths.delete(ctx, it) }
+                    }
+                }
+                done++
+                _progress.value = Progress(done, total, failed)
             }
-            done++
-            _progress.value = Progress(done, total, failed)
+            Progress(done, total, failed)
+        } finally {
+            _progress.value = null
         }
-
-        Progress(done, total, failed).also { _progress.value = null }
     }
 
     /**
-     * Copies [path] into [treeUri] if it's a legacy file. Returns the new
-     * `content://` URI string on success, the path unchanged if it was
-     * already SAF (nothing to do), or null on genuine failure (source
-     * missing, tree inaccessible, copy failed) — caller keeps the original
-     * path in that case, so a failed migration never loses a recording.
+     * Copies [path] into [treeUri] if it's a legacy file, without touching
+     * the original. Returns the new `content://` URI string on success, the
+     * path unchanged if it was already SAF (nothing to do), or null on
+     * failure (source missing, tree inaccessible, copy failed or size
+     * mismatch).
      */
-    private fun migrateOne(ctx: Context, treeUri: Uri, path: String): String? {
+    private fun copyOne(ctx: Context, treeUri: Uri, path: String): String? {
         if (RecordingPaths.isSaf(path)) return path
         val src = File(path)
         if (!src.exists()) return null
+        var doc: DocumentFile? = null
         return runCatching {
             val tree = DocumentFile.fromTreeUri(ctx, treeUri) ?: return null
-            val doc = tree.createFile(mimeFor(src.extension), src.name) ?: return null
-            val copied = ctx.contentResolver.openOutputStream(doc.uri)?.use { out ->
+            val created = tree.createFile(RecordingPaths.mimeForExt(src.extension), src.name) ?: return null
+            doc = created
+            val copied = ctx.contentResolver.openOutputStream(created.uri, "w")?.use { out ->
                 src.inputStream().use { it.copyTo(out) }
                 true
             } ?: false
-            if (!copied) {
-                runCatching { doc.delete() }
-                return null
+            val expected = src.length()
+            check(copied && RecordingPaths.length(ctx, created.uri.toString()) == expected) {
+                "copy incomplete for $path"
             }
-            src.delete()
-            doc.uri.toString()
-        }.onFailure { L.w(TAG, "migrate failed for $path", it) }.getOrNull()
-    }
-
-    private fun mimeFor(ext: String): String = when (ext.lowercase(Locale.US)) {
-        "wav" -> "audio/wav"
-        "m4a" -> "audio/mp4"
-        else -> "application/octet-stream"
+            created.uri.toString()
+        }.onFailure {
+            L.w(TAG, "migrate failed for $path", it)
+            doc?.let { d -> runCatching { d.delete() } }
+        }.getOrNull()
     }
 
     private const val TAG = "FolderMigrationJob"

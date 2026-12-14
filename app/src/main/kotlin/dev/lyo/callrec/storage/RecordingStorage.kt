@@ -73,15 +73,10 @@ class RecordingStorage(
         runCatching {
             val tree = DocumentFile.fromTreeUri(appCtx, Uri.parse(treeUriString))
             tree?.takeIf { it.isDirectory && it.canWrite() }
-                ?.createFile(mimeFor(ext), fileName)
+                ?.createFile(RecordingPaths.mimeForExt(ext), fileName)
                 ?.uri
         }.onFailure { L.w(TAG, "SAF folder inaccessible, falling back to legacy dir", it) }.getOrNull()
-
-    private fun mimeFor(ext: String): String = when (ext.lowercase(Locale.US)) {
-        "wav" -> "audio/wav"
-        "m4a" -> "audio/mp4"
-        else -> "application/octet-stream"
-    }
+            .also { if (it == null) L.w(TAG, "SAF folder unavailable, recording to legacy dir") }
 
     companion object {
         // Canonical Crockford base32: 32 unique chars, digits before letters,

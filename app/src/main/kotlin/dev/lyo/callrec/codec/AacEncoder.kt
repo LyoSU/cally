@@ -55,6 +55,9 @@ class AacEncoder(private val file: RecordingFile) : PcmEncoder {
         } catch (t: Throwable) {
             failed = true
             L.w("AacEncoder", "AacEncoder.open failed", t)
+            // close() is a no-op once failed, so release what was opened here.
+            if (::codec.isInitialized) runCatching { codec.release() }
+            if (::pfd.isInitialized) runCatching { pfd.close() }
         }
     }
 

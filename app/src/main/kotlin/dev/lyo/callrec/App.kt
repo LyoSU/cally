@@ -78,8 +78,8 @@ class App : Application() {
         val dao = container.db.calls()
         val rows = dao.selectAllFinalised()
         val orphans = rows.filter { rec ->
-            val upGone = !RecordingPaths.exists(applicationContext, rec.uplinkPath)
-            val dnGone = rec.downlinkPath?.let { !RecordingPaths.exists(applicationContext, it) } ?: true
+            val upGone = RecordingPaths.isDefinitelyMissing(applicationContext, rec.uplinkPath)
+            val dnGone = rec.downlinkPath?.let { RecordingPaths.isDefinitelyMissing(applicationContext, it) } ?: true
             upGone && dnGone
         }
         if (orphans.isEmpty()) return

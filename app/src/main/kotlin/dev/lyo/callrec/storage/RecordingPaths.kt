@@ -3,11 +3,14 @@ package dev.lyo.callrec.storage
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import dev.lyo.callrec.core.L
 import java.io.File
 import java.io.InputStream
+import java.util.Locale
 
 /**
  * Every place that reads/deletes a recording works off the raw path string
@@ -37,13 +40,48 @@ object RecordingPaths {
             runCatching { File(path).length() }.getOrDefault(0L)
         }
 
+    /**
+     * True only when we can positively tell the recording is gone. A SAF
+     * document whose tree is unreachable (grant revoked, SD card unmounted)
+     * is reported as *not* missing: [exists] can't distinguish that from a
+     * deleted file, and startup reconciliation would otherwise wipe the DB
+     * rows (notes, transcripts) of every recording on a temporarily absent
+     * volume.
+     */
+    fun isDefinitelyMissing(ctx: Context, path: String): Boolean {
+        if (!isSaf(path)) return !File(path).exists()
+        return runCatching {
+            val uri = Uri.parse(path)
+            if (!DocumentsContract.isTreeUri(uri)) return@runCatching false
+            val treeUri = DocumentsContract.buildTreeDocumentUri(
+                uri.authority,
+                DocumentsContract.getTreeDocumentId(uri),
+            )
+            val tree = DocumentFile.fromTreeUri(ctx, treeUri)
+            val treeReachable = tree != null && tree.canRead() && tree.exists()
+            treeReachable && DocumentFile.fromSingleUri(ctx, uri)?.exists() == false
+        }.getOrDefault(false)
+    }
+
     fun delete(ctx: Context, path: String): Boolean =
         if (isSaf(path)) {
+            dropCachedCopy(ctx, path)
             runCatching { DocumentFile.fromSingleUri(ctx, Uri.parse(path))?.delete() ?: false }
                 .getOrDefault(false)
         } else {
             runCatching { File(path).delete() }.getOrDefault(false)
         }
+
+    /**
+     * MIME type for a newly created SAF document. Derived from the platform
+     * map so that the provider sees a MIME that agrees with the extension in
+     * the display name; on a mismatch DocumentsProviders append their own
+     * extension (e.g. `x.m4a` -> `x.m4a.mp4`), which breaks extension-based
+     * format detection downstream.
+     */
+    fun mimeForExt(ext: String): String =
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext.lowercase(Locale.US))
+            ?: "application/octet-stream"
 
     /** For [android.media.MediaPlayer.setDataSource] (Context, Uri) — content:// as-is, file:// for legacy. */
     fun playableUri(path: String): Uri =
@@ -93,15 +131,33 @@ object RecordingPaths {
         if (!isSaf(path)) return File(path)
         val uri = Uri.parse(path)
         val name = displayName(ctx, path) ?: uri.lastPathSegment?.substringAfterLast('/') ?: return null
-        val dir = ctx.cacheDir.resolve("decode").apply { mkdirs() }
-        val out = File(dir, "${uri.toString().hashCode()}-$name")
+        val dir = decodeCacheDir(ctx).apply { mkdirs() }
+        val out = File(dir, "${cacheKey(path)}-$name")
         if (out.exists() && out.length() > 0L) return out
+        // Copy into a temp file and rename, so a copy interrupted half-way
+        // (process death, I/O error) never leaves a truncated file that the
+        // "exists && non-empty" check above would later trust as complete.
+        val tmp = File(dir, "${out.name}.part")
         return runCatching {
-            ctx.contentResolver.openInputStream(uri)?.use { input ->
-                out.outputStream().use { input.copyTo(it) }
-            }
-            out.takeIf { it.exists() && it.length() > 0L }
-        }.onFailure { L.w(TAG, "materializeToCache failed for $path", it) }.getOrNull()
+            val copied = ctx.contentResolver.openInputStream(uri)?.use { input ->
+                tmp.outputStream().use { input.copyTo(it) }
+                true
+            } ?: false
+            if (copied && tmp.length() > 0L && tmp.renameTo(out)) out else null
+        }.onFailure { L.w(TAG, "materializeToCache failed for $path", it) }
+            .getOrNull()
+            .also { if (it == null) tmp.delete() }
+    }
+
+    private fun decodeCacheDir(ctx: Context): File = ctx.cacheDir.resolve("decode")
+
+    private fun cacheKey(path: String): String = path.hashCode().toString()
+
+    /** Deleted recordings must not linger as decoded copies in the cache. */
+    private fun dropCachedCopy(ctx: Context, path: String) {
+        val prefix = "${cacheKey(path)}-"
+        decodeCacheDir(ctx).listFiles { f -> f.name.startsWith(prefix) }
+            ?.forEach { runCatching { it.delete() } }
     }
 
     private const val TAG = "RecordingPaths"

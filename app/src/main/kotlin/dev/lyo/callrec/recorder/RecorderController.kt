@@ -236,10 +236,10 @@ class RecorderController(
                             // seconds of zero PCM, not worth keeping.
                             when (val out = activeOutcome) {
                                 is Outcome.Dual -> {
-                                    runCatching { java.io.File(out.uplink.path).delete() }
-                                    runCatching { java.io.File(out.downlink.path).delete() }
+                                    runCatching { storage.delete(out.uplink.path) }
+                                    runCatching { storage.delete(out.downlink.path) }
                                 }
-                                is Outcome.Single -> runCatching { java.io.File(out.file.path).delete() }
+                                is Outcome.Single -> runCatching { storage.delete(out.file.path) }
                                 else -> Unit
                             }
                             activeOutcome = null

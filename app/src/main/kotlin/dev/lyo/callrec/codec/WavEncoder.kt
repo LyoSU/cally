@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.lyo.callrec.codec
 
-import android.os.ParcelFileDescriptor
 import dev.lyo.callrec.storage.RecordingFile
-import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
@@ -14,9 +12,8 @@ import java.nio.channels.FileChannel
  * spec-strict decoder) refuses files that don't match the header.
  *
  * FileChannel (rather than RandomAccessFile) because the underlying sink may
- * be a SAF `content://` document — [RecordingFile.openWriteFd] hands back a
- * [ParcelFileDescriptor] either way, and RandomAccessFile has no public
- * constructor from an arbitrary FileDescriptor.
+ * be a SAF `content://` document, which is only reachable through a file
+ * descriptor; [RecordingFile.openWriteChannel] covers both cases.
  *
  * Why hand-rolled vs MediaMuxer:
  *  - MediaMuxer's MUXER_OUTPUT_OGG only takes Opus/Vorbis, MUXER_OUTPUT_MPEG_4
@@ -27,7 +24,6 @@ import java.nio.channels.FileChannel
  */
 class WavEncoder(private val file: RecordingFile) : PcmEncoder {
 
-    private lateinit var pfd: ParcelFileDescriptor
     private lateinit var channel: FileChannel
     private var sampleRate = 0
     private var channels = 0
@@ -39,9 +35,7 @@ class WavEncoder(private val file: RecordingFile) : PcmEncoder {
         require(channelCount in 1..2) { "channels must be 1 or 2" }
         sampleRate = sampleRateHz
         channels = channelCount
-        pfd = file.openWriteFd()
-        channel = FileOutputStream(pfd.fileDescriptor).channel
-        channel.truncate(0)
+        channel = file.openWriteChannel()
         // Placeholder header. Sizes get rewritten on close().
         channel.write(ByteBuffer.wrap(buildHeader(dataLen = 0)))
     }
@@ -73,7 +67,6 @@ class WavEncoder(private val file: RecordingFile) : PcmEncoder {
         } finally {
             runCatching { channel.force(true) }
             runCatching { channel.close() }
-            runCatching { pfd.close() }
         }
     }
 

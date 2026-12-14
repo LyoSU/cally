@@ -525,10 +525,15 @@ fun PlaybackScreen(
                     key2 = primaryPath,
                     key3 = secondaryPath,
                 ) {
-                    val priFile = pri?.let { RecordingPaths.materializeToCache(ctx, it) } ?: return@produceState
+                    val priPath = pri ?: return@produceState
                     val sec = secondaryPath ?: return@produceState
-                    val secFile = RecordingPaths.materializeToCache(ctx, sec) ?: return@produceState
+                    // Materializing a SAF document copies the whole file, so
+                    // it must stay off the main thread with the mix itself.
                     value = withContext(Dispatchers.Default) {
+                        val priFile = RecordingPaths.materializeToCache(ctx, priPath)
+                            ?: return@withContext null
+                        val secFile = RecordingPaths.materializeToCache(ctx, sec)
+                            ?: return@withContext priFile
                         val mixed = java.io.File(ctx.cacheDir, "stt/${r.callId}-stt.wav")
                         if (mixed.exists() &&
                             mixed.lastModified() >= maxOf(priFile.lastModified(), secFile.lastModified())

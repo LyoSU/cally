@@ -67,6 +67,7 @@ import dev.lyo.callrec.storage.RecordingPaths
 import dev.lyo.callrec.ui.components.strategyQuality
 import dev.lyo.callrec.ui.legal.LegalDisclaimerSheet
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -100,8 +101,18 @@ fun SettingsScreen(
     val internalStorageLabel = stringResource(R.string.settings_storage_internal)
     val migrationDoneMsg = stringResource(R.string.settings_folder_migration_done)
     val migrationDoneWithFailuresMsg = stringResource(R.string.settings_folder_migration_done_with_failures)
+    val folderGrantFailedMsg = stringResource(R.string.settings_folder_grant_failed)
 
-    fun releaseFolderGrant(uriString: String) {
+    // Recordings already written into a folder are reachable only through
+    // that folder's grant, so it's released only once no row points into it.
+    // Releasing it eagerly would make those recordings unplayable and
+    // undeletable from the app.
+    suspend fun releaseFolderGrantIfUnused(uriString: String) {
+        val docPrefix = "$uriString/document/"
+        val referenced = container.db.calls().observeAll().first().any { row ->
+            row.uplinkPath.startsWith(docPrefix) || row.downlinkPath?.startsWith(docPrefix) == true
+        }
+        if (referenced) return
         runCatching {
             ctx.contentResolver.releasePersistableUriPermission(
                 Uri.parse(uriString),
@@ -113,14 +124,21 @@ fun SettingsScreen(
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            recordingFolderUri?.let { releaseFolderGrant(it) }
-            runCatching {
+            val granted = runCatching {
                 ctx.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
                 )
+            }.isSuccess
+            // Without a persisted grant every recording would silently fall
+            // back to the private folder after the next process restart.
+            if (!granted) {
+                snackbar.showSnackbar(folderGrantFailedMsg)
+                return@launch
             }
+            val previous = recordingFolderUri
             container.settings.setRecordingFolderUri(uri.toString())
+            if (previous != null && previous != uri.toString()) releaseFolderGrantIfUnused(previous)
             val hasLegacyRecordings = container.db.calls().selectAllFinalised().any { row ->
                 !RecordingPaths.isSaf(row.uplinkPath) ||
                     row.downlinkPath?.let { !RecordingPaths.isSaf(it) } == true
@@ -130,8 +148,9 @@ fun SettingsScreen(
     }
     val onResetFolder: () -> Unit = {
         scope.launch {
-            recordingFolderUri?.let { releaseFolderGrant(it) }
+            val previous = recordingFolderUri
             container.settings.setRecordingFolderUri(null)
+            previous?.let { releaseFolderGrantIfUnused(it) }
         }
     }
 
@@ -423,7 +442,7 @@ fun SettingsScreen(
 /**
  * Best-effort human-friendly rendering of a SAF tree URI — Android exposes no
  * real filesystem path for these, so we decode the tree document ID (e.g.
- * `primary:Download/Cally` → "Внутрішня пам'ять/Download/Cally"), falling
+ * `primary:Download/Cally` → "Internal storage/Download/Cally"), falling
  * back to the raw URI's last segment if the format doesn't match.
  */
 private fun formatTreeUri(uri: String, internalStorageLabel: String): String = runCatching {
