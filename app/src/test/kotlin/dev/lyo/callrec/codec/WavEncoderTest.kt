@@ -3,11 +3,11 @@ package dev.lyo.callrec.codec
 
 import com.google.common.truth.Truth.assertThat
 import dev.lyo.callrec.storage.RecordingFile
+import java.io.File
+import java.io.RandomAccessFile
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.io.RandomAccessFile
 
 class WavEncoderTest {
 
@@ -46,7 +46,10 @@ class WavEncoderTest {
 
     @Test fun `byte rate matches sampleRate times blockAlign`() {
         val rf = newFile("br")
-        WavEncoder(rf).use { it.open(48_000, 2); it.writePcm(ByteArray(16), 0, 16) }
+        WavEncoder(rf).use {
+            it.open(48_000, 2)
+            it.writePcm(ByteArray(16), 0, 16)
+        }
         val f = File(rf.path)
         RandomAccessFile(f, "r").use { raf ->
             val hdr = ByteArray(44).also { raf.read(it) }

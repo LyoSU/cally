@@ -25,12 +25,18 @@ object L {
     }
 
     fun w(component: String, msg: String, t: Throwable? = null) {
-        if (t != null) Log.w(TAG, "[$component] $msg", t)
-        else Log.w(TAG, "[$component] $msg")
+        if (t != null) {
+            Log.w(TAG, "[$component] $msg", t)
+        } else {
+            Log.w(TAG, "[$component] $msg")
+        }
     }
 
     fun e(component: String, msg: String, t: Throwable? = null) {
-        if (t != null) Log.e(TAG, "[$component] $msg", t)
-        else Log.e(TAG, "[$component] $msg")
+        if (t != null) {
+            Log.e(TAG, "[$component] $msg", t)
+        } else {
+            Log.e(TAG, "[$component] $msg")
+        }
     }
 }

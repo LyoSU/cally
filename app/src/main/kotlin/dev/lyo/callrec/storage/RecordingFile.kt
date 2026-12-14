@@ -23,25 +23,22 @@ data class RecordingFile(
 ) {
     val isSaf: Boolean get() = RecordingPaths.isSaf(path)
 
-    fun toFile(): File = File(path)
-
     /**
      * Write-mode FD for `AacEncoder`'s `MediaMuxer`, which only accepts a
      * path or a [java.io.FileDescriptor]. Caller owns the returned
      * descriptor and must close it.
      */
-    fun openWriteFd(): ParcelFileDescriptor =
-        if (isSaf) {
-            openSafFd()
-        } else {
-            val file = File(path)
-            file.parentFile?.mkdirs()
-            ParcelFileDescriptor.open(
-                file,
-                ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_CREATE or
-                    ParcelFileDescriptor.MODE_TRUNCATE,
-            )
-        }
+    fun openWriteFd(): ParcelFileDescriptor = if (isSaf) {
+        openSafFd()
+    } else {
+        val file = File(path)
+        file.parentFile?.mkdirs()
+        ParcelFileDescriptor.open(
+            file,
+            ParcelFileDescriptor.MODE_READ_WRITE or ParcelFileDescriptor.MODE_CREATE or
+                ParcelFileDescriptor.MODE_TRUNCATE,
+        )
+    }
 
     /**
      * Seekable, truncated channel for `WavEncoder`, which rewrites the header

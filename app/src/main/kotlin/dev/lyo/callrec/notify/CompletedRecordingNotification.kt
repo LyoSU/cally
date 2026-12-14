@@ -26,11 +26,8 @@ import dev.lyo.callrec.ui.MainActivity
 object CompletedRecordingNotification {
 
     fun show(ctx: Context, rec: CallRecord) {
-        val nm = ctx.getSystemService<NotificationManager>() ?: run {
-            L.w(TAG, "show: no NotificationManager"); return
-        }
-        val nmc = NotificationManagerCompat.from(ctx)
-        if (!nmc.areNotificationsEnabled()) {
+        val nm = ctx.getSystemService<NotificationManager>() ?: return
+        if (!NotificationManagerCompat.from(ctx).areNotificationsEnabled()) {
             L.w(TAG, "show: notifications disabled by user — skip")
             return
         }
@@ -59,24 +56,18 @@ object CompletedRecordingNotification {
             .setStyle(NotificationCompat.BigTextStyle().bigText(subtitle))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
-            // VISIBILITY_PRIVATE: lockscreen shows only the channel name +
-            // generic "Saved" placeholder, full subtitle (contact name +
-            // duration) appears after unlock. Earlier VISIBILITY_PUBLIC
-            // leaked PII like "Call recorded: Source — Kharkiv · 3:42"
-            // to anyone glancing at the lockscreen — a real OPSEC concern
-            // for journalist/high-risk personas. The active recording
-            // notification stays PUBLIC by design (T3 threat-model decision
-            // to never hide the fact that recording is happening).
+            // Private: contact name and duration must not show on the
+            // lockscreen. (The in-progress notification stays public on
+            // purpose: the fact of recording is never hidden.)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(tap)
             .build()
 
-        // Stable ID per callId so a re-recorded call (same id, rare) replaces
-        // the previous notification rather than stacking.
         val notifId = notificationIdFor(rec.callId)
-        nm.notify(notifId, notif)
+        // SecurityException if POST_NOTIFICATIONS was revoked in between.
+        runCatching { nm.notify(notifId, notif) }.onFailure { L.w(TAG, "show: notify failed", it) }
         L.i(TAG, "show: posted callId=${rec.callId} notifId=$notifId")
     }
 
@@ -99,10 +90,8 @@ object CompletedRecordingNotification {
         return if (m == 0L) ctx.getString(R.string.duration_seconds_short, s.toInt()) else "%d:%02d".format(m, s)
     }
 
-    private fun notificationIdFor(callId: String): Int =
-        // Avoid collision with the foreground notification ID (0xC411) by
-        // restricting hash range and offsetting.
-        (callId.hashCode() and 0x7FFF) or 0x10000
+    // 0x10000..0x17FFF: clear of the fixed IDs (0xC411, 0xC412, 0xCA12).
+    private fun notificationIdFor(callId: String): Int = (callId.hashCode() and 0x7FFF) or 0x10000
 
     const val EXTRA_OPEN_CALL_ID = "callrec.open_call_id"
     private const val TAG = "CompletedNotif"

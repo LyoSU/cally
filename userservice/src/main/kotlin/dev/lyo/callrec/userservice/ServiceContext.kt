@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference
  */
 internal object ServiceContext {
     private const val TAG = "Callrec"
+
     @Volatile private var cached: Context? = null
 
     fun get(): Context {

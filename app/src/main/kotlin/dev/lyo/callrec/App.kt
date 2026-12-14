@@ -84,6 +84,6 @@ class App : Application() {
         }
         if (orphans.isEmpty()) return
         Log.i("Callrec", "[App] reconcile: pruning ${orphans.size} row(s) with missing audio")
-        dao.deleteAll(orphans.map { it.callId })
+        orphans.map { it.callId }.chunked(500).forEach { dao.deleteAll(it) }
     }
 }

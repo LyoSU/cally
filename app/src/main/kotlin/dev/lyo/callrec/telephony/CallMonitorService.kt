@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.telephony.TelephonyManager
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import dev.lyo.callrec.App
@@ -14,8 +15,11 @@ import dev.lyo.callrec.core.L
 import dev.lyo.callrec.notify.CompletedRecordingNotification
 import dev.lyo.callrec.notify.RecordingNotification
 import dev.lyo.callrec.recorder.DaemonHealth
+import dev.lyo.callrec.recorder.FailureReason
 import dev.lyo.callrec.recorder.RecorderController
 import dev.lyo.callrec.storage.CallRecord
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -31,8 +35,10 @@ import kotlinx.coroutines.withTimeoutOrNull
  * IDLE event before the real OFFHOOK arrives, which used to make the service
  * wind itself down 20 ms after starting.
  *
- *   ACTION_CALL_START   → kickoff() → RecorderController.start
- *   ACTION_CALL_END     → stopRecording + stopSelf
+ *   ACTION_CALL_START   → RINGING: pre-bind the daemon only.
+ *                         OFFHOOK / unknown: kickoff() → wait for in-call
+ *                         audio mode → RecorderController.start
+ *   ACTION_CALL_END     → cancel a pending kickoff, stopRecording + stopSelf
  *   ACTION_MANUAL_START → kickoff() (user pressed Record in the app)
  *   ACTION_MANUAL_STOP  → stop, demote
  *
@@ -44,66 +50,103 @@ class CallMonitorService : LifecycleService() {
 
     private val container by lazy { (application as App).container }
     private var currentCallId: String? = null
+
     @Volatile private var callStartedAt: Long? = null
+
     @Volatile private var initialNumber: String? = null
+
+    /** First CALL_START of this call (ring or dial); anchors the CallLog post-mortem. */
+    @Volatile private var callFirstSeenAt: Long? = null
     private var manualMode: Boolean = false
     private var recordingStarted: Boolean = false
+    private var kickoffJob: Job? = null
+    private var shizukuAttached = false
 
     override fun onCreate() {
         super.onCreate()
         L.i("Service", "onCreate")
         startForegroundCompat(
-            RecordingNotification.build(this, RecorderController.Outcome.Failed("…")),
+            RecordingNotification.build(this, RecorderController.Outcome.Failed("…", FailureReason.Starting)),
         )
         observeRecorderState()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
-        val action = intent?.action ?: ACTION_CALL_START
+        if (intent == null) {
+            // START_STICKY respawn after the process was killed. Treating it
+            // as a call start without a call would record the mic for nothing.
+            if (!CellularCall.isActive(this)) {
+                L.i("Service", "sticky restart with no active SIM call — stopping")
+                stopSelfResult(startId)
+                return START_NOT_STICKY
+            }
+            L.i("Service", "sticky restart during an active SIM call — resuming")
+            handleCallStart(phoneState = null, number = null, startId = startId)
+            return START_STICKY
+        }
+        val action = intent.action ?: ACTION_CALL_START
         L.i("Service", "onStartCommand action=$action")
         when (action) {
-            ACTION_MANUAL_STOP -> {
-                // Must suspend on stopRecording BEFORE stopSelf — otherwise
+            ACTION_MANUAL_STOP, ACTION_CALL_END -> {
+                kickoffJob?.cancel()
+                kickoffJob = null
+                // Must suspend on stopRecording BEFORE stopping — otherwise
                 // the FGS dies while pump threads are still in encoder.close()
                 // and AAC files end up 0 bytes (no MP4 moov atom written).
+                // stopSelfResult: a CALL_START that arrived meanwhile (next
+                // call) keeps the service alive.
+                val reason = if (action == ACTION_MANUAL_STOP) "user" else "call_ended"
                 lifecycleScope.launch {
-                    stopRecordingAndAwait("user")
-                    stopSelf()
+                    stopRecordingAndAwait(reason)
+                    stopSelfResult(startId)
                 }
                 return START_NOT_STICKY
             }
-            ACTION_CALL_END -> {
-                lifecycleScope.launch {
-                    stopRecordingAndAwait("call_ended")
-                    stopSelf()
-                }
-                return START_NOT_STICKY
-            }
+
             ACTION_MANUAL_START -> {
                 manualMode = true
                 if (!recordingStarted) {
                     recordingStarted = true
-                    lifecycleScope.launch { kickoff() }
+                    kickoffJob = lifecycleScope.launch { kickoff(phoneState = null, startId = startId) }
                 }
             }
-            ACTION_CALL_START -> {
-                manualMode = false
-                // Empty on Android 9+ for non-default-dialer apps; CallLog
-                // post-mortem in stopRecording covers that case.
-                intent?.getStringExtra(EXTRA_NUMBER)?.takeIf { it.isNotBlank() }?.let {
-                    initialNumber = it
-                }
-                if (!recordingStarted) {
-                    recordingStarted = true
-                    lifecycleScope.launch { kickoff() }
-                }
-            }
+
+            ACTION_CALL_START -> handleCallStart(
+                phoneState = intent.getStringExtra(EXTRA_PHONE_STATE),
+                number = intent.getStringExtra(EXTRA_NUMBER),
+                startId = startId,
+            )
         }
-        // STICKY so OEM aggressive process killers respawn us with a null
-        // Intent — onStartCommand will see null → action=CALL_START → safe
-        // because recordingStarted guards against re-entry.
         return START_STICKY
+    }
+
+    private fun handleCallStart(phoneState: String?, number: String?, startId: Int) {
+        manualMode = false
+        if (callFirstSeenAt == null) callFirstSeenAt = System.currentTimeMillis()
+        // Empty on Android 9+ for non-default-dialer apps; CallLog post-mortem
+        // covers that. Keep the first number we saw for this call.
+        number?.takeIf { it.isNotBlank() }?.let { if (initialNumber == null) initialNumber = it }
+        if (phoneState == TelephonyManager.EXTRA_STATE_RINGING) {
+            // Not answered yet — probing now would hear silence. Warm up the
+            // daemon so OFFHOOK starts instantly.
+            L.i("Service", "RINGING — pre-binding daemon, recorder waits for OFFHOOK")
+            attachShizuku()
+            return
+        }
+        if (!recordingStarted) {
+            recordingStarted = true
+            kickoffJob = lifecycleScope.launch { kickoff(phoneState, startId) }
+        }
+    }
+
+    private fun attachShizuku() {
+        val client = container.shizuku
+        if (!shizukuAttached) {
+            client.attach()
+            shizukuAttached = true
+        }
+        client.refresh()
     }
 
     override fun onBind(intent: Intent): IBinder? {
@@ -115,12 +158,15 @@ class CallMonitorService : LifecycleService() {
         container.recorder.state.collectLatest { rs ->
             val outcome = when (rs) {
                 is RecorderController.RecordingState.Active -> rs.outcome
+
                 is RecorderController.RecordingState.Probing ->
-                    RecorderController.Outcome.Failed("probing:${rs.attempting.displayName}")
+                    RecorderController.Outcome.Failed("probing:${rs.attempting.name}", FailureReason.Probing)
+
                 is RecorderController.RecordingState.Failed ->
-                    RecorderController.Outcome.Failed(rs.reason)
+                    RecorderController.Outcome.Failed(rs.reason, rs.kind)
+
                 RecorderController.RecordingState.Idle ->
-                    RecorderController.Outcome.Failed("…")
+                    RecorderController.Outcome.Failed("…", FailureReason.Starting)
             }
             startForegroundCompat(RecordingNotification.build(this@CallMonitorService, outcome))
 
@@ -130,57 +176,68 @@ class CallMonitorService : LifecycleService() {
         }
     }
 
-    private suspend fun kickoff() {
-        L.i("Service", "kickoff() begin")
+    private suspend fun kickoff(phoneState: String?, startId: Int) {
+        L.i("Service", "kickoff() begin state=$phoneState")
         var success = false
         try {
             val client = container.shizuku
-            client.attach()
-            client.refresh()
+            attachShizuku()
             // Wait for Bound state — subsumes bind + version match + permission OK in one signal.
-            // The DaemonHealth.Bound data class carries the IRecorderService directly.
             val svc = withTimeoutOrNull(12_000) {
                 client.health.filterIsInstance<DaemonHealth.Bound>().first().service
             }
             if (svc == null) {
                 L.e("Service", "kickoff: DaemonHealth.Bound not reached within 12s — bailing")
-                stopSelf(); return
+                stopSelfResult(startId)
+                return
             }
 
+            var callAudioLive = true
             if (!manualMode) {
                 val am = getSystemService(android.content.Context.AUDIO_SERVICE)
                     as android.media.AudioManager
-                if (am.mode != android.media.AudioManager.MODE_IN_CALL &&
-                    am.mode != android.media.AudioManager.MODE_IN_COMMUNICATION
-                ) {
-                    val mode = withTimeoutOrNull(6_000) { awaitVoiceMode(am) }
+                if (isVoiceMode(am.mode)) {
+                    L.i("Service", "kickoff: AudioManager.mode already live (${am.mode})")
+                } else if (phoneState == TelephonyManager.EXTRA_STATE_OFFHOOK) {
+                    // Answered/dialled: the path normally opens within a second
+                    // or two. Some OEMs never report IN_CALL, so record anyway
+                    // after the wait — but read-only for the capability cache.
+                    val mode = withTimeoutOrNull(OFFHOOK_MODE_WAIT_MS) { awaitVoiceMode(am) }
                     if (mode == null) {
-                        L.w("Service", "kickoff: still MODE_NORMAL after 6 s — proceeding anyway")
+                        L.w("Service", "kickoff: OFFHOOK but mode=${am.mode} after ${OFFHOOK_MODE_WAIT_MS}ms — recording without cache updates")
+                        callAudioLive = false
                     } else {
                         L.i("Service", "kickoff: AudioManager.mode=$mode (audio path live)")
                     }
                 } else {
-                    L.i("Service", "kickoff: AudioManager.mode already live (${am.mode})")
+                    // Unknown phase (sticky restart): wait as long as it takes;
+                    // CALL_END cancels this job.
+                    val mode = awaitVoiceMode(am)
+                    L.i("Service", "kickoff: AudioManager.mode=$mode (audio path live)")
                 }
             }
 
             L.i("Service", "kickoff: starting recorder")
             val callId = container.storage.newCallId()
             currentCallId = callId
-            container.recorder.start(callId, voiceMemo = manualMode)
+            container.recorder.start(callId, voiceMemo = manualMode, callAudioLive = callAudioLive)
             success = true
         } finally {
             if (!success) {
-                L.w("Service", "kickoff failed; resetting recordingStarted")
+                L.w("Service", "kickoff did not start the recorder; resetting recordingStarted")
                 recordingStarted = false
             }
         }
     }
 
+    private fun isVoiceMode(mode: Int): Boolean = mode == android.media.AudioManager.MODE_IN_CALL ||
+        mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+
     private suspend fun persistOutcome(outcome: RecorderController.Outcome) {
         val id = currentCallId ?: return
         val (mode, up, dn) = when (outcome) {
             is RecorderController.Outcome.Dual -> Triple(outcome.strategy.name, outcome.uplink.path, outcome.downlink.path)
+
             is RecorderController.Outcome.Single -> {
                 // Tag voice-memo sessions with a sentinel mode so the UI can
                 // render them as dictations rather than "missing-contact"
@@ -189,6 +246,7 @@ class CallMonitorService : LifecycleService() {
                 val tag = if (manualMode) MODE_VOICE_MEMO else outcome.strategy.name
                 Triple(tag, outcome.file.path, null)
             }
+
             is RecorderController.Outcome.Failed -> return
         }
         val started = callStartedAt ?: System.currentTimeMillis().also { callStartedAt = it }
@@ -223,12 +281,14 @@ class CallMonitorService : LifecycleService() {
         L.i("Service", "stopRecording reason=$reason")
         val id = currentCallId
         val startedAt = callStartedAt
+        val firstSeenAt = callFirstSeenAt
         // Snapshot manual-mode before any sibling intent can flip it. The
         // post-stop bookkeeping below depends on knowing whether this was a
         // voice-memo session (skip CallLog lookup, persist as "VoiceMemo").
         val wasVoiceMemo = manualMode
         currentCallId = null
         callStartedAt = null
+        callFirstSeenAt = null
         initialNumber = null
         recordingStarted = false
         val appCtx = applicationContext // capture before scope hop
@@ -263,32 +323,41 @@ class CallMonitorService : LifecycleService() {
             // Android 9+ where EXTRA_INCOMING_NUMBER is redacted).
             //
             // Skip entirely for voice-memo sessions: there's no call to
-            // attribute, and CallLog.mostRecentNumber would silently
+            // attribute, and the CallLog lookup would silently
             // mis-tag an unrelated recent call onto a dictation.
-            if (!wasVoiceMemo) runCatching {
-                val existing = container.db.calls().byId(id)
-                if (existing?.contactNumber.isNullOrBlank() && startedAt != null) {
-                    val num = CallLogResolver.mostRecentNumber(appCtx, startedAt)
-                    if (!num.isNullOrBlank()) {
-                        val name = ContactResolver.resolveName(appCtx, num)
-                        container.db.calls().updateContact(id, num, name)
-                        // INFO ships in release — keep the number/name out, log
-                        // only that resolution succeeded. Full detail at DEBUG.
-                        L.i("Service", "post-mortem contact resolved: ${if (name != null) "with name" else "number-only"}")
-                        L.d("Service", "  num=$num name=${name ?: "<no name>"}")
-                    } else {
-                        L.d("Service", "post-mortem CallLog returned no row")
+            val anchor = firstSeenAt ?: startedAt
+            if (!wasVoiceMemo && anchor != null) {
+                runCatching {
+                    val existing = container.db.calls().byId(id)
+                    if (existing?.contactNumber.isNullOrBlank()) {
+                        // Some OEMs commit the CallLog row a few seconds after IDLE.
+                        var num: String? = null
+                        for (wait in POST_MORTEM_DELAYS_MS) {
+                            if (wait > 0) delay(wait)
+                            num = CallLogResolver.numberNearest(appCtx, anchor)
+                            if (!num.isNullOrBlank()) break
+                        }
+                        if (!num.isNullOrBlank()) {
+                            val name = ContactResolver.resolveName(appCtx, num)
+                            container.db.calls().updateContact(id, num, name)
+                            // INFO ships in release — keep the number/name out, log
+                            // only that resolution succeeded. Full detail at DEBUG.
+                            L.i("Service", "post-mortem contact resolved: ${if (name != null) "with name" else "number-only"}")
+                            L.d("Service", "  num=$num name=${name ?: "<no name>"}")
+                        } else {
+                            L.d("Service", "post-mortem CallLog returned no row")
+                        }
                     }
-                }
-            }.onFailure { L.w("Service", "post-mortem contact lookup failed: ${it.message}") }
+                }.onFailure { L.w("Service", "post-mortem contact lookup failed: ${it.message}") }
+            }
         }
     }
 
     /**
      * Re-write mode/uplinkPath/downlinkPath after the recorder has settled
      * on its final outcome. Different from [persistOutcome] which fires on
-     * the Active transition with the *initial* outcome — we may downgrade
-     * Dual → Single (one side silent + file deleted) by the time we stop.
+     * the Active transition with the *initial* outcome — a mid-call
+     * strategy switch may have replaced it by the time we stop.
      */
     private suspend fun persistOutcomeFinal(
         id: String,
@@ -298,10 +367,12 @@ class CallMonitorService : LifecycleService() {
         val (mode, up, dn) = when (outcome) {
             is RecorderController.Outcome.Dual ->
                 Triple(outcome.strategy.name, outcome.uplink.path, outcome.downlink.path)
+
             is RecorderController.Outcome.Single -> {
                 val tag = if (voiceMemo) MODE_VOICE_MEMO else outcome.strategy.name
                 Triple(tag, outcome.file.path, null)
             }
+
             is RecorderController.Outcome.Failed -> return
         }
         runCatching {
@@ -336,7 +407,8 @@ class CallMonitorService : LifecycleService() {
         // already finished synchronously inside the lifecycleScope path
         // above. This launch is the safety net for OEM-killed services.
         container.appScope.launch { stopRecordingAndAwait("destroy") }
-        container.shizuku.detach()
+        if (shizukuAttached) container.shizuku.detach()
+        shizukuAttached = false
         container.shizuku.unbind(remove = false)
         super.onDestroy()
     }
@@ -374,32 +446,31 @@ class CallMonitorService : LifecycleService() {
      * worker thread on every call. Earlier code created a new Executor and
      * only shutdown'd on cancellation, leaking one thread per recorded call.
      */
-    private suspend fun awaitVoiceMode(am: android.media.AudioManager): Int =
-        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-            val executor = androidx.core.content.ContextCompat.getMainExecutor(this)
-            lateinit var listener: android.media.AudioManager.OnModeChangedListener
-            listener = android.media.AudioManager.OnModeChangedListener { mode ->
-                if (mode == android.media.AudioManager.MODE_IN_CALL ||
-                    mode == android.media.AudioManager.MODE_IN_COMMUNICATION
-                ) {
-                    runCatching { am.removeOnModeChangedListener(listener) }
-                    if (cont.isActive) cont.resumeWith(Result.success(mode))
-                }
-            }
-            am.addOnModeChangedListener(executor, listener)
-            cont.invokeOnCancellation {
-                runCatching { am.removeOnModeChangedListener(listener) }
-            }
-            // Re-check after registering — modem may have transitioned
-            // between our first read and listener registration.
-            val now = am.mode
-            if (now == android.media.AudioManager.MODE_IN_CALL ||
-                now == android.media.AudioManager.MODE_IN_COMMUNICATION
+    private suspend fun awaitVoiceMode(am: android.media.AudioManager): Int = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        val executor = androidx.core.content.ContextCompat.getMainExecutor(this)
+        lateinit var listener: android.media.AudioManager.OnModeChangedListener
+        listener = android.media.AudioManager.OnModeChangedListener { mode ->
+            if (mode == android.media.AudioManager.MODE_IN_CALL ||
+                mode == android.media.AudioManager.MODE_IN_COMMUNICATION
             ) {
                 runCatching { am.removeOnModeChangedListener(listener) }
-                if (cont.isActive) cont.resumeWith(Result.success(now))
+                if (cont.isActive) cont.resumeWith(Result.success(mode))
             }
         }
+        am.addOnModeChangedListener(executor, listener)
+        cont.invokeOnCancellation {
+            runCatching { am.removeOnModeChangedListener(listener) }
+        }
+        // Re-check after registering — modem may have transitioned
+        // between our first read and listener registration.
+        val now = am.mode
+        if (now == android.media.AudioManager.MODE_IN_CALL ||
+            now == android.media.AudioManager.MODE_IN_COMMUNICATION
+        ) {
+            runCatching { am.removeOnModeChangedListener(listener) }
+            if (cont.isActive) cont.resumeWith(Result.success(now))
+        }
+    }
 
     companion object {
         const val ACTION_MANUAL_START = "dev.lyo.callrec.action.MANUAL_START"
@@ -409,6 +480,12 @@ class CallMonitorService : LifecycleService() {
 
         const val EXTRA_PHONE_STATE = "phone_state"
         const val EXTRA_NUMBER = "number"
+
+        /** Wait after OFFHOOK for MODE_IN_CALL before recording with a read-only cache. */
+        private const val OFFHOOK_MODE_WAIT_MS = 10_000L
+
+        /** CallLog attempts at ~0 s, ~2 s, ~5 s after the call ended. */
+        private val POST_MORTEM_DELAYS_MS = longArrayOf(0L, 2_000L, 3_000L)
 
         /** Sentinel `mode` value persisted for voice-memo (manual) sessions. */
         const val MODE_VOICE_MEMO = "VoiceMemo"

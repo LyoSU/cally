@@ -20,14 +20,19 @@ import dev.lyo.callrec.aidl.IRecorderService
 sealed interface DaemonHealth {
     /** Shizuku app not installed on device. */
     data object NotInstalled : DaemonHealth
+
     /** Shizuku installed but not running. */
     data object NotRunning : DaemonHealth
+
     /** Shizuku running but our package has not been granted permission. */
     data object NoPermission : DaemonHealth
+
     /** Daemon binder alive but its `getVersion` differs from our build constant. */
     data object Stale : DaemonHealth
+
     /** Happy path: daemon bound, version matches, AIDL calls work. */
     data class Bound(val service: IRecorderService) : DaemonHealth
+
     /** Daemon process alive but AIDL calls fail (zombie / partial crash). */
     data class Unhealthy(val reason: String) : DaemonHealth
 

@@ -65,9 +65,8 @@ object TranscriptCodec {
             L.d("Transcript", "parse(null/blank) → null")
             return null
         }
-        val trimmed = stripCodeFences(raw.trim())
-        if (!trimmed.startsWith("{")) {
-            L.d("Transcript", "parse: not JSON, starts with '${trimmed.take(40)}'")
+        val trimmed = jsonObjectText(raw) ?: run {
+            L.d("Transcript", "parse: not JSON, starts with '${raw.trim().take(40)}'")
             return null
         }
         return runCatching {
@@ -75,8 +74,8 @@ object TranscriptCodec {
             val segs = root.optJSONArray("segments") ?: return@runCatching null
 
             val speakersFromRoot = root.optJSONArray("speakers")?.let { arr ->
-                List(arr.length()) { i ->
-                    val o = arr.getJSONObject(i)
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
                     Transcript.SpeakerInfo(
                         id = o.optString("id").ifBlank { "S${i + 1}" },
                         label = o.optString("label").takeIf { it.isNotBlank() },
@@ -89,7 +88,8 @@ object TranscriptCodec {
             // a synthetic `speakers` list when the JSON didn't include one.
             val legacySeen = LinkedHashSet<String>()
             for (i in 0 until segs.length()) {
-                val s = segs.getJSONObject(i)
+                // Skip malformed entries rather than losing the whole transcript.
+                val s = segs.optJSONObject(i) ?: continue
                 val explicitId = s.optString("speaker_id").takeIf { it.isNotBlank() }
                 val legacyTag = s.optString("speaker").takeIf { it.isNotBlank() }
                 val resolvedId = explicitId
@@ -133,9 +133,7 @@ object TranscriptCodec {
      * `title` JSON field or null.
      */
     fun extractTitle(raw: String?): String? {
-        if (raw.isNullOrBlank()) return null
-        val trimmed = stripCodeFences(raw.trim())
-        if (!trimmed.startsWith("{")) return null
+        val trimmed = jsonObjectText(raw) ?: return null
         return runCatching {
             JSONObject(trimmed).optString("title").takeIf { it.isNotBlank() }
         }.getOrNull()
@@ -145,6 +143,20 @@ object TranscriptCodec {
         "me" -> Transcript.LEGACY_ME
         "them" -> Transcript.LEGACY_THEM
         else -> Transcript.LEGACY_UNKNOWN
+    }
+
+    /**
+     * The JSON object inside a model reply. Despite json_object mode, some
+     * models wrap it in a ``` fence or a line of prose; anything that isn't
+     * plausibly one object yields null.
+     */
+    internal fun jsonObjectText(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val s = stripCodeFences(raw.trim())
+        if (s.startsWith("{")) return s
+        val start = s.indexOf('{')
+        val end = s.lastIndexOf('}')
+        return if (start >= 0 && end > start) s.substring(start, end + 1) else null
     }
 
     private fun stripCodeFences(s: String): String {

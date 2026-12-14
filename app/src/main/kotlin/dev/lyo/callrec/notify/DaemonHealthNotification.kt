@@ -33,7 +33,8 @@ object DaemonHealthNotification {
             DaemonHealth.Idle, is DaemonHealth.Bound -> return
         }
         val tap = PendingIntent.getActivity(
-            ctx, 0,
+            ctx,
+            0,
             Intent(ctx, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 putExtra(EXTRA_FROM_HEALTH_NOTIF, true)
@@ -50,7 +51,7 @@ object DaemonHealthNotification {
             .setOnlyAlertOnce(true)
             .setContentIntent(tap)
             .build()
+        // POST_NOTIFICATIONS denied: dropping the alert is acceptable.
         runCatching { nm.notify(NOTIF_ID, notif) }
-            .onFailure { /* POST_NOTIFICATIONS denied — silent drop is acceptable */ }
     }
 }

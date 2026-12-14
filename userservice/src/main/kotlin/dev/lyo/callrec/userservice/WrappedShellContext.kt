@@ -168,10 +168,9 @@ internal class WrappedShellContext(
      * with uid=2000, so the validator accepts. (Our app's package fails
      * the same check because it has uid≠2000.)
      */
-    override fun getAttributionSource(): AttributionSource =
-        AttributionSource.Builder(Process.myUid())
-            .setPackageName(opPackage)
-            .build()
+    override fun getAttributionSource(): AttributionSource = AttributionSource.Builder(Process.myUid())
+        .setPackageName(opPackage)
+        .build()
 
     override fun getDeviceId(): Int = 0
 
@@ -201,6 +200,7 @@ internal class WrappedShellContext(
 
     companion object {
         private const val TAG = "Callrec"
+
         // Real system package shipped on every Android image. Has uid=2000
         // and carries the signature-level audio permissions (RECORD_AUDIO,
         // CAPTURE_AUDIO_OUTPUT, MODIFY_AUDIO_ROUTING) that AudioFlinger gates
@@ -216,4 +216,4 @@ internal class WrappedShellContext(
     }
 }
 
-enum class BypassHealth { Failed, Degraded, Full }  // ordinal must match AIDL int
+enum class BypassHealth { Failed, Degraded, Full } // ordinal must match AIDL int

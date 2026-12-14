@@ -10,16 +10,19 @@ import dev.lyo.callrec.BuildConfig
 import dev.lyo.callrec.aidl.IRecorderService
 import dev.lyo.callrec.core.L
 import dev.lyo.callrec.userservice.RecorderService
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
+import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 
 class ShizukuClient(private val ctx: Context) {
@@ -44,6 +47,8 @@ class ShizukuClient(private val ctx: Context) {
             .tag("callrec-recorder")
     }
 
+    @Volatile private var staleRebindAttempted = false
+
     private val conn = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName, binder: IBinder) {
             val svc = IRecorderService.Stub.asInterface(binder)
@@ -51,15 +56,27 @@ class ShizukuClient(private val ctx: Context) {
             L.i("Shizuku", "onServiceConnected daemon v=$daemonVersion (we want $USER_SERVICE_VERSION)")
             if (daemonVersion != USER_SERVICE_VERSION) {
                 L.w("Shizuku", "Daemon stale — unbinding with remove=true")
-                runCatching { Shizuku.unbindUserService(args, this, /* remove = */ true) }
+                runCatching { Shizuku.unbindUserService(args, this, true) }
                 _health.value = DaemonHealth.Stale
+                // remove=true kills the old daemon; one fresh bind spawns the
+                // current version. Only once, so a daemon that keeps reporting
+                // the wrong version cannot loop us.
+                if (!staleRebindAttempted) {
+                    staleRebindAttempted = true
+                    L.i("Shizuku", "re-binding once after stale unbind")
+                    runCatching { Shizuku.bindUserService(args, this) }
+                        .onFailure { L.e("Shizuku", "re-bind after stale threw", it) }
+                }
                 return
             }
+            staleRebindAttempted = false
             _health.value = DaemonHealth.Bound(svc)
         }
         override fun onServiceDisconnected(name: ComponentName) {
             L.w("Shizuku", "onServiceDisconnected")
-            recompute()
+            // Leave Bound so callers stop handing out a dead binder; the next
+            // recompute()/refresh() re-binds.
+            if (_health.value is DaemonHealth.Bound) _health.value = unboundState()
         }
     }
 
@@ -93,9 +110,15 @@ class ShizukuClient(private val ctx: Context) {
 
     /** Re-derive [health] from current Shizuku/binding state. Idempotent; safe to call often. */
     fun recompute() {
-        val current = _health.value
-        // If we have a live Bound, keep it — onServiceDisconnected will replace.
-        if (current is DaemonHealth.Bound) return
+        var current = _health.value
+        if (current is DaemonHealth.Bound) {
+            if (Shizuku.pingBinder() && current.service.asBinder().isBinderAlive) return
+            // Binder died without onServiceDisconnected (Shizuku server death,
+            // daemon killed) — drop the stale Bound and fall through to re-derive.
+            L.w("Shizuku", "Bound binder is dead — leaving Bound")
+            current = DaemonHealth.Idle
+            _health.value = current
+        }
 
         val s = when {
             // Distinguish "Shizuku app not installed" from "installed but not
@@ -103,12 +126,17 @@ class ShizukuClient(private val ctx: Context) {
             // copy and CTA for each. pingBinder() returns false in both
             // cases, so we probe PackageManager to disambiguate.
             !Shizuku.pingBinder() -> if (isShizukuInstalled()) DaemonHealth.NotRunning else DaemonHealth.NotInstalled
-            @Suppress("DEPRECATION") Shizuku.isPreV11() -> DaemonHealth.NotRunning
+
+            @Suppress("DEPRECATION")
+            Shizuku.isPreV11()
+            -> DaemonHealth.NotRunning
+
             Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> DaemonHealth.NoPermission
+
             else -> {
                 runCatching { Shizuku.bindUserService(args, conn) }
                     .onFailure { L.e("Shizuku", "bindUserService threw", it) }
-                current  // keep current until onServiceConnected fires
+                current // keep current until onServiceConnected fires
             }
         }
         if (_health.value != s) {
@@ -131,7 +159,8 @@ class ShizukuClient(private val ctx: Context) {
 
     suspend fun requestPermission(): Boolean = suspendCancellableCoroutine { cont ->
         if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-            cont.resume(true); return@suspendCancellableCoroutine
+            cont.resume(true)
+            return@suspendCancellableCoroutine
         }
         permissionContinuation = cont
         Shizuku.requestPermission(REQUEST_CODE)
@@ -153,12 +182,30 @@ class ShizukuClient(private val ctx: Context) {
      */
     fun unbind(remove: Boolean = false) {
         runCatching { Shizuku.unbindUserService(args, conn, remove) }
-        _health.value = when {
-            !Shizuku.pingBinder() ->
-                if (isShizukuInstalled()) DaemonHealth.NotRunning else DaemonHealth.NotInstalled
-            Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> DaemonHealth.NoPermission
-            else -> DaemonHealth.Idle
+        _health.value = unboundState()
+    }
+
+    /**
+     * Drop the current (presumed dead) binding and wait for a fresh one.
+     * Used by the recorder after a DeadObjectException mid-ladder.
+     */
+    suspend fun rebind(timeoutMs: Long = 8_000): IRecorderService? {
+        val bound = _health.value as? DaemonHealth.Bound
+        if (bound != null && bound.service.asBinder().isBinderAlive) return bound.service
+        _health.value = unboundState()
+        recompute()
+        return withTimeoutOrNull(timeoutMs) {
+            _health.filterIsInstance<DaemonHealth.Bound>().first().service
         }
+    }
+
+    private fun unboundState(): DaemonHealth = when {
+        !Shizuku.pingBinder() ->
+            if (isShizukuInstalled()) DaemonHealth.NotRunning else DaemonHealth.NotInstalled
+
+        Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> DaemonHealth.NoPermission
+
+        else -> DaemonHealth.Idle
     }
 
     fun refresh() = recompute()

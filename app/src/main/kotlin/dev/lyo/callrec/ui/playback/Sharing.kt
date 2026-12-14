@@ -10,90 +10,82 @@ import dev.lyo.callrec.storage.CallRecord
 import dev.lyo.callrec.storage.RecordingPaths
 import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
- * Centralised share helpers for the playback screen. Three flavours:
- *
- *  - [shareSingle]:  one-track recording → one ACTION_SEND intent.
- *  - [shareSeparate]: dual-track → ACTION_SEND_MULTIPLE with both files.
- *  - [shareStereoMix]: dual-track → mix to one stereo .wav, then SEND.
- *
- * Recordings living in a user-picked SAF folder are shared via their own
- * `content://` document URI directly ([RecordingPaths.shareUri]) — no
- * FileProvider needed, the persisted grant we hold is itself forwardable.
- * Legacy app-private recordings still go through FileProvider.
- *
- * Stereo mixes are cached under `cacheDir/export/<callId>-stereo.wav` (also
- * exposed by the FileProvider's `cache-path/export` mapping). The cache is
- * invalidated by mtime: if either source file is newer than the cached mix,
- * we regenerate. This handles the rare "user re-recorded after a calibration
- * fix and reused the same callId" case.
+ * Share actions for the playback screen. SAF recordings are shared by their
+ * own `content://` URI (our persisted grant is forwardable); app-private ones
+ * go through FileProvider. Intents are built off the main thread (MIME lookup
+ * and mixing touch storage) and launched from the caller's context.
  */
 internal object Sharing {
 
-    fun shareSingle(ctx: Context, rec: CallRecord) {
-        val uri = RecordingPaths.shareUri(ctx, rec.uplinkPath) ?: return
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = mimeFor(ctx, rec.uplinkPath)
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        runCatching { ctx.startActivity(Intent.createChooser(intent, null)) }
+    suspend fun shareSingle(ctx: Context, rec: CallRecord) {
+        val intent = withContext(Dispatchers.IO) {
+            val uri = RecordingPaths.shareUri(ctx, rec.uplinkPath) ?: return@withContext null
+            Intent(Intent.ACTION_SEND).apply {
+                type = mimeFor(ctx, rec.uplinkPath)
+                putExtra(Intent.EXTRA_STREAM, uri)
+            }
+        } ?: return
+        launchChooser(ctx, intent)
     }
 
-    fun shareSeparate(ctx: Context, rec: CallRecord) {
-        val paths = buildList {
-            add(rec.uplinkPath)
-            rec.downlinkPath?.let { add(it) }
-        }
-        val uris = paths.mapNotNull { RecordingPaths.shareUri(ctx, it) }
-        if (uris.isEmpty()) return
-        val intent = if (uris.size == 1) {
-            Intent(Intent.ACTION_SEND).apply {
-                type = mimeFor(ctx, paths.first())
-                putExtra(Intent.EXTRA_STREAM, uris.first())
+    suspend fun shareSeparate(ctx: Context, rec: CallRecord) {
+        val intent = withContext(Dispatchers.IO) {
+            val paths = listOfNotNull(rec.uplinkPath, rec.downlinkPath)
+            val uris = paths.mapNotNull { RecordingPaths.shareUri(ctx, it) }
+            when {
+                uris.isEmpty() -> null
+
+                uris.size == 1 -> Intent(Intent.ACTION_SEND).apply {
+                    type = mimeFor(ctx, paths.first())
+                    putExtra(Intent.EXTRA_STREAM, uris.first())
+                }
+
+                else -> Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                    type = "audio/*"
+                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+                }
             }
-        } else {
-            Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-                type = "audio/*"
-                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
-            }
+        } ?: return
+        launchChooser(ctx, intent)
+    }
+
+    /** Builds (or reuses) a stereo WAV of both sides and shares it. False if mixing failed. */
+    suspend fun shareStereoMix(ctx: Context, rec: CallRecord): Boolean {
+        val uri = withContext(Dispatchers.Default) {
+            val mix = buildOrReuseStereoMix(ctx, rec) ?: return@withContext null
+            runCatching {
+                FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", mix)
+            }.getOrNull()
+        } ?: return false
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "audio/wav"
+            putExtra(Intent.EXTRA_STREAM, uri)
         }
+        launchChooser(ctx, intent)
+        return true
+    }
+
+    private fun launchChooser(ctx: Context, intent: Intent) {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { ctx.startActivity(Intent.createChooser(intent, null)) }
     }
 
     /**
-     * Build (or reuse cached) stereo WAV for [rec], then fire ACTION_SEND.
-     * Returns true if the share was launched, false if mixing failed.
-     *
-     * Heavy: must be called from a worker dispatcher.
+     * Cached under `cacheDir/export/` (exposed by the FileProvider) and rebuilt
+     * when either source is newer. SAF sources are materialized first because
+     * the mixer decodes via plain File I/O.
      */
-    fun shareStereoMix(ctx: Context, rec: CallRecord): Boolean {
-        val mix = buildOrReuseStereoMix(ctx, rec) ?: return false
-        val authority = "${ctx.packageName}.fileprovider"
-        val uri = runCatching { FileProvider.getUriForFile(ctx, authority, mix) }.getOrNull()
-            ?: return false
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "audio/wav"
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        runCatching { ctx.startActivity(Intent.createChooser(intent, null)) }
-        return true
-    }
-
-    /** Returns cached mix if valid, otherwise rebuilds. Null on decode failure. */
     private fun buildOrReuseStereoMix(ctx: Context, rec: CallRecord): File? {
         val downlinkPath = rec.downlinkPath ?: return null
-        // Materialize first — AudioMixer/PcmDecoder decode via plain File I/O;
-        // a SAF-stored recording is copied into cacheDir once (reused after
-        // that, since finalised recordings never change).
         val uplink = RecordingPaths.materializeToCache(ctx, rec.uplinkPath) ?: return null
         val downlink = RecordingPaths.materializeToCache(ctx, downlinkPath) ?: return null
         val out = File(ctx.cacheDir, "export/${rec.callId}-stereo.wav")
         if (out.exists() && out.lastModified() >= maxOf(uplink.lastModified(), downlink.lastModified())) {
-            L.i(TAG, "stereo cache hit → ${out.path}")
+            L.i(TAG, "stereo cache hit -> ${out.path}")
             return out
         }
         out.parentFile?.mkdirs()

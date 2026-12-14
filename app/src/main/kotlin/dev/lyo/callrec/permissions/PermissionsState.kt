@@ -26,7 +26,9 @@ class PermissionsState internal constructor() {
     private val _granted = MutableStateFlow<Set<String>>(emptySet())
     val granted: StateFlow<Set<String>> = _granted
 
-    internal fun update(g: Set<String>) { _granted.value = g }
+    internal fun update(g: Set<String>) {
+        _granted.value = g
+    }
 
     fun isGranted(p: String): Boolean = p in _granted.value
     fun allGranted(required: List<String>): Boolean = required.all { it in _granted.value }

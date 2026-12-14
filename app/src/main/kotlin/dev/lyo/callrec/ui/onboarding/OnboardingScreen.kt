@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.lyo.callrec.ui.onboarding
 
+import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -14,18 +15,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -42,7 +42,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -57,19 +56,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import android.provider.Settings
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.lyo.callrec.R
 import dev.lyo.callrec.di.AppContainer
 import dev.lyo.callrec.permissions.AppPermissions
@@ -79,18 +76,9 @@ import dev.lyo.callrec.recorder.DaemonHealth
 import kotlinx.coroutines.launch
 
 private const val SHIZUKU_FORK_URL = "https://github.com/thedjchi/Shizuku"
+private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
 
-/**
- * Four ordered steps:
- *   1. Install Shizuku        (NotRunning   → ≥ NeedPermission)
- *   2. Activate it            (NotRunning   → Ready/NeedPermission)
- *   3. Grant Shizuku to us    (NeedPermission/Denied → Ready)
- *   4. OS runtime permissions (RECORD_AUDIO + POST_NOTIFICATIONS + READ_PHONE_STATE)
- *
- * "Continue" enables only when all four are green. We detect Shizuku install
- * presence by trying to open its provider authority — cheaper than a
- * PackageManager.getPackageInfo on tight cold-starts.
- */
+/** Setup checklist; "Continue" unlocks once every step is done. */
 @Composable
 fun OnboardingScreen(
     container: AppContainer,
@@ -111,10 +99,9 @@ fun OnboardingScreen(
     // to onboarding between calls would show the grant as undone.
     val shizukuPermitted = state is DaemonHealth.Bound || state is DaemonHealth.Idle
 
-    // canDrawOverlays / battery have no change broadcast — re-read on every
-    // RESUME instead of an 800 ms infinite poll. The system Settings page is
-    // a separate Activity, so coming back to onboarding always passes through
-    // RESUMED → that's our refresh trigger.
+    // Overlay and battery exemption have no change broadcast. Granting them
+    // happens in a system Settings activity, so returning here always passes
+    // through RESUMED, which is when we re-read them.
     var overlayGranted by remember { mutableStateOf(Settings.canDrawOverlays(ctx)) }
     var batteryExempt by remember { mutableStateOf(BatteryOptimizations.isIgnoring(ctx)) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -127,12 +114,13 @@ fun OnboardingScreen(
         }
     }
 
+    // Result is ignored: rememberPermissionsState re-reads grants on resume.
     val notifPermLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { /* state recomputed via observer; nothing to do here */ }
+        ActivityResultContracts.RequestPermission(),
+    ) { }
 
-    val readyToContinue = shizukuInstalled && shizukuActivated && shizukuPermitted &&
-        allRuntimeGranted && overlayGranted && batteryExempt
+    // shizukuPermitted already implies installed and activated.
+    val readyToContinue = shizukuPermitted && allRuntimeGranted && overlayGranted && batteryExempt
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
@@ -149,11 +137,6 @@ fun OnboardingScreen(
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            Text(
-                stringResource(R.string.app_tagline),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
 
             Spacer(Modifier.height(8.dp))
 
@@ -165,7 +148,9 @@ fun OnboardingScreen(
                 done = shizukuInstalled,
                 action = if (!shizukuInstalled) {
                     { openShizukuStorePage(ctx) }
-                } else null,
+                } else {
+                    null
+                },
                 actionLabel = stringResource(R.string.onboarding_open_shizuku),
             )
             StepCard(
@@ -176,7 +161,9 @@ fun OnboardingScreen(
                 done = shizukuActivated,
                 action = if (shizukuInstalled && !shizukuActivated) {
                     { openShizukuApp(ctx) }
-                } else null,
+                } else {
+                    null
+                },
                 actionLabel = stringResource(R.string.onboarding_open_shizuku),
             )
             StepCard(
@@ -187,18 +174,18 @@ fun OnboardingScreen(
                 done = shizukuPermitted,
                 action = if (shizukuActivated && !shizukuPermitted) {
                     { scope.launch { container.shizuku.requestPermission() } }
-                } else null,
+                } else {
+                    null
+                },
                 actionLabel = stringResource(R.string.onboarding_step_grant),
             )
-            // Step numbering shifts based on whether POST_NOTIFICATIONS is
-            // shown (Tiramisu+ only). Without this Android 13+ users saw
-            // "1, 2, 3, 4, 4, 5, 6" — two steps with the same number.
-            val showsNotifStep = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            // The notification step exists only on Android 13+, so the
+            // numbering of the steps after it has to follow.
             var stepIdx = 4
-            if (showsNotifStep) {
-                val notifGranted = ContextCompat.checkSelfPermission(
-                    ctx, android.Manifest.permission.POST_NOTIFICATIONS,
-                ) == PackageManager.PERMISSION_GRANTED
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                // Read from the observed grant set, not checkSelfPermission(),
+                // so the card turns green as soon as the user returns.
+                val notifGranted = AppPermissions.POST_NOTIFICATIONS in grantedSet
                 StepCard(
                     index = stepIdx++,
                     icon = Icons.Outlined.Bolt,
@@ -206,8 +193,10 @@ fun OnboardingScreen(
                     desc = stringResource(R.string.onboarding_notif_perm_body),
                     done = notifGranted,
                     action = if (!notifGranted) {
-                        { notifPermLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
-                    } else null,
+                        { notifPermLauncher.launch(AppPermissions.POST_NOTIFICATIONS) }
+                    } else {
+                        null
+                    },
                     actionLabel = stringResource(R.string.onboarding_notif_perm_title),
                 )
             }
@@ -234,7 +223,9 @@ fun OnboardingScreen(
                         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         runCatching { ctx.startActivity(intent) }
                     }
-                } else null,
+                } else {
+                    null
+                },
                 actionLabel = stringResource(R.string.onboarding_step_overlay_action),
             )
             StepCard(
@@ -245,11 +236,13 @@ fun OnboardingScreen(
                 done = batteryExempt,
                 action = if (!batteryExempt) {
                     { BatteryOptimizations.requestExemption(ctx) }
-                } else null,
+                } else {
+                    null
+                },
                 actionLabel = stringResource(R.string.onboarding_step_battery_action),
             )
 
-            ElevatedCard(modifier = Modifier.padding(0.dp).fillMaxWidth()) {
+            ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         stringResource(R.string.onboarding_shizuku_tip_title),
@@ -270,7 +263,6 @@ fun OnboardingScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            // Manual recheck — re-polls all sources at once.
             OutlinedButton(
                 onClick = {
                     container.shizuku.refresh()
@@ -290,8 +282,10 @@ fun OnboardingScreen(
                 exit = fadeOut(tween(150)),
             ) {
                 Text(
-                    text = stringResource(R.string.err_shizuku_denied) +
-                        stringResource(R.string.err_shizuku_denied_manual),
+                    text = stringResource(
+                        R.string.err_shizuku_denied_manual,
+                        stringResource(R.string.err_shizuku_denied),
+                    ),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -325,8 +319,11 @@ private fun StepCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (done) MaterialTheme.colorScheme.secondaryContainer
-            else MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = if (done) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
         ),
         shape = RoundedCornerShape(28.dp),
         modifier = Modifier.fillMaxWidth(),
@@ -375,17 +372,16 @@ private fun StepCard(
     }
 }
 
-private fun openShizukuStorePage(ctx: android.content.Context) {
-    // Send users to thedjchi/Shizuku GitHub releases — community build with
-    // auto-restart watchdog and persistent ADB pairing. Upstream RikkaApps
-    // is rarely updated; Play Store delivers the stale upstream too.
-    val web = Intent(Intent.ACTION_VIEW, "https://github.com/thedjchi/Shizuku/releases".toUri())
+// The community fork restarts itself and keeps ADB pairing; upstream (and its
+// Play Store listing) is rarely updated.
+private fun openShizukuStorePage(ctx: Context) {
+    val web = Intent(Intent.ACTION_VIEW, "$SHIZUKU_FORK_URL/releases".toUri())
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { ctx.startActivity(web) }
 }
 
-private fun openShizukuApp(ctx: android.content.Context) {
-    val launch = ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+private fun openShizukuApp(ctx: Context) {
+    val launch = ctx.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
     if (launch != null) {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { ctx.startActivity(launch) }

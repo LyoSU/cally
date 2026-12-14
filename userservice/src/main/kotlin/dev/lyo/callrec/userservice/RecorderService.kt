@@ -58,7 +58,9 @@ class RecorderService : IRecorderService.Stub() {
     }.also { Log.i(TAG, "captureContext ready: ${it.javaClass.simpleName} pkg=${it.opPackageName}") }
 
     private val state = AtomicInteger(STATE_IDLE)
+
     @Volatile private var uplinkJob: AudioRecorderJob? = null
+
     @Volatile private var downlinkJob: AudioRecorderJob? = null
     private val lastError = AtomicReference<String?>(null)
 
@@ -67,9 +69,12 @@ class RecorderService : IRecorderService.Stub() {
     // Read-only diagnostic; no verifyCaller() — health value is not sensitive
     // and gating it would create a chicken-and-egg with debug-build cert pinning.
     override fun getBypassHealth(): Int = when {
-        Process.myUid() == 0 -> 2  // root: no bypass needed → trivially Full
+        Process.myUid() == 0 -> 2
+
+        // root: no bypass needed → trivially Full
         captureContext is WrappedShellContext -> captureContext.health.ordinal
-        else -> 0  // non-root without wrapper = misconfigured = Failed
+
+        else -> 0 // non-root without wrapper = misconfigured = Failed
     }
 
     override fun startDualRecord(
@@ -85,12 +90,14 @@ class RecorderService : IRecorderService.Stub() {
         } catch (t: Throwable) {
             Log.e(TAG, "startDualRecord verifyCaller threw", t)
             lastError.set("verifyCaller: ${t.message}")
-            uplinkFd.close(); downlinkFd.close()
+            uplinkFd.close()
+            downlinkFd.close()
             throw t
         }
         if (!state.compareAndSet(STATE_IDLE, STATE_STARTING)) {
             Log.w(TAG, "startDualRecord rejected — state=${state.get()} not IDLE")
-            uplinkFd.close(); downlinkFd.close()
+            uplinkFd.close()
+            downlinkFd.close()
             return 0
         }
 
@@ -103,7 +110,7 @@ class RecorderService : IRecorderService.Stub() {
 
         if (!upOk && !dnOk) {
             lastError.set(
-                "dual init failed: up=${up.errorMessage}; dn=${dn.errorMessage}"
+                "dual init failed: up=${up.errorMessage}; dn=${dn.errorMessage}",
             )
             // Both pipes were ours; jobs that failed init never opened their FDs,
             // close them so the client read-side gets EOF instead of hanging.
@@ -114,8 +121,20 @@ class RecorderService : IRecorderService.Stub() {
         }
 
         var mask = 0
-        if (upOk) { uplinkJob = up; mask = mask or 0b01; up.start() } else { runCatching { uplinkFd.close() } }
-        if (dnOk) { downlinkJob = dn; mask = mask or 0b10; dn.start() } else { runCatching { downlinkFd.close() } }
+        if (upOk) {
+            uplinkJob = up
+            mask = mask or 0b01
+            up.start()
+        } else {
+            runCatching { uplinkFd.close() }
+        }
+        if (dnOk) {
+            downlinkJob = dn
+            mask = mask or 0b10
+            dn.start()
+        } else {
+            runCatching { downlinkFd.close() }
+        }
 
         state.set(STATE_DUAL)
         return mask
@@ -211,7 +230,8 @@ class RecorderService : IRecorderService.Stub() {
         val sb = StringBuilder(size * 2)
         for (b in this) {
             val u = b.toInt() and 0xFF
-            sb.append(HEX[u ushr 4]); sb.append(HEX[u and 0x0F])
+            sb.append(HEX[u ushr 4])
+            sb.append(HEX[u and 0x0F])
         }
         return sb.toString()
     }

@@ -10,7 +10,7 @@ import dev.lyo.callrec.di.AppContainer
  *
  * The mandatory prerequisites are:
  *   - Shizuku ready (UserService can be bound)
- *   - Runtime permissions (RECORD_AUDIO, READ_PHONE_STATE, POST_NOTIFICATIONS)
+ *   - Runtime permissions ([AppPermissions.essential])
  *   - canDrawOverlays (SYSTEM_ALERT_WINDOW) — required for the auto-record
  *     path: the OverlayTrick briefly adds an invisible window so Android 14+
  *     allows starting a foreground service of type=microphone from a

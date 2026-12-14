@@ -44,7 +44,11 @@ class CallStateReceiver : BroadcastReceiver() {
         if (!number.isNullOrBlank()) L.d("Receiver", "  number=$number")
         when (state) {
             TelephonyManager.EXTRA_STATE_OFFHOOK,
-            TelephonyManager.EXTRA_STATE_RINGING -> {
+            TelephonyManager.EXTRA_STATE_RINGING,
+            -> {
+                // RINGING only pre-binds the daemon inside the service; the
+                // recorder starts on OFFHOOK (see CallMonitorService).
+                //
                 // Battery: don't pay the overlay-promote + Shizuku-bind cost
                 // when auto-record is OFF. The user's only path to record is
                 // then the manual mic button → that route already starts the
@@ -82,7 +86,8 @@ class CallStateReceiver : BroadcastReceiver() {
                             val nm = ctx.getSystemService<android.app.NotificationManager>()
                             nm?.let {
                                 val tap = android.app.PendingIntent.getActivity(
-                                    ctx, 0,
+                                    ctx,
+                                    0,
                                     Intent(ctx, MainActivity::class.java).addFlags(
                                         Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP,
                                     ),
@@ -101,9 +106,12 @@ class CallStateReceiver : BroadcastReceiver() {
                                     .build()
                                 runCatching { it.notify(0xCA13, notif) }
                             }
-                            return@launch  // skip startForegroundService
+                            return@launch // skip startForegroundService
                         }
-                        OverlayTrick.briefly(ctx)
+                        // Suspends until the overlay is attached on the main thread.
+                        if (!OverlayTrick.briefly(ctx)) {
+                            L.w("Receiver", "overlay not attached — FGS start may be denied")
+                        }
                         val svc = Intent(ctx, CallMonitorService::class.java).apply {
                             action = CallMonitorService.ACTION_CALL_START
                             putExtra(CallMonitorService.EXTRA_PHONE_STATE, state)

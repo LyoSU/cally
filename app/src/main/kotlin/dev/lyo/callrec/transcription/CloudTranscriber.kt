@@ -3,49 +3,34 @@ package dev.lyo.callrec.transcription
 
 import android.content.Context
 import android.util.Base64
+import android.util.Base64OutputStream
 import dev.lyo.callrec.R
 import dev.lyo.callrec.core.L
-import dev.lyo.callrec.di.AppContainer
 import dev.lyo.callrec.settings.AppSettings
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.BufferedInputStream
 import java.io.File
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
- * Cloud-based speech-to-text using any OpenAI-compatible chat-completions
- * endpoint that accepts `input_audio` content parts (Gemini, OpenAI gpt-4o-
- * audio, Groq, OpenRouter that proxies any of those, etc.).
+ * Cloud speech-to-text through any OpenAI-compatible chat-completions
+ * endpoint that accepts `input_audio` parts (Gemini, gpt-4o-audio, Groq,
+ * OpenRouter, ...). Base URL, model and key are user-configured; the request
+ * goes straight from the device to that endpoint.
  *
- * Default config points at OpenRouter with `gemini-3.1-flash-lite-preview` —
- * the user can override base URL / model / API key in Settings. We never
- * proxy; the request goes straight from the device to whichever endpoint the
- * user configured.
- *
- * Whisper.cpp local was tried first but `tiny` model's Ukrainian accuracy
- * was too low to be useful, and shipping `medium` (~1.4 GB) on every
- * install was a non-starter.
+ * Not on-device: small local models were too inaccurate for Ukrainian, and
+ * shipping a large one with every install was not an option.
  */
-interface Transcriber {
-    suspend fun transcribe(audioFile: File): String
-}
-
-object TranscriberFactory {
-    fun create(container: AppContainer): Transcriber =
-        CloudTranscriber(container.appContext, container.settings)
-}
-
-private class CloudTranscriber(
+class CloudTranscriber(
     private val appContext: Context,
     private val settings: AppSettings,
-) : Transcriber {
+) {
 
     /**
      * English name of the UI language (e.g. "Ukrainian"), used to steer the
@@ -57,7 +42,7 @@ private class CloudTranscriber(
         return locale.getDisplayLanguage(Locale.ENGLISH).ifBlank { "English" }
     }
 
-    override suspend fun transcribe(audioFile: File): String = withContext(Dispatchers.IO) {
+    suspend fun transcribe(audioFile: File): String = withContext(Dispatchers.IO) {
         val baseUrl = settings.sttBaseUrl.first().trimEnd('/')
         val key = settings.sttApiKey.first()
         val model = settings.sttModel.first()
@@ -76,17 +61,14 @@ private class CloudTranscriber(
             else -> audioFile.extension.lowercase().ifEmpty { "wav" }
         }
         val url = URL("$baseUrl/chat/completions")
-        L.i("STT", "POST host=${url.host} model=$model audio=${audioFile.length()/1024}KB")
+        L.i("STT", "POST host=${url.host} model=$model audio=${audioFile.length() / 1024}KB")
 
         val conn = (url.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             doOutput = true
             connectTimeout = 30_000
             readTimeout = 180_000
-            // Stream the request body — earlier code did
-            // `Base64.encode(file.readBytes(), …)` which doubles a multi-MB
-            // file in memory before the JSON write. With chunked streaming
-            // peak heap stays around ~64 KB regardless of audio length.
+            // Streamed so heap use doesn't scale with recording length.
             setChunkedStreamingMode(0)
             setRequestProperty("Authorization", "Bearer $key")
             setRequestProperty("Content-Type", "application/json")
@@ -109,12 +91,7 @@ private class CloudTranscriber(
         }
     }
 
-    /**
-     * Build and stream the chat-completions JSON envelope around a base64
-     * audio payload. The audio is read in 24 KB chunks, base64-encoded into
-     * 32 KB output blocks, and written through the connection without ever
-     * holding the full file in memory.
-     */
+    /** Writes the chat-completions JSON with the audio base64-streamed into it. */
     private fun writeStreamingPayload(
         out: OutputStream,
         model: String,
@@ -128,9 +105,12 @@ private class CloudTranscriber(
         val placeholder = "__AUDIO_PLACEHOLDER__"
         val audioPart = JSONObject()
             .put("type", "input_audio")
-            .put("input_audio", JSONObject()
-                .put("data", placeholder)
-                .put("format", format))
+            .put(
+                "input_audio",
+                JSONObject()
+                    .put("data", placeholder)
+                    .put("format", format),
+            )
         val textPart = JSONObject()
             .put("type", "text")
             .put("text", buildPrompt(titleLanguage()))
@@ -154,63 +134,22 @@ private class CloudTranscriber(
         out.flush()
     }
 
-    /**
-     * Read [audioFile] in 3-byte-aligned chunks and write base64-encoded
-     * output to [out]. The 3-byte alignment is required for incremental
-     * base64: a chunk that isn't a multiple of 3 produces padding that, when
-     * concatenated with the next chunk, no longer decodes correctly. We use
-     * `NO_WRAP | NO_PADDING` and only allow the FINAL chunk to introduce
-     * padding bytes.
-     */
     private fun streamBase64(audioFile: File, out: OutputStream) {
-        val chunk = ByteArray(CHUNK_BYTES) // 24 KB → 32 KB base64
-        BufferedInputStream(audioFile.inputStream(), CHUNK_BYTES).use { input ->
-            var pending: ByteArray? = null
-            while (true) {
-                val n = input.read(chunk)
-                if (n <= 0) break
-                if (pending != null) {
-                    // Previous read wasn't 3-aligned — emit it now (no padding)
-                    // because we have more data following.
-                    out.write(Base64.encode(pending, Base64.NO_WRAP or Base64.NO_PADDING))
-                    pending = null
-                }
-                val rem = n % 3
-                val aligned = n - rem
-                if (aligned > 0) {
-                    out.write(Base64.encode(chunk, 0, aligned, Base64.NO_WRAP or Base64.NO_PADDING))
-                }
-                if (rem > 0) {
-                    // Defer the trailing 1-2 bytes; if it turns out to be the
-                    // last read, we'll emit them with padding below.
-                    pending = chunk.copyOfRange(aligned, n)
-                }
-            }
-            // EOF — flush any tail with proper padding so the decoder closes.
-            if (pending != null) {
-                out.write(Base64.encode(pending, Base64.NO_WRAP))
-            }
+        // NO_CLOSE: closing the encoder flushes the final padded group but
+        // must leave the connection stream open for the JSON suffix.
+        Base64OutputStream(out, Base64.NO_WRAP or Base64.NO_CLOSE).use { b64 ->
+            audioFile.inputStream().use { it.copyTo(b64, CHUNK_BYTES) }
         }
     }
 
     companion object {
         private const val CHUNK_BYTES = 24 * 1024
-        // Per-utterance schema. We DON'T pass a JSON schema spec — providers
-        // implement it inconsistently — but we describe it precisely in the
-        // prompt and let response_format=json_object enforce well-formedness.
-        //
-        // Multi-speaker diarization: model emits a `speakers` list once and
-        // segments reference it by `speaker_id`. We feed a mono mix (Gemini
-        // auto-downmixes anything else per their docs) with per-side levels
-        // already balanced by the recorder — so diarization rests on voice
-        // characteristics alone (tone / pitch / timbre / cadence). For voice
-        // memos with several people present the model can lift names from
-        // the conversation itself ("Hi Olia!" → speaker B label "Olia").
-        // Unnamed speakers come back with an empty label and the UI fills in
-        // a localized "Me" / "Other party" / "Speaker N".
-        // Title/summary follows the UI locale so it reads naturally next to
-        // the rest of the app; the transcript text itself stays verbatim in
-        // whatever language was spoken.
+
+        // No JSON-schema spec: providers implement it inconsistently, so the
+        // shape is described in the prompt and json_object only enforces
+        // well-formedness. The input is a mono mix with both sides levelled,
+        // so diarization must rely on voice characteristics alone. Unnamed
+        // speakers come back with an empty label; the UI localises those.
         private fun buildPrompt(titleLanguage: String): String = """
             Transcribe this audio recording. Detect the spoken language
             automatically (it may be Ukrainian, Russian, English, or a mix)
@@ -289,22 +228,28 @@ private class CloudTranscriber(
     }
 
     private fun parseTranscript(body: String): String {
-        val root = JSONObject(body)
-        val choices = root.optJSONArray("choices") ?: error("Response has no choices")
-        if (choices.length() == 0) error("Response has empty choices")
-        val msg = choices.getJSONObject(0).optJSONObject("message") ?: error("No message in choices[0]")
-        // Some providers return content as string, others as list of parts.
-        return when (val c = msg.opt("content")) {
-            is String -> c.trim()
-            is JSONArray -> {
-                val sb = StringBuilder()
-                for (i in 0 until c.length()) {
-                    val part = c.getJSONObject(i)
-                    if (part.optString("type") == "text") sb.append(part.optString("text"))
-                }
-                sb.toString().trim()
-            }
-            else -> error("Unrecognised content format")
+        val root = runCatching { JSONObject(body) }.getOrNull() ?: error("Response is not JSON")
+        // OpenRouter and some proxies report upstream failures as HTTP 200
+        // with an `error` object instead of choices.
+        root.optJSONObject("error")?.let { err ->
+            error(err.optString("message").take(200).ifBlank { "Provider returned an error" })
         }
+        val msg = root.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
+            ?: error("Response has no choices")
+        // Some providers return content as a string, others as a list of parts.
+        val text = when (val c = msg.opt("content")) {
+            is String -> c
+
+            is JSONArray -> buildString {
+                for (i in 0 until c.length()) {
+                    val part = c.optJSONObject(i) ?: continue
+                    if (part.optString("type") == "text") append(part.optString("text"))
+                }
+            }
+
+            else -> error("Unrecognised content format")
+        }.trim()
+        if (text.isEmpty()) error("Empty transcript in response")
+        return text
     }
 }

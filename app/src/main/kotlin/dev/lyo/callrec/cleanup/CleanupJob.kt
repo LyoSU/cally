@@ -29,12 +29,12 @@ object CleanupJob {
 
     private const val TAG = "CleanupJob"
 
-    /** Bytes in one gigabyte. We treat the cap as binary GiB — closer to what
-     *  Android's storage UI shows than decimal GB and easier to reason about. */
+    /** The cap is in binary GiB. */
     private const val BYTES_PER_GB: Long = 1024L * 1024L * 1024L
 
-    /** One day in milliseconds — used to convert the user's days knob to a cutoff. */
     private const val MS_PER_DAY: Long = 24L * 60L * 60L * 1000L
+
+    private const val DELETE_CHUNK = 500
 
     /**
      * Read settings, query DB, prune. Always runs on [Dispatchers.IO] —
@@ -64,7 +64,10 @@ object CleanupJob {
             if (victims.isNotEmpty()) {
                 L.i(TAG, "max-age=${maxAgeDays}d → pruning ${victims.size} record(s) older than $cutoffMs")
                 BulkOps.deleteFiles(ctx, victims)
-                prunedAge = dao.deleteOlderThan(cutoffMs)
+                // Delete exactly the rows whose files went, not a fresh
+                // "older than" query that could match rows we never touched.
+                deleteRows(db, victims)
+                prunedAge = victims.size
             } else {
                 L.d(TAG, "max-age=${maxAgeDays}d → nothing to prune")
             }
@@ -99,7 +102,9 @@ object CleanupJob {
         val candidates = dao.selectOldestNotFavorite()
         val all = dao.observeAll().first()
 
-        var totalBytes = all.sumOf { recordBytes(ctx, it) }
+        // Sizes of SAF documents are provider IPC; measure each row once.
+        val sizes = all.associate { it.callId to recordBytes(ctx, it) }
+        var totalBytes = sizes.values.sum()
         if (totalBytes <= capBytes) {
             L.d(TAG, "max-size=${capGb}GB → already under cap (totalBytes=$totalBytes)")
             return 0
@@ -116,7 +121,7 @@ object CleanupJob {
         for (c in deletable) {
             if (totalBytes <= capBytes) break
             toDelete += c
-            totalBytes -= recordBytes(ctx, c)
+            totalBytes -= sizes[c.callId] ?: recordBytes(ctx, c)
         }
 
         if (toDelete.isEmpty()) {
@@ -125,8 +130,12 @@ object CleanupJob {
         }
 
         BulkOps.deleteFiles(ctx, toDelete)
-        dao.deleteAll(toDelete.map { it.callId })
+        deleteRows(db, toDelete)
         return toDelete.size
+    }
+
+    private suspend fun deleteRows(db: RecordingsDb, rows: List<CallRecord>) {
+        rows.map { it.callId }.chunked(DELETE_CHUNK).forEach { db.calls().deleteAll(it) }
     }
 
     /** Sum of uplink and (optional) downlink file sizes on disk. Missing

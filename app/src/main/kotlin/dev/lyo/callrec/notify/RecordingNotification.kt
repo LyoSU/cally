@@ -10,6 +10,7 @@ import dev.lyo.callrec.R
 import dev.lyo.callrec.recorder.RecorderController
 import dev.lyo.callrec.telephony.CallMonitorService
 import dev.lyo.callrec.ui.MainActivity
+import dev.lyo.callrec.ui.components.messageRes
 
 object RecordingNotification {
 
@@ -17,19 +18,21 @@ object RecordingNotification {
 
     fun build(ctx: Context, outcome: RecorderController.Outcome): Notification {
         val tap = PendingIntent.getActivity(
-            ctx, 0,
+            ctx,
+            0,
             Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val stop = PendingIntent.getService(
-            ctx, 1,
+            ctx,
+            1,
             Intent(ctx, CallMonitorService::class.java).setAction(CallMonitorService.ACTION_MANUAL_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val text = when (outcome) {
             is RecorderController.Outcome.Dual -> ctx.getString(R.string.notif_recording_text_dual)
             is RecorderController.Outcome.Single -> ctx.getString(R.string.notif_recording_text_single)
-            is RecorderController.Outcome.Failed -> outcome.reason
+            is RecorderController.Outcome.Failed -> ctx.getString(outcome.kind.messageRes())
         }
         return NotificationCompat.Builder(ctx, NotificationChannels.ID_RECORDING)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)

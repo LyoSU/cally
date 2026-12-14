@@ -24,6 +24,7 @@ class AacEncoder(private val file: RecordingFile) : PcmEncoder {
     private lateinit var muxer: MediaMuxer
     private lateinit var pfd: ParcelFileDescriptor
     private val bufferInfo = MediaCodec.BufferInfo()
+
     @Volatile private var failed = false
 
     private var sampleRate = 0
@@ -116,20 +117,29 @@ class AacEncoder(private val file: RecordingFile) : PcmEncoder {
     }
 
     private fun drain(endOfStream: Boolean) {
+        var idlePolls = 0
         while (true) {
             val outIdx = codec.dequeueOutputBuffer(bufferInfo, DEQUEUE_TIMEOUT_US)
             when {
                 outIdx == MediaCodec.INFO_TRY_AGAIN_LATER -> {
                     if (!endOfStream) return
-                    // Keep spinning — encoder still has frames to emit before EOS.
+                    // The encoder still owes frames before EOS, but a wedged
+                    // codec must not hang finalisation forever.
+                    if (++idlePolls > MAX_IDLE_POLLS_AT_EOS) {
+                        L.w("AacEncoder", "no EOS from encoder — finalising without it")
+                        return
+                    }
                 }
+
                 outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     check(!muxerStarted) { "format changed twice" }
                     trackIndex = muxer.addTrack(codec.outputFormat)
                     muxer.start()
                     muxerStarted = true
                 }
+
                 outIdx >= 0 -> {
+                    idlePolls = 0
                     val ob: ByteBuffer = codec.getOutputBuffer(outIdx) ?: continue
                     if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) {
                         // Codec config travels via outputFormat → discard the duplicate.
@@ -143,6 +153,7 @@ class AacEncoder(private val file: RecordingFile) : PcmEncoder {
                     codec.releaseOutputBuffer(outIdx, false)
                     if ((bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) return
                 }
+
                 else -> return
             }
         }
@@ -151,5 +162,6 @@ class AacEncoder(private val file: RecordingFile) : PcmEncoder {
     private companion object {
         const val MIME_AAC = "audio/mp4a-latm"
         const val DEQUEUE_TIMEOUT_US = 10_000L
+        const val MAX_IDLE_POLLS_AT_EOS = 300 // ~3 s
     }
 }

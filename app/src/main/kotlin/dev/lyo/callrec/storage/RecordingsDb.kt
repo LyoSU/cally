@@ -71,15 +71,18 @@ interface CallDao {
     @Query("DELETE FROM calls WHERE callId = :id")
     suspend fun delete(id: String)
 
-    @Query("""
+    @Query(
+        """
         SELECT * FROM calls
         WHERE LOWER(IFNULL(contact_name, '')) LIKE '%' || LOWER(:q) || '%'
            OR IFNULL(contact_number, '') LIKE '%' || :q || '%'
            OR callId LIKE '%' || :q || '%'
         ORDER BY started_at DESC
-    """)
+    """,
+    )
     fun observeSearch(q: String): Flow<List<CallRecord>>
 
+    /** Keep [ids] under SQLite's bound-variable limit (999 on older builds); chunk larger sets. */
     @Query("DELETE FROM calls WHERE callId IN (:ids)")
     suspend fun deleteAll(ids: List<String>)
 
@@ -106,18 +109,6 @@ interface CallDao {
     suspend fun selectOlderThan(cutoffMs: Long): List<CallRecord>
 
     /**
-     * Bulk-delete non-favourite finalised rows older than [cutoffMs]. Returns
-     * the number of rows actually removed (Room exposes the SQLite changes()
-     * count from a `DELETE` query).
-     *
-     * NOTE: this method does NOT touch the on-disk audio files — the caller
-     * must select the rows first (via [selectOlderThan]), delete the files
-     * with `BulkOps.deleteFiles`, and only then issue the row delete.
-     */
-    @Query("DELETE FROM calls WHERE favorite = 0 AND ended_at IS NOT NULL AND started_at < :cutoffMs")
-    suspend fun deleteOlderThan(cutoffMs: Long): Int
-
-    /**
      * All finalised recordings — used by the startup reconciliation pass to
      * detect rows whose audio files were deleted out-of-band (e.g. via a file
      * manager) and prune the dangling DB rows.
@@ -136,7 +127,7 @@ val MIGRATION_1_2: Migration = object : Migration(1, 2) {
     }
 }
 
-// v2→v3: adds nullable transcript column (lazily filled by Whisper on demand).
+// v2→v3: adds the nullable transcript column, filled on demand.
 val MIGRATION_2_3: Migration = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE calls ADD COLUMN transcript TEXT")
@@ -148,10 +139,9 @@ abstract class RecordingsDb : RoomDatabase() {
     abstract fun calls(): CallDao
 
     companion object {
-        fun create(ctx: Context): RecordingsDb =
-            Room.databaseBuilder(ctx, RecordingsDb::class.java, "callrec.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-                .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
-                .build()
+        fun create(ctx: Context): RecordingsDb = Room.databaseBuilder(ctx, RecordingsDb::class.java, "callrec.db")
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
+            .build()
     }
 }

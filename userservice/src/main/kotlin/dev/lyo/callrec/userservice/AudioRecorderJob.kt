@@ -80,7 +80,11 @@ internal class AudioRecorderJob(
      * by ActivityThread when running on the main Looper.
      */
     private fun constructOnMainLooper(
-        src: Int, sr: Int, ch: Int, enc: Int, buf: Int,
+        src: Int,
+        sr: Int,
+        ch: Int,
+        enc: Int,
+        buf: Int,
     ): AudioRecord? {
         val mainLooper = Looper.getMainLooper()
         val onMain = mainLooper.thread === Thread.currentThread()
@@ -110,35 +114,33 @@ internal class AudioRecorderJob(
         return result.get()
     }
 
-    @android.annotation.SuppressLint("MissingPermission")  // RECORD_AUDIO held via signature on shell UID
-    private fun tryCtor(src: Int, sr: Int, ch: Int, enc: Int, buf: Int): AudioRecord? {
-        return try {
-            // Builder API (≥ API 31) is the only way to make AudioRecord pick
-            // up our [WrappedShellContext]'s AttributionSource. The legacy
-            // five-arg ctor pulls attribution from ActivityThread statics, not
-            // from any Context we can override — Context.getAttributionSource()
-            // never reaches the native AudioFlinger gate via that path.
-            //
-            // setContext() extracts attribution AND device-specific session
-            // ids from the supplied Context. For shell UID our wrapper returns
-            // an AttributionSource without packageName (createFromTrustedUid
-            // path), which AudioFlinger validates and accepts.
-            val format = android.media.AudioFormat.Builder()
-                .setEncoding(enc)
-                .setSampleRate(sr)
-                .setChannelMask(ch)
-                .build()
-            AudioRecord.Builder()
-                .setContext(context)
-                .setAudioSource(src)
-                .setAudioFormat(format)
-                .setBufferSizeInBytes(buf)
-                .build()
-        } catch (t: Throwable) {
-            lastError.set("AudioRecord ctor: ${t.javaClass.simpleName}: ${t.message}")
-            Log.w(TAG, "ctor threw", t)
-            null
-        }
+    @android.annotation.SuppressLint("MissingPermission") // RECORD_AUDIO held via signature on shell UID
+    private fun tryCtor(src: Int, sr: Int, ch: Int, enc: Int, buf: Int): AudioRecord? = try {
+        // Builder API (≥ API 31) is the only way to make AudioRecord pick
+        // up our [WrappedShellContext]'s AttributionSource. The legacy
+        // five-arg ctor pulls attribution from ActivityThread statics, not
+        // from any Context we can override — Context.getAttributionSource()
+        // never reaches the native AudioFlinger gate via that path.
+        //
+        // setContext() extracts attribution AND device-specific session
+        // ids from the supplied Context. For shell UID our wrapper returns
+        // an AttributionSource without packageName (createFromTrustedUid
+        // path), which AudioFlinger validates and accepts.
+        val format = android.media.AudioFormat.Builder()
+            .setEncoding(enc)
+            .setSampleRate(sr)
+            .setChannelMask(ch)
+            .build()
+        AudioRecord.Builder()
+            .setContext(context)
+            .setAudioSource(src)
+            .setAudioFormat(format)
+            .setBufferSizeInBytes(buf)
+            .build()
+    } catch (t: Throwable) {
+        lastError.set("AudioRecord ctor: ${t.javaClass.simpleName}: ${t.message}")
+        Log.w(TAG, "ctor threw", t)
+        null
     }
 
     fun start() {
@@ -174,13 +176,16 @@ internal class AudioRecorderJob(
                 val n = rec.read(buf, 0, buf.size, AudioRecord.READ_BLOCKING)
                 when {
                     n > 0 -> out.write(buf, 0, n)
+
                     n == AudioRecord.ERROR_INVALID_OPERATION ||
                         n == AudioRecord.ERROR_BAD_VALUE ||
                         n == AudioRecord.ERROR_DEAD_OBJECT -> {
                         lastError.set("AudioRecord.read returned $n")
                         break
                     }
+
                     n == 0 -> { /* spurious */ }
+
                     else -> {
                         lastError.set("AudioRecord.read returned $n")
                         break

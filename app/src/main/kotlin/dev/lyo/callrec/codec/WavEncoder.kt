@@ -81,8 +81,8 @@ class WavEncoder(private val file: RecordingFile) : PcmEncoder {
             putInt(totalSize)
             put("WAVE".toByteArray(Charsets.US_ASCII))
             put("fmt ".toByteArray(Charsets.US_ASCII))
-            putInt(16)                              // PCM format chunk size
-            putShort(1)                             // format = 1 (uncompressed PCM)
+            putInt(16) // PCM format chunk size
+            putShort(1) // format = 1 (uncompressed PCM)
             putShort(channels.toShort())
             putInt(sampleRate)
             putInt(byteRate)

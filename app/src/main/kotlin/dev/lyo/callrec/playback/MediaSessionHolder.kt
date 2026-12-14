@@ -3,49 +3,53 @@ package dev.lyo.callrec.playback
 
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
+import android.content.IntentFilter
 import android.os.SystemClock
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
-import androidx.media.session.MediaButtonReceiver
 import dev.lyo.callrec.R
 import dev.lyo.callrec.core.L
 import dev.lyo.callrec.notify.NotificationChannels
 import dev.lyo.callrec.ui.MainActivity
 
 /**
- * One MediaSession per process. Owned by AppContainer so its lifecycle
- * spans the entire app — the session is created once on first attach and
- * reused across PlaybackScreen instances.
+ * Process-wide MediaSession + MediaStyle notification mirroring whichever
+ * PlaybackScreen is open. The screen stays the MediaPlayer owner: it calls
+ * [attach] with a [PlaybackController], [push] on every state change, and
+ * [detach] on dispose. Lock-screen, shade and headset transport commands
+ * route back through the controller. Playback deliberately doesn't outlive
+ * the screen, so there is no foreground service.
  *
- * Workflow:
- *  1. PlaybackScreen calls [attach] with a [PlaybackController] and an
- *     intent to open this very record.
- *  2. Whenever the screen's playback state changes (play/pause/seek/
- *     duration update) it calls [push] — we serialise that into both
- *     MediaMetadataCompat (for lockscreen + shade) and
- *     PlaybackStateCompat (transport actions + scrubber position).
- *  3. Lockscreen / shade / BT headset transport commands flow back
- *     through the MediaSession.Callback into the controller.
- *  4. When the screen disposes it calls [detach] which deactivates the
- *     session and cancels the notification.
- *
- * We deliberately don't make this a full bound foreground service. That
- * would let playback survive screen exit, but adds significant lifecycle
- * complexity (managing FGS start/stop, handling process death cleanly,
- * sharing MediaPlayer across multiple owners). v1 covers the lockscreen
- * + notif-shade controls case which is 80% of perceived UX value.
+ * Notification buttons go to a receiver registered here rather than
+ * androidx's MediaButtonReceiver: that one forwards to a media service, and
+ * with none declared it throws and crashes the app on the first tap.
  */
 class MediaSessionHolder(private val ctx: Context) {
 
     private var session: MediaSessionCompat? = null
     private var controller: PlaybackController? = null
     private var notifShown = false
+    private var receiverRegistered = false
+
+    private val transportReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val c = controller ?: return
+            when (intent.action) {
+                ACTION_SKIP_BACK -> c.skipBack10()
+                ACTION_SKIP_FORWARD -> c.skipForward10()
+                ACTION_PLAY_PAUSE -> if (c.isPlaying) c.pause() else c.play()
+                else -> return
+            }
+            push()
+        }
+    }
 
     fun attach(controller: PlaybackController) {
         this.controller = controller
@@ -60,13 +64,7 @@ class MediaSessionHolder(private val ctx: Context) {
         cancelNotification()
     }
 
-    /**
-     * Mirror the controller's current state into the MediaSession + post
-     * the matching MediaStyle notification. Called from PlaybackScreen
-     * on each state change (play, pause, seek, speed change, position
-     * tick — UI throttles ticks to ~10 Hz so notification updates don't
-     * spam the system NotificationManager).
-     */
+    /** Mirror the controller's state into the session and notification. Callers throttle position ticks. */
     fun push() {
         val c = controller ?: return
         val s = session ?: return
@@ -76,23 +74,54 @@ class MediaSessionHolder(private val ctx: Context) {
     }
 
     private fun createSession(): MediaSessionCompat {
+        if (!receiverRegistered) {
+            val filter = IntentFilter().apply {
+                addAction(ACTION_SKIP_BACK)
+                addAction(ACTION_PLAY_PAUSE)
+                addAction(ACTION_SKIP_FORWARD)
+            }
+            ContextCompat.registerReceiver(ctx, transportReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            receiverRegistered = true
+        }
         val holder = this
         return MediaSessionCompat(ctx, "callrec.playback").apply {
+            // The compat session otherwise adopts the manifest
+            // MediaButtonReceiver, which crashes without a media service.
+            setMediaButtonReceiver(null)
             setCallback(object : MediaSessionCompat.Callback() {
-                override fun onPlay() { holder.controller?.play(); holder.push() }
-                override fun onPause() { holder.controller?.pause(); holder.push() }
-                override fun onSeekTo(pos: Long) { holder.controller?.seekTo(pos); holder.push() }
-                override fun onSkipToPrevious() { holder.controller?.skipBack10(); holder.push() }
-                override fun onSkipToNext() { holder.controller?.skipForward10(); holder.push() }
-                override fun onRewind() { holder.controller?.skipBack10(); holder.push() }
-                override fun onFastForward() { holder.controller?.skipForward10(); holder.push() }
-                override fun onCustomAction(action: String?, extras: Bundle?) {
-                    // No custom actions yet — left as a hook for speed select.
+                override fun onPlay() {
+                    holder.controller?.play()
+                    holder.push()
+                }
+                override fun onPause() {
+                    holder.controller?.pause()
+                    holder.push()
+                }
+                override fun onSeekTo(pos: Long) {
+                    holder.controller?.seekTo(pos)
+                    holder.push()
+                }
+                override fun onSkipToPrevious() {
+                    holder.controller?.skipBack10()
+                    holder.push()
+                }
+                override fun onSkipToNext() {
+                    holder.controller?.skipForward10()
+                    holder.push()
+                }
+                override fun onRewind() {
+                    holder.controller?.skipBack10()
+                    holder.push()
+                }
+                override fun onFastForward() {
+                    holder.controller?.skipForward10()
+                    holder.push()
                 }
             })
             setSessionActivity(
                 PendingIntent.getActivity(
-                    ctx, 0,
+                    ctx,
+                    0,
                     Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 ),
@@ -100,16 +129,18 @@ class MediaSessionHolder(private val ctx: Context) {
         }
     }
 
-    private fun buildMetadata(c: PlaybackController): MediaMetadataCompat =
-        MediaMetadataCompat.Builder()
-            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, c.title)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, c.subtitle)
-            .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, c.durationMs)
-            .build()
+    private fun buildMetadata(c: PlaybackController): MediaMetadataCompat = MediaMetadataCompat.Builder()
+        .putString(MediaMetadataCompat.METADATA_KEY_TITLE, c.title)
+        .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, c.subtitle)
+        .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, c.durationMs)
+        .build()
 
     private fun buildPlaybackState(c: PlaybackController): PlaybackStateCompat {
-        val state = if (c.isPlaying) PlaybackStateCompat.STATE_PLAYING
-        else PlaybackStateCompat.STATE_PAUSED
+        val state = if (c.isPlaying) {
+            PlaybackStateCompat.STATE_PLAYING
+        } else {
+            PlaybackStateCompat.STATE_PAUSED
+        }
         val actions = PlaybackStateCompat.ACTION_PLAY or
             PlaybackStateCompat.ACTION_PAUSE or
             PlaybackStateCompat.ACTION_PLAY_PAUSE or
@@ -128,15 +159,9 @@ class MediaSessionHolder(private val ctx: Context) {
         val nm = ctx.getSystemService<NotificationManager>() ?: return
         val isPlaying = c.isPlaying
 
-        val skipBack = MediaButtonReceiver.buildMediaButtonPendingIntent(
-            ctx, PlaybackStateCompat.ACTION_REWIND,
-        )
-        val skipFwd = MediaButtonReceiver.buildMediaButtonPendingIntent(
-            ctx, PlaybackStateCompat.ACTION_FAST_FORWARD,
-        )
-        val playPause = MediaButtonReceiver.buildMediaButtonPendingIntent(
-            ctx, PlaybackStateCompat.ACTION_PLAY_PAUSE,
-        )
+        val skipBack = transportIntent(ACTION_SKIP_BACK)
+        val skipFwd = transportIntent(ACTION_SKIP_FORWARD)
+        val playPause = transportIntent(ACTION_PLAY_PAUSE)
 
         val notif = NotificationCompat.Builder(ctx, NotificationChannels.ID_PLAYBACK)
             .setSmallIcon(android.R.drawable.ic_media_play)
@@ -146,26 +171,26 @@ class MediaSessionHolder(private val ctx: Context) {
             .setShowWhen(false)
             .setContentIntent(session.controller.sessionActivity)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            // Dismissible only while paused.
             .setOngoing(isPlaying)
-            // Mark deletable when paused so the user can dismiss it; while
-            // playing keep it sticky so accidentally swiping doesn't kill
-            // playback.
-            .setDeleteIntent(MediaButtonReceiver.buildMediaButtonPendingIntent(
-                ctx, PlaybackStateCompat.ACTION_STOP,
-            ))
             .addAction(
                 android.R.drawable.ic_media_rew,
-                ctx.getString(R.string.playback_skip_back), skipBack,
+                ctx.getString(R.string.playback_skip_back),
+                skipBack,
             )
             .addAction(
-                if (isPlaying) android.R.drawable.ic_media_pause
-                else android.R.drawable.ic_media_play,
+                if (isPlaying) {
+                    android.R.drawable.ic_media_pause
+                } else {
+                    android.R.drawable.ic_media_play
+                },
                 ctx.getString(if (isPlaying) R.string.playback_pause else R.string.playback_play),
                 playPause,
             )
             .addAction(
                 android.R.drawable.ic_media_ff,
-                ctx.getString(R.string.playback_skip_forward), skipFwd,
+                ctx.getString(R.string.playback_skip_forward),
+                skipFwd,
             )
             .setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle()
@@ -178,6 +203,13 @@ class MediaSessionHolder(private val ctx: Context) {
             .onFailure { L.w("Playback", "media notif post failed: ${it.message}") }
         notifShown = true
     }
+
+    private fun transportIntent(action: String): PendingIntent = PendingIntent.getBroadcast(
+        ctx,
+        action.hashCode(),
+        Intent(action).setPackage(ctx.packageName),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     private fun cancelNotification() {
         if (!notifShown) return
@@ -192,9 +224,16 @@ class MediaSessionHolder(private val ctx: Context) {
         session?.isActive = false
         session?.release()
         session = null
+        if (receiverRegistered) {
+            runCatching { ctx.unregisterReceiver(transportReceiver) }
+            receiverRegistered = false
+        }
     }
 
     private companion object {
         const val NOTIF_ID = 0xC412
+        const val ACTION_SKIP_BACK = "dev.lyo.callrec.playback.SKIP_BACK"
+        const val ACTION_PLAY_PAUSE = "dev.lyo.callrec.playback.PLAY_PAUSE"
+        const val ACTION_SKIP_FORWARD = "dev.lyo.callrec.playback.SKIP_FORWARD"
     }
 }

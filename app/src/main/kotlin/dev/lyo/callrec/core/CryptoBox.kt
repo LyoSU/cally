@@ -46,19 +46,17 @@ object CryptoBox {
      * like a legacy plaintext (decrypt throws), returns it unchanged so older
      * users keep working until the next save re-encrypts.
      */
-    fun decryptOrPassthrough(payload: String): String {
-        return try {
-            val raw = Base64.decode(payload, Base64.NO_WRAP)
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, raw, 0, IV_BYTES))
-            String(cipher.doFinal(raw, IV_BYTES, raw.size - IV_BYTES), Charsets.UTF_8)
-        } catch (t: Throwable) {
-            // Legacy plaintext keys saved before encryption was introduced should
-            // still work; any decrypt failure means we treat the payload as
-            // already plain. Wide catch is intentional — Base64, Keystore,
-            // BadPadding and AEAD-tag mismatches all surface here.
-            payload
-        }
+    fun decryptOrPassthrough(payload: String): String = try {
+        val raw = Base64.decode(payload, Base64.NO_WRAP)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(TAG_BITS, raw, 0, IV_BYTES))
+        String(cipher.doFinal(raw, IV_BYTES, raw.size - IV_BYTES), Charsets.UTF_8)
+    } catch (t: Throwable) {
+        // Legacy plaintext keys saved before encryption was introduced should
+        // still work; any decrypt failure means we treat the payload as
+        // already plain. Wide catch is intentional — Base64, Keystore,
+        // BadPadding and AEAD-tag mismatches all surface here.
+        payload
     }
 
     private fun key(): SecretKey {

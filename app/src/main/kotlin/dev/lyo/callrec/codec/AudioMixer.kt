@@ -2,148 +2,180 @@
 package dev.lyo.callrec.codec
 
 import dev.lyo.callrec.core.L
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Two-output mixer for the dual-stream call recordings:
+ * Mixes the two halves of a dual-stream call into one file:
  *
- *  - [mixToStereoWav] — soft-pan (≈75/25) stereo for human listening (sharing,
- *    cached playback). Uplink leans left, downlink leans right, each still
- *    audible in the other ear so that pulling one earbud doesn't lose half the
- *    conversation.
+ *  - [mixToStereoWav]: soft-pan (≈75/25) stereo for listening/sharing. Each
+ *    side stays audible in the other ear, so pulling one earbud doesn't lose
+ *    half the conversation.
+ *  - [mixNormalizedMonoForStt]: RMS-levelled mono for cloud transcription.
+ *    Audio LLMs downmix to mono anyway, and the uplink is typically ~12 dB
+ *    louder than the downlink, so an unlevelled sum lets one side drown out
+ *    the other and diarization collapses onto a single speaker.
  *
- *  - [mixNormalizedMonoForStt] — RMS-normalised mono sum for cloud audio LLM
- *    transcription. Gemini's official docs (ai.google.dev/gemini-api/docs/audio)
- *    state multi-channel audio is automatically combined into a single channel
- *    before processing, so any panning is wasted bytes. The real diarization
- *    bug is per-side level imbalance: uplink (mic-direct) is typically ~12 dB
- *    louder than downlink (post-codec / acoustic loop), so the naive sum lets
- *    the louder side dominate and the model only "hears" the user. We level
- *    each side to a common target RMS before summing.
- *
- * Decoding is delegated to [PcmDecoder] — single source of truth for PCM
- * extraction; this object is purely the mix + RIFF-write step.
+ * Both stream: each side is decoded to a raw PCM scratch file next to the
+ * output and the two are mixed in lockstep, so memory stays flat however long
+ * the call. Output is written to a `.part` file and renamed, so an
+ * interrupted mix never leaves a truncated file that a cache check would
+ * later trust. Output is truncated to the shorter side.
  */
 object AudioMixer {
 
-    private const val SAMPLE_RATE = 16_000
-
     private const val DOMINANT = 0.75f
     private const val BLEED = 1f - DOMINANT
+    private const val DEFAULT_SAMPLE_RATE = 16_000
+    private const val WAV_HEADER_BYTES = 44
+    private const val IO_BUF = 16 * 1024
 
-    /**
-     * Decode both files to int16 PCM mono, soft-pan into stereo, write WAV.
-     * Returns the output file on success, null if either decode fails.
-     */
-    fun mixToStereoWav(uplink: File, downlink: File, out: File): File? {
-        val upPcm = PcmDecoder.readBytes(uplink) ?: return null
-        val dnPcm = PcmDecoder.readBytes(downlink) ?: return null
-        val frames = min(upPcm.size, dnPcm.size) / 2 // bytes per int16
-        val stereo = ByteArray(frames * 4) // 2 channels × 2 bytes
-        val upBuf = ByteBuffer.wrap(upPcm).order(ByteOrder.LITTLE_ENDIAN)
-        val dnBuf = ByteBuffer.wrap(dnPcm).order(ByteOrder.LITTLE_ENDIAN)
-        val outBuf = ByteBuffer.wrap(stereo).order(ByteOrder.LITTLE_ENDIAN)
-        repeat(frames) {
-            val u = upBuf.short.toInt()
-            val d = dnBuf.short.toInt()
-            // L: dominant uplink + bleed downlink. R: mirror.
-            // Sum of weights = 1.0 → no clipping for valid int16 inputs.
-            val l = (u * DOMINANT + d * BLEED).toInt().coerceIn(-32768, 32767)
-            val r = (u * BLEED + d * DOMINANT).toInt().coerceIn(-32768, 32767)
-            outBuf.putShort(l.toShort())
-            outBuf.putShort(r.toShort())
-        }
-        writeWav(out, SAMPLE_RATE, channels = 2, pcm = stereo)
-        L.i(TAG, "soft-pan mix → ${out.path} (${stereo.size} bytes, $frames frames)")
-        return out
-    }
-
-    /**
-     * Decode both files, level-match each side to [TARGET_RMS], sum to mono
-     * int16, write a single-channel 16 kHz WAV. This is the file we feed to
-     * cloud STT so each speaker has comparable presence in the final mono
-     * spectrogram regardless of which side the recorder captured louder.
-     *
-     * The [MIN_RMS_FOR_GAIN] floor and [MAX_GAIN] ceiling prevent two
-     * pathologies: amplifying near-silent sides into pure noise, and blowing
-     * up a barely-audible side by 30+ dB when the other party never spoke
-     * loud enough to register.
-     */
-    fun mixNormalizedMonoForStt(uplink: File, downlink: File, out: File): File? {
-        val upPcm = PcmDecoder.readBytes(uplink) ?: return null
-        val dnPcm = PcmDecoder.readBytes(downlink) ?: return null
-        val upRms = rmsOf(upPcm)
-        val dnRms = rmsOf(dnPcm)
-        val upGain = gainFor(upRms)
-        val dnGain = gainFor(dnRms)
-
-        val frames = min(upPcm.size, dnPcm.size) / 2
-        val mono = ByteArray(frames * 2)
-        val upBuf = ByteBuffer.wrap(upPcm).order(ByteOrder.LITTLE_ENDIAN)
-        val dnBuf = ByteBuffer.wrap(dnPcm).order(ByteOrder.LITTLE_ENDIAN)
-        val outBuf = ByteBuffer.wrap(mono).order(ByteOrder.LITTLE_ENDIAN)
-        repeat(frames) {
-            val u = upBuf.short.toDouble() * upGain
-            val d = dnBuf.short.toDouble() * dnGain
-            val s = (u + d).toInt().coerceIn(-32768, 32767)
-            outBuf.putShort(s.toShort())
-        }
-        writeWav(out, SAMPLE_RATE, channels = 1, pcm = mono)
-        L.i(
-            TAG,
-            "stt-mix → ${out.path} frames=$frames " +
-                "upRms=${upRms.toInt()}×%.2f dnRms=${dnRms.toInt()}×%.2f"
-                    .format(upGain, dnGain),
-        )
-        return out
-    }
-
-    private fun rmsOf(pcm: ByteArray): Double {
-        val buf = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
-        var sumSq = 0.0
-        var n = 0L
-        while (buf.remaining() >= 2) {
-            val s = buf.short.toDouble()
-            sumSq += s * s
-            n++
-        }
-        return if (n == 0L) 0.0 else sqrt(sumSq / n)
-    }
-
-    private fun gainFor(rms: Double): Double =
-        if (rms < MIN_RMS_FOR_GAIN) 1.0
-        else (TARGET_RMS / rms).coerceAtMost(MAX_GAIN)
-
-    private fun writeWav(file: File, sampleRate: Int, channels: Int, pcm: ByteArray) {
-        file.parentFile?.mkdirs()
-        RandomAccessFile(file, "rw").use { raf ->
-            raf.setLength(0)
-            val bitsPerSample = 16
-            val blockAlign = channels * bitsPerSample / 8
-            val byteRate = sampleRate * blockAlign
-            val totalSize = 36 + pcm.size
-            val hdr = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
-                put("RIFF".toByteArray()); putInt(totalSize); put("WAVE".toByteArray())
-                put("fmt ".toByteArray()); putInt(16); putShort(1)
-                putShort(channels.toShort()); putInt(sampleRate); putInt(byteRate)
-                putShort(blockAlign.toShort()); putShort(bitsPerSample.toShort())
-                put("data".toByteArray()); putInt(pcm.size)
-            }.array()
-            raf.write(hdr); raf.write(pcm)
-        }
-    }
-
-    // ~−18 dBFS in int16 (32767 × 10^(-18/20)). Conservative target: two
-    // signals normalised here sum to ≈ −15 dBFS RMS, leaving ~15 dB of
-    // headroom for transient peaks before int16 clipping kicks in.
+    // ~−18 dBFS. Two sides levelled here sum to ≈ −15 dBFS RMS, leaving
+    // ~15 dB of headroom for peaks before int16 clipping.
     private const val TARGET_RMS = 4128.0
+
+    // Don't amplify near-silent sides into noise, or a barely audible side
+    // by 30+ dB.
     private const val MIN_RMS_FOR_GAIN = 50.0
     private const val MAX_GAIN = 8.0
 
     private const val TAG = "Mixer"
+
+    /** Returns [out], or null if either input fails to decode. */
+    fun mixToStereoWav(uplink: File, downlink: File, out: File): File? = mix(uplink, downlink, out, channels = 2) { _, _ ->
+        { u: Int, d: Int, dst: ByteBuffer ->
+            dst.putShort(clamp(u * DOMINANT + d * BLEED))
+            dst.putShort(clamp(u * BLEED + d * DOMINANT))
+        }
+    }
+
+    /** Returns [out], or null if either input fails to decode. */
+    fun mixNormalizedMonoForStt(uplink: File, downlink: File, out: File): File? = mix(uplink, downlink, out, channels = 1) { upRms, dnRms ->
+        val upGain = gainFor(upRms)
+        val dnGain = gainFor(dnRms)
+        L.i(TAG, "stt-mix upRms=${upRms.toInt()}×%.2f dnRms=${dnRms.toInt()}×%.2f".format(upGain, dnGain))
+        val mixFrame: (Int, Int, ByteBuffer) -> Unit = { u, d, dst -> dst.putShort(clamp(u * upGain + d * dnGain)) }
+        mixFrame
+    }
+
+    private fun gainFor(rms: Double): Double = if (rms < MIN_RMS_FOR_GAIN) 1.0 else (TARGET_RMS / rms).coerceAtMost(MAX_GAIN)
+
+    private fun clamp(v: Float): Short = v.toInt().coerceIn(-32768, 32767).toShort()
+    private fun clamp(v: Double): Short = v.toInt().coerceIn(-32768, 32767).toShort()
+
+    private fun mix(
+        uplink: File,
+        downlink: File,
+        out: File,
+        channels: Int,
+        mixerFor: (upRms: Double, dnRms: Double) -> (u: Int, d: Int, dst: ByteBuffer) -> Unit,
+    ): File? {
+        out.parentFile?.mkdirs()
+        val sampleRate = PcmDecoder.probe(uplink)?.sampleRate?.takeIf { it > 0 } ?: DEFAULT_SAMPLE_RATE
+        val upRaw = File(out.path + ".up.pcm")
+        val dnRaw = File(out.path + ".dn.pcm")
+        val part = File(out.path + ".part")
+        try {
+            val upRms = decodeToRaw(uplink, upRaw) ?: return null
+            val dnRms = decodeToRaw(downlink, dnRaw) ?: return null
+            val mixFrame = mixerFor(upRms, dnRms)
+            val frameBytes = 2 * channels
+
+            var frames = 0L
+            BufferedInputStream(upRaw.inputStream(), IO_BUF).use { upIn ->
+                BufferedInputStream(dnRaw.inputStream(), IO_BUF).use { dnIn ->
+                    BufferedOutputStream(part.outputStream(), IO_BUF).use { os ->
+                        os.write(wavHeader(sampleRate, channels, dataLen = 0))
+                        val upBuf = ByteArray(IO_BUF)
+                        val dnBuf = ByteArray(IO_BUF)
+                        val dst = ByteBuffer.allocate(IO_BUF / 2 * frameBytes).order(ByteOrder.LITTLE_ENDIAN)
+                        while (true) {
+                            val n = minOf(readFully(upIn, upBuf), readFully(dnIn, dnBuf)) / 2
+                            if (n == 0) break
+                            dst.clear()
+                            for (k in 0 until n) mixFrame(sampleAt(upBuf, k), sampleAt(dnBuf, k), dst)
+                            os.write(dst.array(), 0, dst.position())
+                            frames += n
+                            if (n < IO_BUF / 2) break
+                        }
+                    }
+                }
+            }
+
+            val dataLen = (frames * frameBytes).coerceAtMost(0xFFFFFFFFL - 36).toInt()
+            RandomAccessFile(part, "rw").use { it.write(wavHeader(sampleRate, channels, dataLen)) }
+            out.delete()
+            if (!part.renameTo(out)) return null
+            L.i(TAG, "mix → ${out.path} ch=$channels frames=$frames @${sampleRate}Hz")
+            return out
+        } catch (t: Exception) {
+            L.e(TAG, "mix failed: ${t.message}")
+            return null
+        } finally {
+            upRaw.delete()
+            dnRaw.delete()
+            part.delete()
+        }
+    }
+
+    /** Decodes [src] to raw int16 LE mono at [raw]; returns its RMS, or null on failure. */
+    private fun decodeToRaw(src: File, raw: File): Double? {
+        var sumSq = 0.0
+        var count = 0L
+        BufferedOutputStream(raw.outputStream(), IO_BUF).use { os ->
+            val bytes = ByteArray(IO_BUF)
+            PcmDecoder.streamMono(src) { samples, n ->
+                var i = 0
+                while (i < n) {
+                    val m = minOf(n - i, bytes.size / 2)
+                    for (k in 0 until m) {
+                        val s = samples[i + k].toInt()
+                        sumSq += s.toDouble() * s
+                        bytes[2 * k] = s.toByte()
+                        bytes[2 * k + 1] = (s shr 8).toByte()
+                    }
+                    os.write(bytes, 0, m * 2)
+                    i += m
+                }
+                count += n
+            } ?: return null
+        }
+        return if (count == 0L) 0.0 else sqrt(sumSq / count)
+    }
+
+    private fun sampleAt(buf: ByteArray, i: Int): Int = (buf[2 * i].toInt() and 0xFF) or (buf[2 * i + 1].toInt() shl 8)
+
+    private fun readFully(input: BufferedInputStream, buf: ByteArray): Int {
+        var off = 0
+        while (off < buf.size) {
+            val n = input.read(buf, off, buf.size - off)
+            if (n <= 0) break
+            off += n
+        }
+        return off
+    }
+
+    internal fun wavHeader(sampleRate: Int, channels: Int, dataLen: Int): ByteArray {
+        val blockAlign = channels * 2
+        return ByteBuffer.allocate(WAV_HEADER_BYTES).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put("RIFF".toByteArray())
+            putInt(36 + dataLen)
+            put("WAVE".toByteArray())
+            put("fmt ".toByteArray())
+            putInt(16)
+            putShort(1)
+            putShort(channels.toShort())
+            putInt(sampleRate)
+            putInt(sampleRate * blockAlign)
+            putShort(blockAlign.toShort())
+            putShort(16)
+            put("data".toByteArray())
+            putInt(dataLen)
+        }.array()
+    }
 }

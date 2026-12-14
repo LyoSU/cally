@@ -9,8 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -31,11 +33,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -45,28 +49,38 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.lyo.callrec.BuildConfig
 import dev.lyo.callrec.R
 import dev.lyo.callrec.di.AppContainer
+import dev.lyo.callrec.settings.AppSettings
 import dev.lyo.callrec.settings.RecordingFormat
 import dev.lyo.callrec.storage.FolderMigrationJob
 import dev.lyo.callrec.storage.RecordingPaths
 import dev.lyo.callrec.ui.components.strategyQuality
 import dev.lyo.callrec.ui.legal.LegalDisclaimerSheet
-import java.util.Locale
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -81,13 +95,9 @@ fun SettingsScreen(
     val ringback by container.settings.recordIncludingRingback.collectAsState(initial = true)
     val sampleRate by container.settings.sampleRate.collectAsState(initial = 16_000)
     val format by container.settings.format.collectAsState(initial = RecordingFormat.AAC)
-    val sttBaseUrl by container.settings.sttBaseUrl.collectAsState(
-        initial = dev.lyo.callrec.settings.AppSettings.DEFAULT_STT_BASE_URL,
-    )
+    val sttBaseUrl by container.settings.sttBaseUrl.collectAsState(initial = AppSettings.DEFAULT_STT_BASE_URL)
     val sttApiKey by container.settings.sttApiKey.collectAsState(initial = "")
-    val sttModel by container.settings.sttModel.collectAsState(
-        initial = dev.lyo.callrec.settings.AppSettings.DEFAULT_STT_MODEL,
-    )
+    val sttModel by container.settings.sttModel.collectAsState(initial = AppSettings.DEFAULT_STT_MODEL)
     val cleanupAgeDays by container.settings.autoCleanupMaxAgeDays.collectAsState(initial = null)
     val cleanupSizeGb by container.settings.autoCleanupMaxSizeGb.collectAsState(initial = null)
     val capabilities by container.capabilities.flow.collectAsState(initial = null)
@@ -102,11 +112,14 @@ fun SettingsScreen(
     val migrationDoneMsg = stringResource(R.string.settings_folder_migration_done)
     val migrationDoneWithFailuresMsg = stringResource(R.string.settings_folder_migration_done_with_failures)
     val folderGrantFailedMsg = stringResource(R.string.settings_folder_grant_failed)
+    // getExternalFilesDir() touches the disk, so resolve it once.
+    val defaultFolderPath = remember(ctx) {
+        (ctx.getExternalFilesDir(null)?.resolve("recordings") ?: ctx.filesDir.resolve("recordings"))
+            .absolutePath
+    }
 
-    // Recordings already written into a folder are reachable only through
-    // that folder's grant, so it's released only once no row points into it.
-    // Releasing it eagerly would make those recordings unplayable and
-    // undeletable from the app.
+    // Recordings in a folder are reachable only through its grant, so keep it
+    // until no row points there.
     suspend fun releaseFolderGrantIfUnused(uriString: String) {
         val docPrefix = "$uriString/document/"
         val referenced = container.db.calls().observeAll().first().any { row ->
@@ -155,10 +168,11 @@ fun SettingsScreen(
     }
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.systemBars)) {
-
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.systemBars),
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -182,19 +196,16 @@ fun SettingsScreen(
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                // ── Recording behaviour ──────────────────────────────────────
                 SectionHeader(stringResource(R.string.settings_section_recording))
                 SettingCard {
                     ToggleRow(
                         title = stringResource(R.string.settings_auto_record),
-                        desc = stringResource(R.string.settings_auto_record_desc),
                         checked = autoRecord,
                         onCheckedChange = { scope.launch { container.settings.setAutoRecord(it) } },
                     )
                     Divider()
                     ToggleRow(
                         title = stringResource(R.string.settings_ringback),
-                        desc = stringResource(R.string.settings_ringback_desc),
                         checked = ringback,
                         onCheckedChange = { scope.launch { container.settings.setRecordIncludingRingback(it) } },
                     )
@@ -215,7 +226,6 @@ fun SettingsScreen(
                     )
                 }
 
-                // ── Calibration ─────────────────────────────────────────────
                 SectionHeader(stringResource(R.string.settings_section_calibration))
                 SettingCard {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -237,12 +247,6 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(16.dp))
-                        Text(
-                            stringResource(R.string.settings_calibration_reset_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(12.dp))
                         val calibrationDone = stringResource(R.string.settings_calibration_done)
                         OutlinedButton(
                             onClick = {
@@ -260,7 +264,6 @@ fun SettingsScreen(
                     }
                 }
 
-                // ── Transcription (cloud STT, BYOK) ─────────────────────────
                 SectionHeader(stringResource(R.string.settings_section_transcribe))
                 SettingCard {
                     Column(modifier = Modifier.padding(20.dp)) {
@@ -270,44 +273,38 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(12.dp))
-                        OutlinedTextField(
-                            value = sttBaseUrl,
-                            onValueChange = { scope.launch { container.settings.setSttBaseUrl(it) } },
-                            label = { Text(stringResource(R.string.settings_transcribe_base_url)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                        PersistedTextField(
+                            stored = sttBaseUrl,
+                            persist = { v -> container.appScope.launch { container.settings.setSttBaseUrl(v) } },
+                            label = stringResource(R.string.settings_transcribe_base_url),
                         )
                         Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = sttApiKey,
-                            onValueChange = { scope.launch { container.settings.setSttApiKey(it) } },
-                            label = { Text(stringResource(R.string.settings_transcribe_api_key)) },
-                            singleLine = true,
-                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                            modifier = Modifier.fillMaxWidth(),
+                        PersistedTextField(
+                            stored = sttApiKey,
+                            persist = { v -> container.appScope.launch { container.settings.setSttApiKey(v) } },
+                            label = stringResource(R.string.settings_transcribe_api_key),
+                            visualTransformation = PasswordVisualTransformation(),
                         )
                         Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = sttModel,
-                            onValueChange = { scope.launch { container.settings.setSttModel(it) } },
-                            label = { Text(stringResource(R.string.settings_transcribe_model)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
+                        PersistedTextField(
+                            stored = sttModel,
+                            persist = { v -> container.appScope.launch { container.settings.setSttModel(v) } },
+                            label = stringResource(R.string.settings_transcribe_model),
                         )
                     }
                 }
 
-                // ── Auto-cleanup ────────────────────────────────────────────
                 SectionHeader(stringResource(R.string.settings_section_cleanup))
                 SettingCard {
                     CleanupChooserRow(
                         title = stringResource(R.string.settings_cleanup_age_title),
-                        desc = stringResource(R.string.settings_cleanup_age_desc),
                         choices = AGE_CHOICES,
                         labelFor = { value ->
-                            if (value == null) stringResource(R.string.settings_cleanup_off)
-                            else if (value == 365) stringResource(R.string.settings_cleanup_year_short)
-                            else stringResource(R.string.settings_cleanup_days_short, value)
+                            when {
+                                value == null -> stringResource(R.string.settings_cleanup_off)
+                                value == 365 -> stringResource(R.string.settings_cleanup_year_short)
+                                else -> stringResource(R.string.settings_cleanup_days_short, value)
+                            }
                         },
                         current = cleanupAgeDays,
                         onSelect = { v ->
@@ -320,11 +317,13 @@ fun SettingsScreen(
                     Divider()
                     CleanupChooserRow(
                         title = stringResource(R.string.settings_cleanup_size_title),
-                        desc = stringResource(R.string.settings_cleanup_size_desc),
                         choices = SIZE_CHOICES,
                         labelFor = { value ->
-                            if (value == null) stringResource(R.string.settings_cleanup_off)
-                            else stringResource(R.string.settings_cleanup_gb_short, value)
+                            if (value == null) {
+                                stringResource(R.string.settings_cleanup_off)
+                            } else {
+                                stringResource(R.string.settings_cleanup_gb_short, value)
+                            }
                         },
                         current = cleanupSizeGb,
                         onSelect = { v ->
@@ -334,9 +333,14 @@ fun SettingsScreen(
                             }
                         },
                     )
+                    Text(
+                        stringResource(R.string.settings_cleanup_keeps_favorites),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                    )
                 }
 
-                // ── About ───────────────────────────────────────────────────
                 SectionHeader(stringResource(R.string.settings_section_about))
                 SettingCard {
                     InfoRow(
@@ -348,22 +352,19 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_storage_path),
                         subtitle = recordingFolderUri
                             ?.let { formatTreeUri(it, internalStorageLabel) }
-                            ?: (ctx.getExternalFilesDir(null)?.resolve("recordings")?.absolutePath
-                                ?: ctx.filesDir.resolve("recordings").absolutePath),
+                            ?: defaultFolderPath,
                         onClick = { folderPicker.launch(null) },
                     )
                     if (recordingFolderUri != null) {
                         Divider()
                         LinkRow(
                             title = stringResource(R.string.settings_folder_reset_title),
-                            subtitle = stringResource(R.string.settings_folder_reset_subtitle),
                             onClick = onResetFolder,
                         )
                     }
                     Divider()
                     LinkRow(
                         title = stringResource(R.string.settings_legal_title),
-                        subtitle = stringResource(R.string.settings_legal_subtitle),
                         onClick = { showLegalSheet = true },
                     )
                 }
@@ -395,17 +396,17 @@ fun SettingsScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         pendingFolderUri = null
-                        container.appScope.launch {
-                            val result = FolderMigrationJob.run(ctx.applicationContext, container.db, target)
+                        // The move outlives this screen; only the result
+                        // snackbar is tied to it.
+                        val migration = container.appScope.async {
+                            FolderMigrationJob.run(ctx.applicationContext, container.db, target)
+                        }
+                        scope.launch {
+                            val result = migration.await()
                             val msg = if (result.failed == 0) {
-                                String.format(Locale.getDefault(), migrationDoneMsg, result.done)
+                                migrationDoneMsg.format(result.done)
                             } else {
-                                String.format(
-                                    Locale.getDefault(),
-                                    migrationDoneWithFailuresMsg,
-                                    result.done,
-                                    result.failed,
-                                )
+                                migrationDoneWithFailuresMsg.format(result.done, result.failed)
                             }
                             snackbar.showSnackbar(msg)
                         }
@@ -439,12 +440,7 @@ fun SettingsScreen(
     }
 }
 
-/**
- * Best-effort human-friendly rendering of a SAF tree URI — Android exposes no
- * real filesystem path for these, so we decode the tree document ID (e.g.
- * `primary:Download/Cally` → "Internal storage/Download/Cally"), falling
- * back to the raw URI's last segment if the format doesn't match.
- */
+/** `primary:Download/Cally` -> "Internal storage/Download/Cally"; SAF URIs have no real path. */
 private fun formatTreeUri(uri: String, internalStorageLabel: String): String = runCatching {
     val docId = DocumentsContract.getTreeDocumentId(Uri.parse(uri))
     val parts = docId.split(":", limit = 2)
@@ -452,6 +448,60 @@ private fun formatTreeUri(uri: String, internalStorageLabel: String): String = r
     val subPath = parts.getOrNull(1)?.takeIf { it.isNotBlank() }
     if (subPath != null) "$volume/$subPath" else volume
 }.getOrDefault(Uri.parse(uri).lastPathSegment ?: uri)
+
+/**
+ * Edits a local copy and saves it after a pause, on focus loss or Done, and on
+ * leaving the screen. Binding straight to DataStore drops keystrokes.
+ * `remember`, not `rememberSaveable`, so the API key stays out of saved state.
+ */
+@Composable
+private fun PersistedTextField(
+    stored: String,
+    persist: (String) -> Unit,
+    label: String,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+) {
+    var text by remember { mutableStateOf(TextFieldValue(stored)) }
+    var focused by remember { mutableStateOf(false) }
+    var lastPersisted by remember { mutableStateOf(stored) }
+    val focusManager = LocalFocusManager.current
+
+    // Take outside changes (including the real value replacing the flow's
+    // initial default) only while the user isn't typing.
+    LaunchedEffect(stored) {
+        lastPersisted = stored
+        if (!focused && text.text != stored) text = TextFieldValue(stored)
+    }
+
+    val flush = {
+        if (text.text != lastPersisted) {
+            lastPersisted = text.text
+            persist(text.text)
+        }
+    }
+    LaunchedEffect(text.text) {
+        delay(500)
+        flush()
+    }
+    val latestFlush by rememberUpdatedState(flush)
+    DisposableEffect(Unit) { onDispose { latestFlush() } }
+
+    OutlinedTextField(
+        value = text,
+        onValueChange = { text = it },
+        label = { Text(label) },
+        singleLine = true,
+        visualTransformation = visualTransformation,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged {
+                if (focused && !it.isFocused) flush()
+                focused = it.isFocused
+            },
+    )
+}
 
 @Composable
 private fun SectionHeader(text: String) {
@@ -480,10 +530,8 @@ private fun SettingCard(content: @Composable () -> Unit) {
 @Composable
 private fun ToggleRow(
     title: String,
-    desc: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
 ) {
     Row(
         modifier = Modifier
@@ -491,21 +539,14 @@ private fun ToggleRow(
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                desc,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+        )
         Spacer(Modifier.size(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -520,16 +561,7 @@ private fun SampleRateRow(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            stringResource(R.string.settings_sample_rate_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Spacer(Modifier.height(12.dp))
-        // Expressive ButtonGroup: ToggleButton's default shapes() animates the
-        // corner radius from rounded → square on press → checked-square. Reads
-        // as "I committed" rather than the legacy chip's flat colour swap.
         ButtonGroup(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -557,12 +589,6 @@ private fun FormatRow(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            stringResource(R.string.settings_format_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Spacer(Modifier.height(12.dp))
         val options = listOf(
             RecordingFormat.AAC to stringResource(R.string.settings_format_aac),
@@ -587,8 +613,8 @@ private fun FormatRow(
 @Composable
 private fun LinkRow(
     title: String,
-    subtitle: String,
     onClick: () -> Unit,
+    subtitle: String? = null,
 ) {
     Row(
         modifier = Modifier
@@ -603,12 +629,14 @@ private fun LinkRow(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (subtitle != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         Icon(
             Icons.Outlined.ChevronRight,
@@ -641,30 +669,20 @@ private fun InfoRow(title: String, value: String) {
 
 @Composable
 private fun Divider() {
-    androidx.compose.material3.HorizontalDivider(
+    HorizontalDivider(
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
         modifier = Modifier.padding(horizontal = 20.dp),
     )
 }
 
-// Cleanup choice sets — first entry (`null`) is always "off" so the user
-// can return to the default "no auto-cleanup" state. Day choices match the
-// spec: 7 / 14 / 30 / 60 / 90 / 180 / 365.
+// `null` means auto-cleanup is off.
 private val AGE_CHOICES: List<Int?> = listOf(null, 7, 14, 30, 60, 90, 180, 365)
-
-// GB choices: 1 / 2 / 5 / 10 / 20 / 50 + an "off" entry.
 private val SIZE_CHOICES: List<Int?> = listOf(null, 1, 2, 5, 10, 20, 50)
 
-/**
- * Generic title + description + horizontally-flowing chip group used by
- * both auto-cleanup rows. `null` in [choices] represents the OFF choice
- * (rendered as "Don't clean up" via [labelFor]).
- */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CleanupChooserRow(
     title: String,
-    desc: String,
     choices: List<Int?>,
     labelFor: @Composable (Int?) -> String,
     current: Int?,
@@ -676,23 +694,8 @@ private fun CleanupChooserRow(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            desc,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Spacer(Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.settings_cleanup_label_keep),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(6.dp))
-        // FlowRow + ToggleButton — chip-style wrap because seven choices
-        // wouldn't fit a single ButtonGroup row. The ToggleButton shape morph
-        // still gives the "I committed" tactility of the M3 Expressive
-        // canonical ButtonGroup picker.
+        // Too many choices for one ButtonGroup row, so let them wrap.
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),

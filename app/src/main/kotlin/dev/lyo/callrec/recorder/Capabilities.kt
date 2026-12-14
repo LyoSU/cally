@@ -44,6 +44,10 @@ data class Capabilities(
      * Audible verdict resets the counter for that strategy.
      */
     val silentStrikes: Map<Strategy, Int> = emptyMap(),
+    /** Audible calls since the negative cache was last cleared; drives [StrategyPolicy.decay]. */
+    val successfulCallsSinceReset: Int = 0,
+    /** Epoch ms of the last negative-cache reset; 0 = never stamped. */
+    val negativeCacheSince: Long = 0L,
 ) {
     companion object {
         const val SILENT_STRIKES_BEFORE_BLACKLIST = 3
@@ -63,7 +67,8 @@ enum class Strategy(
     DualMicDownlink(AudioSource.MIC, AudioSource.VOICE_DOWNLINK, null, false, true),
     SingleVoiceCallStereo(null, null, AudioSource.VOICE_CALL, true, false),
     SingleVoiceCallMono(null, null, AudioSource.VOICE_CALL, false, false),
-    SingleMic(null, null, AudioSource.MIC, false, false);
+    SingleMic(null, null, AudioSource.MIC, false, false),
+    ;
 
     val displayName: String get() = when (this) {
         DualUplinkDownlink -> "Dual: UPLINK + DOWNLINK"
@@ -84,12 +89,15 @@ private val Context.capsDataStore by preferencesDataStore("callrec.capabilities"
  */
 class CapabilitiesStore(private val ctx: Context) {
 
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
     private val store: DataStore<Preferences> get() = ctx.capsDataStore
-    private val KEY = stringPreferencesKey("v1")
+    private val key = stringPreferencesKey("v1")
 
     val flow: Flow<Capabilities?> = store.data.map { prefs ->
-        prefs[KEY]?.let { runCatching { json.decodeFromString<Capabilities>(it) }.getOrNull() }
+        prefs[key]?.let { runCatching { json.decodeFromString<Capabilities>(it) }.getOrNull() }
             ?.takeIf { it.fingerprint == Build.FINGERPRINT }
     }
 
@@ -98,11 +106,10 @@ class CapabilitiesStore(private val ctx: Context) {
     suspend fun update(transform: (Capabilities) -> Capabilities) {
         val cur = current() ?: Capabilities(Build.FINGERPRINT, null)
         val next = transform(cur)
-        store.edit { it[KEY] = json.encodeToString(Capabilities.serializer(), next) }
+        store.edit { it[key] = json.encodeToString(Capabilities.serializer(), next) }
     }
 
     suspend fun clear() {
-        store.edit { it.remove(KEY) }
+        store.edit { it.remove(key) }
     }
 }
-

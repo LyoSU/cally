@@ -3,11 +3,14 @@ package dev.lyo.callrec.storage
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
+import android.system.Os
+import android.system.OsConstants
 import androidx.documentfile.provider.DocumentFile
 import dev.lyo.callrec.core.L
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -34,19 +37,25 @@ class RecordingStorage(
             ?: appCtx.filesDir.resolve("recordings").apply { mkdirs() }
     }
 
+    /**
+     * Base32 of the millisecond clock: short and sortable. Eight digits (40
+     * bits) wrap every ~35 years; the original five wrapped every ~9 hours,
+     * so two recordings could share an id and the second upsert would
+     * overwrite the first row. Existing 5-char ids stay valid.
+     */
     fun newCallId(): String {
-        // 5-char base32 of the millisecond timestamp — short, sortable, and
-        // unique within the same call (two parallel files share it).
-        val v = System.currentTimeMillis()
-        val sb = StringBuilder(8)
-        var r = v
-        repeat(5) { sb.append(BASE32[(r and 0x1F).toInt()]); r = r ushr 5 }
+        val sb = StringBuilder(CALL_ID_DIGITS)
+        var r = System.currentTimeMillis()
+        repeat(CALL_ID_DIGITS) {
+            sb.append(BASE32[(r and 0x1F).toInt()])
+            r = r ushr 5
+        }
         return sb.reverse().toString()
     }
 
     fun create(callId: String, tag: String, ext: String): RecordingFile {
-        val ts = TIMESTAMP.format(Date())
-        val name = "${ts}__${callId}__${tag}"
+        val ts = TIMESTAMP.format(LocalDateTime.now())
+        val name = "${ts}__${callId}__$tag"
         val fileName = "$name.$ext"
 
         val folderUri = folderUriProvider()
@@ -57,13 +66,7 @@ class RecordingStorage(
         return RecordingFile(name = name, tag = tag, path = path, appCtx = appCtx)
     }
 
-    /** Delegates to [RecordingPaths.delete] — kept here so callers that
-     *  already hold a [RecordingStorage] (e.g. [dev.lyo.callrec.recorder.RecorderController])
-     *  don't need a separate [Context] reference. */
     fun delete(path: String): Boolean = RecordingPaths.delete(appCtx, path)
-
-    fun listAll(): List<File> =
-        baseDir.listFiles()?.sortedByDescending { it.lastModified() } ?: emptyList()
 
     /**
      * Creates a new document under the user-picked SAF tree. Returns null
@@ -71,14 +74,13 @@ class RecordingStorage(
      * no longer accessible — e.g. permission revoked, SD card removed — so a
      * recording is never silently lost.
      */
-    private fun createSafDocument(treeUriString: String, fileName: String, ext: String): Uri? =
-        runCatching {
-            val tree = DocumentFile.fromTreeUri(appCtx, Uri.parse(treeUriString))
-            tree?.takeIf { it.isDirectory && it.canWrite() }
-                ?.createFile(RecordingPaths.mimeForExt(ext), fileName)
-                ?.uri
-        }.onFailure { L.w(TAG, "SAF folder inaccessible, falling back to legacy dir", it) }.getOrNull()
-            .also { if (it == null) L.w(TAG, "SAF folder unavailable, recording to legacy dir") }
+    private fun createSafDocument(treeUriString: String, fileName: String, ext: String): Uri? = runCatching {
+        val tree = DocumentFile.fromTreeUri(appCtx, Uri.parse(treeUriString))
+        tree?.takeIf { it.isDirectory && it.canWrite() }
+            ?.createFile(RecordingPaths.mimeForExt(ext), fileName)
+            ?.uri
+    }.onFailure { L.w(TAG, "SAF folder inaccessible, falling back to legacy dir", it) }.getOrNull()
+        .also { if (it == null) L.w(TAG, "SAF folder unavailable, recording to legacy dir") }
 
     // Encoders need a seekable "rw" descriptor (MediaMuxer, WAV header rewrite).
     // Cloud-backed providers often only stream, and finding that out once the
@@ -86,24 +88,24 @@ class RecordingStorage(
     private fun probeSeekableWrite(uri: Uri): Boolean {
         val ok = runCatching {
             appCtx.contentResolver.openFileDescriptor(uri, "rw")?.use { pfd ->
-                android.system.Os.lseek(pfd.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
+                Os.lseek(pfd.fileDescriptor, 0, OsConstants.SEEK_SET)
                 true
             } ?: false
         }.getOrDefault(false)
         if (!ok) {
             L.w(TAG, "SAF folder doesn't support seekable writes, recording to legacy dir")
-            runCatching { android.provider.DocumentsContract.deleteDocument(appCtx.contentResolver, uri) }
+            runCatching { DocumentsContract.deleteDocument(appCtx.contentResolver, uri) }
         }
         return ok
     }
 
     companion object {
-        // Canonical Crockford base32: 32 unique chars, digits before letters,
-        // I/L/O/U omitted. The earlier "ABCDEFGHJKMNPQRSTVWXYZ23456789X"
-        // had only 30 unique chars + a duplicate 'X' to pad to 31 — and was
-        // indexed with `0x1F` (0..31), so the mask could fall off the end.
+        // Crockford base32: digits before letters keeps ids sortable.
         private const val BASE32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
-        private val TIMESTAMP = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US)
+        private const val CALL_ID_DIGITS = 8
+
+        // DateTimeFormatter is thread-safe; a shared SimpleDateFormat is not.
+        private val TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.US)
         private const val TAG = "RecordingStorage"
     }
 }

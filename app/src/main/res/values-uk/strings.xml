@@ -1,249 +1,239 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">cally</string>
-    <string name="app_tagline">Запис дзвінків без компромісів</string>
 
     <!-- Onboarding -->
-    <string name="onboarding_title">Запис дзвінків через Shizuku</string>
-    <string name="onboarding_step_install">Встанови Shizuku</string>
-    <string name="onboarding_step_install_desc">Безкоштовний інструмент, який дає привілейований доступ без root.</string>
-    <string name="onboarding_step_activate">Активуй Shizuku</string>
-    <string name="onboarding_step_activate_desc">Через Wireless Debugging — без USB-кабеля.</string>
-    <string name="onboarding_step_grant">Дозволь додатку</string>
-    <string name="onboarding_step_grant_desc">Один раз — не питатимемо повторно.</string>
-    <string name="onboarding_continue">Продовжити</string>
+    <string name="onboarding_title">Налаштуйте cally</string>
+    <string name="onboarding_step_install">Встановіть Shizuku</string>
+    <string name="onboarding_step_install_desc">Безкоштовний застосунок, root не потрібен.</string>
+    <string name="onboarding_step_activate">Запустіть Shizuku</string>
+    <string name="onboarding_step_activate_desc">Через бездротове налагодження.</string>
+    <string name="onboarding_step_grant">Дайте доступ</string>
+    <string name="onboarding_step_grant_desc">Дозвольте cally працювати з Shizuku.</string>
+    <string name="onboarding_continue">Далі</string>
     <string name="onboarding_open_shizuku">Відкрити Shizuku</string>
 
-    <!-- Primary screen -->
-    <string name="home_status_no_shizuku">Shizuku не активний</string>
-    <string name="home_recordings_empty">Поки що немає записів</string>
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku не запущено</string>
+    <string name="home_recordings_empty">Записів ще немає</string>
     <string name="home_action_settings">Налаштування</string>
-    <string name="primary_search_placeholder">Пошук за іменем чи номером</string>
+    <string name="primary_search_placeholder">Ім\'я або номер</string>
     <string name="primary_select">Вибрати</string>
-    <string name="primary_selection_count">%1$d вибрано</string>
+    <string name="primary_selection_count">Вибрано: %1$d</string>
     <string name="primary_filter_all">Усі</string>
     <string name="primary_filter_today">Сьогодні</string>
     <string name="primary_filter_week">Цей тиждень</string>
     <string name="primary_filter_favorites">Обрані</string>
-    <string name="primary_fab_record">Запис</string>
-    <string name="primary_empty_hint">Дзвінки запишуться автоматично. Або тапни мікрофон угорі — почати вручну.</string>
-    <string name="primary_empty_search">Нічого не знайдено для «%1$s»</string>
-    <string name="primary_empty_filter_title">У цій вибірці порожньо</string>
-    <string name="primary_empty_filter_hint">Спробуй інший фільтр або скинь пошук.</string>
+    <string name="primary_fab_record">Записати</string>
+    <string name="primary_empty_search">Нічого за «%1$s»</string>
+    <string name="primary_empty_filter_title">Тут порожньо</string>
     <string name="primary_bucket_today">Сьогодні</string>
-    <string name="primary_bucket_yesterday">Вчора</string>
-    <string name="primary_bucket_week">Цей тиждень</string>
-    <string name="primary_bucket_month">Цей місяць</string>
+    <string name="primary_bucket_yesterday">Учора</string>
+    <string name="primary_bucket_week">Цього тижня</string>
+    <string name="primary_bucket_month">Цього місяця</string>
 
-    <!-- Recording -->
-    <string name="recording_uplink">Ваш голос</string>
+    <!-- Live recording -->
+    <string name="recording_uplink">Ви</string>
     <string name="recording_downlink">Співрозмовник</string>
     <string name="recording_stop">Зупинити</string>
 
     <!-- Notifications -->
-    <string name="notif_channel_recording">Активний запис</string>
-    <string name="notif_channel_recording_desc">Постійне сповіщення під час запису дзвінка.</string>
-    <string name="notif_channel_status">Статус Shizuku</string>
-    <string name="notif_channel_status_desc">Сповіщення про проблеми з підключенням.</string>
-    <string name="notif_recording_title">Йде запис дзвінка</string>
-    <string name="notif_recording_text_dual">Дві доріжки: ваш голос + співрозмовник</string>
+    <string name="notif_channel_recording">Запис</string>
+    <string name="notif_channel_recording_desc">Поки записується дзвінок</string>
+    <string name="notif_channel_status">Стан Shizuku</string>
+    <string name="notif_channel_status_desc">Коли Shizuku перестає працювати</string>
+    <string name="notif_recording_title">Записуємо дзвінок</string>
+    <string name="notif_recording_text_dual">Ви та співрозмовник</string>
     <string name="notif_recording_text_single">Одна доріжка</string>
     <string name="notif_recording_action_stop">Зупинити</string>
 
-    <string name="notif_channel_completed">Завершені записи</string>
-    <string name="notif_channel_completed_desc">Сповіщення з посиланням на щойно записаний дзвінок.</string>
+    <string name="notif_channel_completed">Готові записи</string>
+    <string name="notif_channel_completed_desc">Після кожного записаного дзвінка</string>
     <string name="notif_completed_title">Дзвінок записано</string>
     <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
-    <string name="notif_completed_text_anonymous">Тривалість %1$s · тапни щоб відкрити</string>
+    <string name="notif_completed_text_anonymous">%1$s · Натисніть, щоб відкрити</string>
 
     <string name="notif_channel_playback">Плеєр</string>
-    <string name="notif_channel_playback_desc">Керування відтворенням записів зі шторки і екрана блокування.</string>
+    <string name="notif_channel_playback_desc">Керування відтворенням</string>
 
-    <!-- Recording row actions (shared by primary screen) -->
-    <string name="library_share">Поділитись</string>
+    <!-- Recording list actions -->
+    <string name="library_share">Поділитися</string>
     <string name="library_delete">Видалити</string>
     <string name="library_deleted">Запис видалено</string>
-    <string name="library_delete_bulk_msg">Видалити %1$d запис(ів)? Файли буде видалено остаточно.</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">Видалити %1$d запис назавжди?</item>
+        <item quantity="few">Видалити %1$d записи назавжди?</item>
+        <item quantity="many">Видалити %1$d записів назавжди?</item>
+        <item quantity="other">Видалити %1$d запису назавжди?</item>
+    </plurals>
 
     <!-- Playback -->
-    <string name="playback_play">Відтворити</string>
+    <string name="playback_play">Грати</string>
     <string name="playback_pause">Пауза</string>
-    <string name="playback_skip_back">Назад 10 с</string>
-    <string name="playback_skip_forward">Вперед 10 с</string>
+    <string name="playback_skip_back">Назад на 10 секунд</string>
+    <string name="playback_skip_forward">Уперед на 10 секунд</string>
     <string name="playback_speed_label">Швидкість</string>
-    <string name="playback_share">Поділитись</string>
-    <string name="playback_share_title">Як поділитись?</string>
-    <string name="playback_share_subtitle">Стерео — один файл, у якому ваш голос ліворуч, співрозмовник праворуч. Окремо — дві mono-доріжки.</string>
-    <string name="playback_share_stereo">Стерео (1 файл)</string>
-    <string name="playback_share_separate">Окремо (2 файли)</string>
-    <string name="playback_share_preparing">Готую стерео…</string>
+    <string name="playback_share">Поділитися</string>
+    <string name="playback_share_title">Як надіслати?</string>
+    <string name="playback_share_stereo">Одним файлом</string>
+    <string name="playback_share_separate">Двома файлами</string>
+    <string name="playback_share_preparing">Готуємо…</string>
     <string name="playback_delete">Видалити</string>
     <string name="playback_delete_title">Видалити запис?</string>
-    <string name="playback_delete_message">Файл і запис у бібліотеці буде видалено остаточно.</string>
+    <string name="playback_delete_message">Повернути його не вийде.</string>
     <string name="playback_delete_confirm">Видалити</string>
     <string name="playback_delete_cancel">Скасувати</string>
     <string name="playback_back">Назад</string>
     <string name="playback_meta_dual">Дві доріжки</string>
     <string name="playback_meta_single">Одна доріжка</string>
-    <string name="playback_notes_placeholder">Нотатки…</string>
-    <string name="playback_favorite_on">Прибрати з обраного</string>
-    <string name="playback_favorite_off">Додати в обране</string>
-    <string name="playback_transcribe">Розпізнати мову</string>
-    <string name="playback_transcribe_running">Надсилаємо аудіо в хмару…</string>
+    <string name="playback_notes_placeholder">Нотатки</string>
+    <string name="playback_favorite_on">Прибрати з обраних</string>
+    <string name="playback_favorite_off">Додати до обраних</string>
+    <string name="playback_transcribe">У текст</string>
+    <string name="playback_transcribe_running">Перетворюємо на текст…</string>
 
-    <!-- Smart-status messages — human language, no jargon. -->
+    <!-- Recording status -->
     <string name="rec_status_idle">Готово до запису</string>
-    <string name="rec_status_probing">Налаштовуємо запис під ваш пристрій…</string>
-    <string name="rec_status_active_dual">Чітко чути обох — вас і співрозмовника</string>
-    <string name="rec_status_active_single_full">Чути обох в одній доріжці</string>
-    <string name="rec_status_active_mic_only">Чути лише вас — пристрій блокує другу сторону</string>
-    <string name="rec_status_active_voice_memo">Запис увімкнено</string>
-    <string name="rec_status_failed_silence">На цьому пристрої жодне джерело не дало звуку</string>
+    <string name="rec_status_active_dual">Записуємо вас і співрозмовника</string>
+    <string name="rec_status_active_single_full">Обоє на одній доріжці</string>
+    <string name="rec_status_active_mic_only">Лише ваш голос: телефон не дає записати співрозмовника</string>
+    <string name="rec_status_active_voice_memo">Іде запис</string>
 
-    <!-- Voice-memo (manual recording, no call) -->
-    <string name="voice_memo_title">Голосовий запис</string>
-    <string name="voice_memo_subtitle_with_date">Голосовий запис · %1$s</string>
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Запускаємо…</string>
+    <string name="rec_reason_probing">Шукаємо, що працює на цьому телефоні…</string>
+    <string name="rec_reason_daemon_unavailable">Запис недоступний. Перевірте Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Ця версія Android не дає записувати дзвінки</string>
+    <string name="rec_reason_signature_mismatch">Не вдалося перевірити цю копію cally. Перевстановіть її.</string>
+    <string name="rec_reason_init_failed">Не вдалося почати запис на цьому телефоні</string>
+    <string name="rec_reason_all_silent">Дзвінок записався без звуку</string>
+    <string name="rec_reason_unknown">Запис не вдався</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Голосова нотатка</string>
+    <string name="voice_memo_subtitle_with_date">Голосова нотатка · %1$s</string>
     <string name="rec_quality_excellent">Найкраща якість</string>
-    <string name="rec_quality_good">Хороша якість</string>
-    <string name="rec_quality_partial">Часткова якість</string>
+    <string name="rec_quality_good">Добра якість</string>
+    <string name="rec_quality_partial">Обмежена якість</string>
 
-    <!-- Accessibility — required for reliable background FG service start -->
-    <string name="accessibility_service_summary">Дозволяє автоматичний запис дзвінків</string>
-    <string name="accessibility_service_description">cally використовує службу спеціальних можливостей для надійного автоматичного старту запису, коли надходить дзвінок. Жодних подій не зчитуємо — служба потрібна лише для дозволу запускати запис у фоні.</string>
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Вмикає запис, коли починається дзвінок</string>
+    <string name="accessibility_service_description">Дозволяє cally починати запис у фоні, коли починається дзвінок. Нічого не читає з екрана.</string>
 
-    <!-- Onboarding step 5 (overlay permission for FGS-from-background) -->
-    <string name="onboarding_step_overlay">Поверх інших додатків</string>
-    <string name="onboarding_step_overlay_desc">Дозвіл малювати поверх — потрібен для автозапису з фону. Ми додаємо невидимий 1×1 px шар на ~3 секунди, щоб Android дозволив стартувати запис під час дзвінка.</string>
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Поверх інших вікон</string>
+    <string name="onboarding_step_overlay_desc">Щоб запис вмикався у фоні.</string>
     <string name="onboarding_step_overlay_action">Дозволити</string>
 
-    <!-- Onboarding step 6 (battery exemption) -->
-    <string name="onboarding_step_battery">Без сну</string>
-    <string name="onboarding_step_battery_desc">Samsung та Pixel заморожують додатки, коли вони не на екрані. Без цього дозволу cally не зможе ввімкнутися сама, щоб записати дзвінок.</string>
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Батарея</string>
+    <string name="onboarding_step_battery_desc">Щоб Android не присипляв cally.</string>
     <string name="onboarding_step_battery_action">Дозволити</string>
 
     <!-- Settings -->
     <string name="settings_title">Налаштування</string>
     <string name="settings_section_recording">Запис</string>
-    <string name="settings_auto_record">Авто-запис дзвінків</string>
-    <string name="settings_auto_record_desc">Починати запис автоматично, коли йде дзвінок.</string>
-    <string name="settings_ringback">Записувати з самого набору</string>
-    <string name="settings_ringback_desc">Запис включає гудки виклику. Якщо вимкнено — старт лише після відповіді.</string>
-    <string name="settings_sample_rate">Якість запису</string>
-    <string name="settings_sample_rate_desc">16 кГц — оптимально для голосу. 48 кГц — макс. якість, у 3 рази більший файл.</string>
-    <string name="settings_format">Формат запису</string>
-    <string name="settings_format_desc">AAC — у ~5 разів менший файл. WAV — без втрат якості.</string>
-    <string name="settings_format_wav">WAV (без втрат)</string>
-    <string name="settings_format_aac">AAC (≈5× менше)</string>
-    <string name="settings_section_calibration">Калібрування пристрою</string>
-    <string name="settings_calibration_status">Поточний робочий метод</string>
-    <string name="settings_calibration_unknown">Ще не калібровано — спрацює при першому дзвінку</string>
-    <string name="settings_calibration_reset">Перекалібрувати</string>
-    <string name="settings_calibration_reset_desc">Стерти кеш — додаток знову пройде по всіх методах при наступному дзвінку.</string>
-    <string name="settings_section_about">Про додаток</string>
+    <string name="settings_auto_record">Автоматичний запис</string>
+    <string name="settings_ringback">Записувати гудки</string>
+    <string name="settings_sample_rate">Якість</string>
+    <string name="settings_format">Формат</string>
+    <string name="settings_format_wav">WAV, без втрат</string>
+    <string name="settings_format_aac">AAC, у 5 разів менший</string>
+    <string name="settings_section_calibration">Калібрування</string>
+    <string name="settings_calibration_status">Спосіб запису</string>
+    <string name="settings_calibration_unknown">Визначиться під час першого дзвінка</string>
+    <string name="settings_calibration_reset">Відкалібрувати знову</string>
+    <string name="settings_section_about">Про застосунок</string>
     <string name="settings_version">Версія</string>
     <string name="settings_storage_path">Папка записів</string>
-    <string name="settings_storage_path_subtitle">Торкніться, щоб обрати іншу папку</string>
     <string name="settings_storage_internal">Внутрішня пам\'ять</string>
-    <string name="settings_folder_reset_title">Скинути до типової папки</string>
-    <string name="settings_folder_reset_subtitle">Нові записи знову зберігатимуться у приватній папці додатку</string>
-    <string name="settings_folder_migrate_title">Перемістити наявні записи?</string>
-    <string name="settings_folder_migrate_message">У новій папці записи будуть доступні іншим застосункам (файловим менеджерам, бекапу). Перемістити вже наявні записи з приватної папки додатку туди?</string>
-    <string name="settings_folder_migrate_confirm">Перемістити</string>
+    <string name="settings_folder_reset_title">Типова папка</string>
+    <string name="settings_folder_migrate_title">Перенести старі записи?</string>
+    <string name="settings_folder_migrate_message">Цю папку бачать інші застосунки.</string>
+    <string name="settings_folder_migrate_confirm">Перенести</string>
     <string name="settings_folder_migrate_skip">Не зараз</string>
-    <string name="settings_folder_migrating_title">Переміщення записів…</string>
-    <string name="settings_folder_migration_done">Переміщено записів: %1$d</string>
-    <string name="settings_folder_migration_done_with_failures">Переміщено %1$d, не вдалося перемістити %2$d</string>
-    <string name="settings_folder_grant_failed">Не вдалося отримати постійний доступ до цієї папки. Оберіть іншу.</string>
-    <string name="settings_legal_title">Юридичне попередження</string>
-    <string name="settings_legal_subtitle">Огляд правил для запису розмов</string>
+    <string name="settings_folder_migrating_title">Переносимо…</string>
+    <string name="settings_folder_migration_done">Перенесено: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Перенесено: %1$d. Не вдалося: %2$d</string>
+    <string name="settings_folder_grant_failed">Немає доступу до цієї папки. Виберіть іншу.</string>
+    <string name="settings_legal_title">Правові питання</string>
 
-    <!-- Legal disclaimer (first-run sheet + Settings re-read) -->
+    <!-- Legal notice -->
     <string name="legal_title">Перш ніж записувати</string>
-    <string name="legal_intro">Юрисдикції розкладаються на три рівні. Знайди свою — і дій відповідно. Це не юридична консультація.</string>
-
-    <string name="legal_tier1_title">1. Без сповіщення (one-party consent)</string>
-    <string name="legal_tier1_summary">Україна, UK, federal США + ~38 штатів, Канада, Австралія, Польща.</string>
-    <string name="legal_tier1_body">Учасник розмови може записувати без попередження співрозмовника. Власна згода = достатня згода. Підстави: federal Wiretap Act 18 U.S.C. § 2511 у США, RIPA 2000 у UK, Criminal Code § 184(2)(a) у Канаді.</string>
-
-    <string name="legal_tier2_title">2. Достатньо попередити (all-party + implied consent)</string>
-    <string name="legal_tier2_summary">~11 штатів США: Каліфорнія, Іллінойс, Флорида, Меріленд та інші.</string>
-    <string name="legal_tier2_body">Повний список: CA (Penal Code § 632), FL, IL, MD, MA, MT, NV, NH, PA, WA, CT. Сповісти співрозмовника на старті розмови — якщо він почув і продовжив, це implied consent, запис легальний. Доктрина закріплена прецедентним правом за десятки років. Той самий механізм у комерційних hotline-disclaimer\'ах EU.</string>
-
-    <string name="legal_tier3_title">3. Заборонено навіть з попередженням (explicit consent)</string>
-    <string name="legal_tier3_summary">Німеччина, Австрія, Бельгія. Потрібна явна згода — попередження юридично недостатньо.</string>
-    <string name="legal_tier3_body">Німеччина — § 201 StGB Vertraulichkeit des Wortes, до 3 років в\'язниці за запис «непублічно мовленого слова» без явного дозволу. Implied consent у приватних розмовах німецькі суди не визнають. Австрія — § 120 StGB. Бельгія — кримінальне право + електронні комунікації, у багатьох випадках письмова згода. Не використовуй cally в цих юрисдикціях без явного «так, згоден» від співрозмовника.</string>
-
-    <string name="legal_tech_title">cally і beep співрозмовнику</string>
-    <string name="legal_tech_body">Технічно не можемо програти beep чи announcement у вухо співрозмовнику — це системна привілея Pixel Phone, недоступна third-party додаткам. Усне попередження на старті розмови працює у режимі 2 (implied consent). У режимі 3 і його недостатньо — потрібна явна згода.</string>
-
-    <string name="legal_share">Запис ≠ розповсюдження. За публікацію без згоди співрозмовника відповідає користувач — навіть у one-party юрисдикціях.</string>
-    <string name="legal_footer">Деталі та джерела — у README проєкту.</string>
-    <string name="legal_action_accept">Зрозуміло, продовжити</string>
+    <string name="legal_intro">Закони різняться залежно від країни. Перевірте свої. Це не юридична порада.</string>
+    <string name="legal_tier1_title">Попереджати не треба</string>
+    <string name="legal_tier1_summary">Україна, Велика Британія, Канада, Австралія, Польща, більшість штатів США</string>
+    <string name="legal_tier2_title">Попередьте співрозмовника</string>
+    <string name="legal_tier2_summary">Каліфорнія, Флорида, Іллінойс і ще близько 8 штатів США. Скажіть про запис на початку: сигналу cally не подає.</string>
+    <string name="legal_tier3_title">Спершу спитайте</string>
+    <string name="legal_tier3_summary">Німеччина, Австрія, Бельгія. Записуйте лише після чіткого «так».</string>
+    <string name="legal_share">За те, як ви використовуєте й поширюєте записи, відповідаєте ви.</string>
+    <string name="legal_footer">Джерела є в README проєкту.</string>
+    <string name="legal_action_accept">Зрозуміло</string>
     <string name="legal_action_close">Закрити</string>
-    <string name="settings_calibration_done">Скинуто. Наступний дзвінок проведе нове калібрування.</string>
+    <string name="settings_calibration_done">Відкалібруємо під час наступного дзвінка</string>
 
-    <!-- Settings: Cloud STT (transcription) -->
-    <string name="settings_section_transcribe">Транскрипція</string>
-    <string name="settings_transcribe_desc">Розпізнавання мови через будь-який OpenAI-сумісний API. Аудіо надсилається у вибраний вами сервіс. Підходять OpenRouter, OpenAI, Groq, локальний LM Studio.</string>
-    <string name="settings_transcribe_base_url">Base URL</string>
-    <string name="settings_transcribe_api_key">API ключ</string>
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Текст розмов</string>
+    <string name="settings_transcribe_desc">Аудіо йде на сервіс, який ви тут вкажете.</string>
+    <string name="settings_transcribe_base_url">Адреса сервера</string>
+    <string name="settings_transcribe_api_key">API-ключ</string>
     <string name="settings_transcribe_model">Модель</string>
 
-<!-- Settings: Auto-cleanup -->
-    <string name="settings_section_cleanup">Авто-очищення</string>
-    <string name="settings_cleanup_age_title">Зберігати за віком</string>
-    <string name="settings_cleanup_age_desc">Видаляти записи, старші за вибраний термін. Очищення відбувається при запуску додатка. Обране не видаляється, навіть якщо перевищує ліміт.</string>
-    <string name="settings_cleanup_size_title">Ліміт сховища</string>
-    <string name="settings_cleanup_size_desc">Коли загальний обсяг записів перевищить ліміт — найстаріші видаляються. Обране не видаляється, навіть якщо перевищує ліміт.</string>
-    <string name="settings_cleanup_off">Не очищати</string>
-    <string name="settings_cleanup_label_keep">Зберігати:</string>
-    <string name="settings_cleanup_days_short">%1$d дн</string>
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Очищення</string>
+    <string name="settings_cleanup_age_title">Видаляти через</string>
+    <string name="settings_cleanup_size_title">Ліміт місця</string>
+    <string name="settings_cleanup_keeps_favorites">Обрані записи не видаляються.</string>
+    <string name="settings_cleanup_off">Вимк.</string>
+    <string name="settings_cleanup_days_short">%1$d дн.</string>
     <string name="settings_cleanup_year_short">1 рік</string>
     <string name="settings_cleanup_gb_short">%1$d ГБ</string>
-    <string name="settings_cleanup_applied">При запуску старі записи будуть видалені автоматично</string>
+    <string name="settings_cleanup_applied">Спрацьовує під час кожного запуску</string>
 
     <!-- Errors -->
-    <string name="err_shizuku_denied">Дозвіл відхилено</string>
+    <string name="err_shizuku_denied">Доступу немає</string>
 
-    <!-- Daemon health notifications -->
-    <string name="daemon_notinstalled_title">cally: Shizuku не встановлено</string>
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku не встановлено</string>
     <string name="daemon_notinstalled_body">Натисніть, щоб налаштувати</string>
-    <string name="daemon_notrunning_title">cally: Shizuku зупинений</string>
-    <string name="daemon_notrunning_body">Перезапустіть Shizuku, щоб записувати дзвінки</string>
-    <string name="daemon_nopermission_title">cally: потрібен дозвіл</string>
-    <string name="daemon_nopermission_body">Натисніть, щоб надати доступ Shizuku</string>
-    <string name="daemon_stale_title">cally: потрібен перезапуск</string>
-    <string name="daemon_stale_body">Натисніть, щоб оновити рекордер</string>
-    <string name="daemon_unhealthy_title">cally: рекордер не відповідає</string>
+    <string name="daemon_notrunning_title">Shizuku зупинився</string>
+    <string name="daemon_notrunning_body">Запустіть його знову, щоб записувати дзвінки</string>
+    <string name="daemon_nopermission_title">cally потрібен доступ до Shizuku</string>
+    <string name="daemon_nopermission_body">Натисніть, щоб дозволити</string>
+    <string name="daemon_stale_title">Запис треба перезапустити</string>
+    <string name="daemon_stale_body">Натисніть, щоб перезапустити</string>
+    <string name="daemon_unhealthy_title">Запис не відповідає</string>
     <string name="daemon_unhealthy_body">Натисніть, щоб перезапустити</string>
-    <string name="overlay_perm_missing_title">cally: потрібен дозвіл накладання</string>
-    <string name="overlay_perm_missing_body">Без нього неможливо записувати на Android 14+</string>
+    <string name="overlay_perm_missing_title">Дозвольте показ поверх вікон</string>
+    <string name="overlay_perm_missing_body">Без цього cally не може записувати</string>
 
-    <!-- Onboarding tip (used by Task 18) -->
-    <string name="onboarding_shizuku_tip_title">Для кращої надійності</string>
-    <string name="onboarding_shizuku_tip_body">Розгляньте community-збірки Shizuku з автоперезапуском і збереженим ADB-pairing\'ом.</string>
+    <!-- Onboarding: Shizuku tip -->
+    <string name="onboarding_shizuku_tip_title">Shizuku часто зупиняється?</string>
+    <string name="onboarding_shizuku_tip_body">Спробуйте збірку від спільноти, яка сама перезапускається.</string>
     <string name="onboarding_shizuku_tip_cta">Докладніше</string>
 
-    <!-- POST_NOTIFICATIONS rationale (used by Task 18) -->
-    <string name="onboarding_notif_perm_title">Дозволити сповіщення</string>
-    <string name="onboarding_notif_perm_body">Потрібно, щоб попередити, якщо Shizuku перестав працювати.</string>
-    <!-- i18n: strings previously hardcoded in Kotlin -->
-    <string name="onboarding_step_perms">Дозволи системи</string>
-    <string name="onboarding_step_perms_desc">Мікрофон, сповіщення, статус телефону, журнал дзвінків, контакти — щоб запис стартував і поряд із записом було видно, з ким говорили.</string>
-    <string name="onboarding_recheck">Перевірити статус</string>
-    <string name="err_shizuku_denied_manual"> — відкрий Shizuku та надай дозвіл вручну.</string>
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Сповіщення</string>
+    <string name="onboarding_notif_perm_body">Щоб cally попередив, якщо Shizuku зупиниться.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Дозволи</string>
+    <string name="onboarding_step_perms_desc">Мікрофон, телефон, журнал дзвінків і контакти.</string>
+    <string name="onboarding_recheck">Перевірити ще раз</string>
+    <string name="err_shizuku_denied_manual">%1$s. Дозвольте cally в Shizuku.</string>
     <string name="settings_sample_rate_khz">%1$d кГц</string>
-    <string name="waveform_progress">Прогрес відтворення</string>
+    <string name="waveform_progress">Місце відтворення</string>
     <string name="duration_seconds_short">%1$d с</string>
     <string name="speaker_me">Я</string>
     <string name="speaker_other">Співрозмовник</string>
-    <string name="speaker_numbered">Спікер %1$d</string>
-    <string name="transcribe_error_no_api_key">API ключ не вказаний. Налаштування → Транскрипція → API ключ.</string>
+    <string name="speaker_numbered">Учасник %1$d</string>
+    <string name="transcribe_error_no_api_key">Додайте API-ключ у налаштуваннях</string>
     <string name="tone_friendly">тепло</string>
     <string name="tone_tense">напружено</string>
     <string name="tone_excited">захоплено</string>
     <string name="tone_sad">сумно</string>
-    <string name="tone_angry">зло</string>
+    <string name="tone_angry">сердито</string>
     <string name="tone_questioning">питально</string>
     <string name="tone_neutral">нейтрально</string>
     <string name="nonspeech_laugh">сміх</string>

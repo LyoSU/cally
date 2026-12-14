@@ -9,16 +9,16 @@ import dev.lyo.callrec.App
 import dev.lyo.callrec.recorder.Strategy
 import dev.lyo.callrec.storage.CallRecord
 import dev.lyo.callrec.telephony.CallMonitorService
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.util.UUID
 
 /**
  * Debug-only entrypoint that wipes the recordings DB and seeds 8 plausible
@@ -210,7 +210,9 @@ class SeedDataActivity : Activity() {
             writeSilentWav(uplink)
             val downlink = if (seed.strategy.isDual) {
                 File(baseDir, "$callId-downlink.wav").also { writeSilentWav(it) }
-            } else null
+            } else {
+                null
+            }
 
             dao.upsert(
                 CallRecord(
@@ -262,21 +264,20 @@ class SeedDataActivity : Activity() {
         buf.putInt(totalSize)
         buf.put("WAVE".toByteArray(Charsets.US_ASCII))
         buf.put("fmt ".toByteArray(Charsets.US_ASCII))
-        buf.putInt(16)            // subchunk1 size
-        buf.putShort(1)           // audio format = PCM
-        buf.putShort(1)           // channels = mono
+        buf.putInt(16) // subchunk1 size
+        buf.putShort(1) // audio format = PCM
+        buf.putShort(1) // channels = mono
         buf.putInt(sampleRate)
         buf.putInt(byteRate)
-        buf.putShort(2)           // block align
-        buf.putShort(16)          // bits per sample
+        buf.putShort(2) // block align
+        buf.putShort(16) // bits per sample
         buf.put("data".toByteArray(Charsets.US_ASCII))
         buf.putInt(dataSize)
         // Zero-filled by allocate() — that's our silent payload.
         out.writeBytes(buf.array())
     }
 
-    private suspend fun dev.lyo.callrec.storage.CallDao.observeAllOnce(): List<CallRecord> =
-        observeAll().first()
+    private suspend fun dev.lyo.callrec.storage.CallDao.observeAllOnce(): List<CallRecord> = observeAll().first()
 
     companion object {
         private const val TAG = "SeedData"

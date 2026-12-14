@@ -14,29 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * Material 3 Expressive theme entry point.
- *
- * - **Color**: dynamic Material You wallpaper extraction on Android 12+
- *   (the only branch that hits at runtime — minSdk is 31), with a curated
- *   fallback palette built from seed #5C42D6.
- *
- * - **Motion**: Expressive scheme. This swaps duration/easing animations
- *   for a spring-physics system that components inherit through
- *   `LocalMotionScheme`. AnimatedContent, AnimatedVisibility, and any
- *   M3 component that takes an `animationSpec` will pick this up
- *   automatically when the spec is omitted.
- *
- * - **Shapes**: the five canonical M3 roles, on-spec. Expressive-only
- *   "extraExtraLarge" / "Increased" variants live in [CallrecShapeTokens]
- *   for opt-in use.
- *
- * - **Typography**: baseline 15-style scale via [CallrecTypography].
- *   The emphasized companion ([CallrecEmphasizedTypography]) is opt-in at
- *   call sites that want extra weight contrast — pulled in via
- *   `MaterialTheme.typography` would override the baseline globally and
- *   make every body text bold, which is exactly the wrong move.
- *
- * Edge-to-edge insets are owned by `MainActivity.enableEdgeToEdge`.
+ * Dynamic (wallpaper) colours by default; the seed palette is used only when
+ * [dynamicColor] is off. Edge-to-edge insets are set up in MainActivity.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -49,7 +28,9 @@ fun CallrecTheme(
     val colors: ColorScheme = when {
         dynamicColor ->
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
         darkTheme -> fallbackDarkScheme()
+
         else -> fallbackLightScheme()
     }
 
@@ -62,14 +43,8 @@ fun CallrecTheme(
     )
 }
 
-/**
- * Full M3 ColorScheme — every role explicitly assigned, including the
- * surface-container family, outlineVariant, the inverse trio, scrim, and
- * surfaceTint. Don't drop unspecified roles to defaults: Material 3
- * components that ask for `surfaceContainerHigh` will fall back to
- * `surfaceVariant` if it's missing, which looks washed out and breaks
- * the depth hierarchy.
- */
+// Every role is set explicitly: unset surface-container roles fall back to
+// library defaults that don't match the seed palette.
 private fun fallbackLightScheme() = lightColorScheme(
     primary = SeedColors.PrimaryLight,
     onPrimary = SeedColors.OnPrimaryLight,

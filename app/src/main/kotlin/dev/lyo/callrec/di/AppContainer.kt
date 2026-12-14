@@ -38,19 +38,18 @@ class AppContainer(private val ctx: Context) {
 
     val db: RecordingsDb by lazy { RecordingsDb.create(ctx) }
 
-    /**
-     * Hot StateFlow mirror of the recording-folder setting, same rationale as
-     * [recordingFormat]: [RecordingStorage.create] runs synchronously off the
-     * pump-spawning thread, not a coroutine, so it can't suspend on a
-     * DataStore read.
+    /*
+     * Hot mirrors of settings the recorder reads synchronously (it can't
+     * suspend on DataStore when a call starts). Created with the container,
+     * not lazily: a lazy mirror first touched when a call starts would still
+     * hold its initial value for that call, so the first recording after a
+     * cold start ignored the chosen folder and format.
      */
-    val recordingFolderUri: StateFlow<String?> by lazy {
-        settings.recordingFolderUri.stateIn(
-            scope = appScope,
-            started = SharingStarted.Eagerly,
-            initialValue = null,
-        )
-    }
+    val recordingFolderUri: StateFlow<String?> =
+        settings.recordingFolderUri.stateIn(appScope, SharingStarted.Eagerly, initialValue = null)
+
+    val recordingFormat: StateFlow<RecordingFormat> =
+        settings.format.stateIn(appScope, SharingStarted.Eagerly, initialValue = RecordingFormat.AAC)
 
     val storage: RecordingStorage by lazy {
         RecordingStorage(
@@ -63,38 +62,15 @@ class AppContainer(private val ctx: Context) {
 
     val capabilities: CapabilitiesStore by lazy { CapabilitiesStore(ctx.applicationContext) }
 
-    /**
-     * Hot StateFlow mirror of the recording-format setting. The earlier
-     * implementation called `runBlocking(Dispatchers.IO) { settings.format.first() }`
-     * inside the recorder's `formatProvider`, which (a) blocks the calling
-     * coroutine — including the lifecycle coroutine of CallMonitorService when
-     * a call starts — and (b) re-reads the protobuf on every call. Caching
-     * once via [stateIn] eliminates the block; updates from Settings still
-     * propagate immediately through the same StateFlow.
-     */
-    val recordingFormat: StateFlow<RecordingFormat> by lazy {
-        settings.format.stateIn(
-            scope = appScope,
-            started = SharingStarted.Eagerly,
-            initialValue = RecordingFormat.AAC,
-        )
-    }
-
     val recorder: RecorderController by lazy {
         RecorderController(
             client = shizuku,
             storage = storage,
             capabilities = capabilities,
             scope = appScope,
-            // Non-blocking — reads cached StateFlow value.
             formatProvider = { recordingFormat.value },
         )
     }
 
-    /**
-     * One MediaSession + MediaStyle notification host for the whole app.
-     * Owned at container level so it survives across PlaybackScreen
-     * recompositions and back-stack navigation.
-     */
     val mediaSession: MediaSessionHolder by lazy { MediaSessionHolder(ctx.applicationContext) }
 }

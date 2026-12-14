@@ -4,24 +4,8 @@ package dev.lyo.callrec.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Static fallback ColorScheme for the rare device that opts out of
- * dynamic-Material-You wallpaper extraction (minSdk 31 makes that
- * theoretically impossible at runtime, but the harness ships an opt-out so
- * the brand identity has to stand on its own).
- *
- * Generated against seed #5C42D6 (saturated violet) using the M3 HCT tonal
- * palette algorithm — every role is keyed to a specific tone on the seed's
- * tonal palette so light/dark contrast stays balanced.
- *
- * The role list is the **complete** Material 3 Expressive set: every
- * surface-container tier (lowest → highest), surface-bright/dim, the inverse
- * trio, outlineVariant, scrim, and surfaceTint. Without these, dialog/sheet
- * elevation looks washed out and any component that asks for
- * surfaceContainerHigh falls back to MaterialTheme defaults.
- *
- * Tone numbers below reference the Material HCT tone scale (0=black, 100=white).
- * Light scheme: surface tones 98 → container tones 92/94/96.
- * Dark scheme:  surface tone 6 → container tones 12/17/22/24/22.
+ * Fallback palette for when dynamic colour is off, built from seed #5C42D6
+ * with the M3 HCT tonal palette.
  */
 internal object SeedColors {
     // ─── Light scheme ────────────────────────────────────────────────────
@@ -54,9 +38,6 @@ internal object SeedColors {
     val OutlineLight = Color(0xFF7A757F)
     val OutlineVariantLight = Color(0xFFCAC4D0)
 
-    // Tone-based surface containers (replaces the old opacity-overlay system).
-    // Each tier is a discrete tonal step — surfaceContainer is the canonical
-    // "card on background" colour, the others are for stacking depth.
     val SurfaceDimLight = Color(0xFFDED8E1)
     val SurfaceBrightLight = Color(0xFFFEF7FF)
     val SurfaceContainerLowestLight = Color(0xFFFFFFFF)

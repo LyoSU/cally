@@ -156,20 +156,6 @@
             </intent-filter>
         </receiver>
 
-        <!--
-          MediaButtonReceiver is required by androidx.media for the
-          MediaStyle notification's transport buttons + Bluetooth-headset
-          media keys to actually reach our MediaSession. Without it,
-          tapping play/pause in the notification or on a wired/wireless
-          remote is a silent no-op.
-        -->
-        <receiver
-            android:name="androidx.media.session.MediaButtonReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MEDIA_BUTTON" />
-            </intent-filter>
-        </receiver>
 
         <!--
           Empty AccessibilityService. Declared so user can enable us in

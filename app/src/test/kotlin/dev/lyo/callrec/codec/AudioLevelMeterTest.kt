@@ -2,9 +2,9 @@
 package dev.lyo.callrec.codec
 
 import com.google.common.truth.Truth.assertThat
-import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.sin
+import org.junit.Test
 
 class AudioLevelMeterTest {
 
@@ -34,7 +34,7 @@ class AudioLevelMeterTest {
 
     @Test fun `silentFrames resets when audible sample arrives`() {
         val m = AudioLevelMeter()
-        m.update(ByteArray(1_000), 0, 1_000)        // 500 frames of silence
+        m.update(ByteArray(1_000), 0, 1_000) // 500 frames of silence
         assertThat(m.silentFrames).isEqualTo(500)
 
         // Now a chunk with one loud sample at the end.
@@ -66,10 +66,10 @@ class AudioLevelMeterTest {
     }
 
     @Test
-    fun calibratedFloor_convergesToMedianOverWarmup() {
+    fun calibratedFloor_convergesOverWarmup() {
         val meter = AudioLevelMeter()
-        repeat(50) { meter.update(rmsToBytes(0.003f), 0, 512) }
-        meter.update(rmsToBytes(0.003f), 0, 512)
+        // 1.5 s warmup at 16 kHz = 24 000 frames = 94 chunks of 256 frames.
+        repeat(100) { meter.update(rmsToBytes(0.003f), 0, 512) }
         assertThat(meter.calibratedFloor).isWithin(0.0005f).of(0.003f)
     }
 
@@ -85,7 +85,7 @@ class AudioLevelMeterTest {
     @Test
     fun isAudible_falseAtFloor_trueAboveDelta() {
         val meter = AudioLevelMeter()
-        repeat(51) { meter.update(rmsToBytes(0.01f), 0, 512) }
+        repeat(100) { meter.update(rmsToBytes(0.01f), 0, 512) }
         // calibratedFloor ≈ 0.01, threshold = 0.018
         meter.update(rmsToBytes(0.015f), 0, 512)
         assertThat(meter.isAudible).isFalse()
@@ -96,9 +96,32 @@ class AudioLevelMeterTest {
     @Test
     fun reset_clearsWarmupAndFloor() {
         val meter = AudioLevelMeter()
-        repeat(51) { meter.update(rmsToBytes(0.05f), 0, 512) }
+        repeat(100) { meter.update(rmsToBytes(0.05f), 0, 512) }
         assertThat(meter.calibratedFloor).isGreaterThan(0.001f)
         meter.reset()
         assertThat(meter.calibratedFloor).isWithin(0.00001f).of(0.001f)
+    }
+
+    @Test fun `floor ignores voice that starts inside the warmup window`() {
+        val meter = AudioLevelMeter()
+        // 2 s of 20 ms blocks: 75 % loud speech, 25 % quiet gaps at 0.002.
+        repeat(100) { i ->
+            val rms = if (i % 4 == 0) 0.002f else 0.2f
+            meter.update(rmsToBytes(rms, sampleCount = 320), 0, 640)
+        }
+        assertThat(meter.calibratedFloor).isWithin(0.001f).of(0.002f)
+        meter.update(rmsToBytes(0.2f, sampleCount = 320), 0, 640)
+        assertThat(meter.isAudible).isTrue()
+    }
+
+    @Test fun `wasEverAudible reflects peak against final floor`() {
+        val quiet = AudioLevelMeter()
+        repeat(100) { quiet.update(rmsToBytes(0.003f), 0, 512) }
+        assertThat(quiet.wasEverAudible).isFalse()
+
+        val live = AudioLevelMeter()
+        repeat(100) { live.update(rmsToBytes(0.003f), 0, 512) }
+        live.update(rmsToBytes(0.1f), 0, 512)
+        assertThat(live.wasEverAudible).isTrue()
     }
 }
