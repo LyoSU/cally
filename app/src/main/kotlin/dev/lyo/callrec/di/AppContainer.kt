@@ -38,10 +38,24 @@ class AppContainer(private val ctx: Context) {
 
     val db: RecordingsDb by lazy { RecordingsDb.create(ctx) }
 
+    /**
+     * Hot StateFlow mirror of the recording-folder setting, same rationale as
+     * [recordingFormat]: [RecordingStorage.create] runs synchronously off the
+     * pump-spawning thread, not a coroutine, so it can't suspend on a
+     * DataStore read.
+     */
+    val recordingFolderUri: StateFlow<String?> by lazy {
+        settings.recordingFolderUri.stateIn(
+            scope = appScope,
+            started = SharingStarted.Eagerly,
+            initialValue = null,
+        )
+    }
+
     val storage: RecordingStorage by lazy {
         RecordingStorage(
             appCtx = ctx.applicationContext,
-            settings = settings,
+            folderUriProvider = { recordingFolderUri.value },
         )
     }
 

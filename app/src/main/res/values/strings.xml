@@ -142,6 +142,18 @@
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_storage_path">Recordings folder</string>
+    <string name="settings_storage_path_subtitle">Tap to choose another folder</string>
+    <string name="settings_storage_internal">Internal storage</string>
+    <string name="settings_folder_reset_title">Reset to default folder</string>
+    <string name="settings_folder_reset_subtitle">New recordings will be saved in the app\'s private folder again</string>
+    <string name="settings_folder_migrate_title">Move existing recordings?</string>
+    <string name="settings_folder_migrate_message">Recordings in the new folder will be accessible to other apps (file managers, backups). Move existing recordings from the app\'s private folder there?</string>
+    <string name="settings_folder_migrate_confirm">Move</string>
+    <string name="settings_folder_migrate_skip">Not now</string>
+    <string name="settings_folder_migrating_title">Moving recordings…</string>
+    <string name="settings_folder_migration_done">Recordings moved: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Moved %1$d, failed to move %2$d</string>
+    <string name="settings_folder_grant_failed">Could not get persistent access to this folder. Choose another one.</string>
     <string name="settings_legal_title">Legal notice</string>
     <string name="settings_legal_subtitle">Overview of call recording rules</string>
 
