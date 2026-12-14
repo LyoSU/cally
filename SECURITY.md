@@ -45,7 +45,7 @@ In scope:
 Out of scope:
 
 - Excessive battery drain in soak tests (a performance bug, not a security one)
-- Attacks on the Shizuku server (report them at [thedjchi/Shizuku/issues](https://github.com/thedjchi/Shizuku/issues), the active community fork; upstream RikkaApps hasn't been updated in a long time)
+- Attacks on the Shizuku server (report them to the Shizuku build you use, e.g. [thedjchi/Shizuku](https://github.com/thedjchi/Shizuku/issues) or [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku/issues))
 - Attacks on the user-configured STT endpoint (that's the provider's responsibility)
 - DoS via local storage exhaustion (the user is in control)
 - `apk_extracted/` or other local artifacts: local research, not shipped

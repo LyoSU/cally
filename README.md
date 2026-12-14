@@ -27,7 +27,7 @@ cally records both sides as separate, clean tracks on an unmodified phone.
 
 ## Install
 
-1. Install Shizuku. Recommended: the community build [thedjchi/Shizuku](https://github.com/thedjchi/Shizuku/releases) (auto-restart, persistent ADB pairing).
+1. Install Shizuku. Recommended: [thedjchi/Shizuku](https://github.com/thedjchi/Shizuku/releases) 13.7.0 — stable, adds auto-restart and persistent ADB pairing, supports Android 17. Its maintenance is paused, so if you want an actively developed build, [Shizuku+](https://github.com/thejaustin/ShizukuPlus/releases) is built on top of it. Any Shizuku build works, including the [original](https://github.com/RikkaApps/Shizuku/releases).
 2. Start it via **Wireless debugging**: Developer options → Wireless debugging → on, then *Pair via Wireless debugging* in Shizuku.
 3. Install the cally APK from [Releases](https://github.com/LyoSU/cally/releases) and grant the Shizuku permission on first launch.
 4. Make a test call.
