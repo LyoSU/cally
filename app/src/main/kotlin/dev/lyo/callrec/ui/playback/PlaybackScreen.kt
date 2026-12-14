@@ -1055,9 +1055,9 @@ private fun TranscriptView(
     onSeek: (ms: Int) -> Unit,
 ) {
     val accents = speakerAccents(transcript.speakers)
-    val labels = remember(transcript.speakers) {
-        transcript.speakers.associate { it.id to it.label }
-    }
+    val labels = transcript.speakers.mapIndexed { idx, s ->
+        s.id to (s.label ?: unnamedSpeakerLabel(s.id, idx))
+    }.toMap()
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -1106,7 +1106,7 @@ private data class SpeakerAccent(
 
 /**
  * Order in `speakers` drives palette assignment. The first speaker — by
- * convention "Я"/ME for phone calls or the dominant voice for voice memos —
+ * convention "Me"/ME for phone calls or the dominant voice for voice memos —
  * gets `primaryContainer` from the active scheme and right alignment,
  * mirroring "own messages" in a chat client. Subsequent speakers each draw
  * from a curated 8-hue palette so even meetings with 4–5 distinct voices
@@ -1167,6 +1167,18 @@ private fun chatAccents(dark: Boolean): List<SpeakerAccent> = if (dark) {
         SpeakerAccent(Color(0xFFA15240), Color(0xFFFFFFFF), false),
         SpeakerAccent(Color(0xFF358082), Color(0xFFFFFFFF), false),
     )
+}
+
+/**
+ * Fallback for speakers the model did not name: role ids get their localized
+ * role, anonymous voices get a 1-based "Speaker N" by their order.
+ */
+@Composable
+private fun unnamedSpeakerLabel(id: String, index: Int): String = when (id) {
+    dev.lyo.callrec.transcription.Transcript.LEGACY_ME,
+    dev.lyo.callrec.transcription.Transcript.LEGACY_THEM,
+    dev.lyo.callrec.transcription.Transcript.LEGACY_UNKNOWN -> legacyDisplayLabel(id)
+    else -> stringResource(R.string.speaker_numbered, index + 1)
 }
 
 @Composable

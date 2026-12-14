@@ -225,6 +225,8 @@
     <string name="duration_seconds_short">%1$d с</string>
     <string name="speaker_me">Я</string>
     <string name="speaker_other">Співрозмовник</string>
+    <string name="speaker_numbered">Спікер %1$d</string>
+    <string name="transcribe_error_no_api_key">API ключ не вказаний. Налаштування → Транскрипція → API ключ.</string>
     <string name="tone_friendly">тепло</string>
     <string name="tone_tense">напружено</string>
     <string name="tone_excited">захоплено</string>

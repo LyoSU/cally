@@ -226,6 +226,8 @@
     <string name="duration_seconds_short">%1$d s</string>
     <string name="speaker_me">Me</string>
     <string name="speaker_other">Other party</string>
+    <string name="speaker_numbered">Speaker %1$d</string>
+    <string name="transcribe_error_no_api_key">No API key set. Go to Settings → Transcription → API key.</string>
     <string name="tone_friendly">warm</string>
     <string name="tone_tense">tense</string>
     <string name="tone_excited">excited</string>

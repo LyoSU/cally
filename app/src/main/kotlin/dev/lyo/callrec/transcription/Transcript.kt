@@ -32,8 +32,12 @@ data class Transcript(
     data class SpeakerInfo(
         /** Stable id within this transcript — referenced by [Segment.speakerId]. */
         val id: String,
-        /** UI-facing label. Name > role > "Спікер N". */
-        val label: String,
+        /**
+         * Name the model heard in the conversation, or null. The UI resolves
+         * null to a localized role ("Me" / "Other party") or "Speaker N", so
+         * parsing stays free of Android resources.
+         */
+        val label: String?,
     )
 
     data class Segment(
@@ -75,7 +79,7 @@ object TranscriptCodec {
                     val o = arr.getJSONObject(i)
                     Transcript.SpeakerInfo(
                         id = o.optString("id").ifBlank { "S${i + 1}" },
-                        label = o.optString("label").ifBlank { "Спікер ${i + 1}" },
+                        label = o.optString("label").takeIf { it.isNotBlank() },
                     )
                 }
             }
@@ -105,7 +109,7 @@ object TranscriptCodec {
             }
 
             val speakers = speakersFromRoot ?: legacySeen.map { id ->
-                Transcript.SpeakerInfo(id = id, label = legacyLabel(id))
+                Transcript.SpeakerInfo(id = id, label = null)
             }
 
             val t = Transcript(
@@ -141,12 +145,6 @@ object TranscriptCodec {
         "me" -> Transcript.LEGACY_ME
         "them" -> Transcript.LEGACY_THEM
         else -> Transcript.LEGACY_UNKNOWN
-    }
-
-    private fun legacyLabel(id: String): String = when (id) {
-        Transcript.LEGACY_ME -> "Я"
-        Transcript.LEGACY_THEM -> "Співрозмовник"
-        else -> "?"
     }
 
     private fun stripCodeFences(s: String): String {

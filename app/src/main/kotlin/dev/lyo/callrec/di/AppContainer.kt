@@ -29,6 +29,8 @@ private val Context.dataStore by preferencesDataStore(name = "callrec.settings")
  */
 class AppContainer(private val ctx: Context) {
 
+    val appContext: Context get() = ctx.applicationContext
+
     /** Long-lived scope for foreground services and one-shot persistence work. */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

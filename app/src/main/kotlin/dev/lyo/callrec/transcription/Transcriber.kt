@@ -3,6 +3,7 @@ package dev.lyo.callrec.transcription
 
 import android.content.Context
 import android.util.Base64
+import dev.lyo.callrec.R
 import dev.lyo.callrec.core.L
 import dev.lyo.callrec.di.AppContainer
 import dev.lyo.callrec.settings.AppSettings
@@ -16,6 +17,7 @@ import java.io.File
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 /**
  * Cloud-based speech-to-text using any OpenAI-compatible chat-completions
@@ -36,17 +38,31 @@ interface Transcriber {
 }
 
 object TranscriberFactory {
-    fun create(container: AppContainer): Transcriber = CloudTranscriber(container.settings)
+    fun create(container: AppContainer): Transcriber =
+        CloudTranscriber(container.appContext, container.settings)
 }
 
-private class CloudTranscriber(private val settings: AppSettings) : Transcriber {
+private class CloudTranscriber(
+    private val appContext: Context,
+    private val settings: AppSettings,
+) : Transcriber {
+
+    /**
+     * English name of the UI language (e.g. "Ukrainian"), used to steer the
+     * generated title. Read from the resources configuration rather than
+     * [Locale.getDefault] so a per-app language override is honoured.
+     */
+    private fun titleLanguage(): String {
+        val locale = appContext.resources.configuration.locales[0] ?: Locale.getDefault()
+        return locale.getDisplayLanguage(Locale.ENGLISH).ifBlank { "English" }
+    }
 
     override suspend fun transcribe(audioFile: File): String = withContext(Dispatchers.IO) {
         val baseUrl = settings.sttBaseUrl.first().trimEnd('/')
         val key = settings.sttApiKey.first()
         val model = settings.sttModel.first()
         require(key.isNotBlank()) {
-            "API ключ не вказаний. Налаштування → Транскрипція → API ключ."
+            appContext.getString(R.string.transcribe_error_no_api_key)
         }
 
         // Send the actual container name. Gemini's OpenAI-compat layer
@@ -85,7 +101,7 @@ private class CloudTranscriber(private val settings: AppSettings) : Transcriber 
             L.d("STT", "code=$code body.len=${body.length}")
             if (code !in 200..299) {
                 L.w("STT", "HTTP $code (body length=${body.length})")
-                error("HTTP $code від ${url.host}")
+                error("HTTP $code from ${url.host}")
             }
             parseTranscript(body)
         } finally {
@@ -117,7 +133,7 @@ private class CloudTranscriber(private val settings: AppSettings) : Transcriber 
                 .put("format", format))
         val textPart = JSONObject()
             .put("type", "text")
-            .put("text", PROMPT)
+            .put("text", buildPrompt(titleLanguage()))
         val message = JSONObject()
             .put("role", "user")
             .put("content", JSONArray().put(audioPart).put(textPart))
@@ -189,76 +205,94 @@ private class CloudTranscriber(private val settings: AppSettings) : Transcriber 
         // already balanced by the recorder — so diarization rests on voice
         // characteristics alone (tone / pitch / timbre / cadence). For voice
         // memos with several people present the model can lift names from
-        // the conversation itself ("Привіт Олю!" → speaker B label "Оля").
-        private val PROMPT = """
-            Транскрибуй цей запис аудіо. Розпізнавай мову автоматично
-            (українська / російська / англійська / суміш — зберігай як є).
+        // the conversation itself ("Hi Olia!" → speaker B label "Olia").
+        // Unnamed speakers come back with an empty label and the UI fills in
+        // a localized "Me" / "Other party" / "Speaker N".
+        // Title/summary follows the UI locale so it reads naturally next to
+        // the rest of the app; the transcript text itself stays verbatim in
+        // whatever language was spoken.
+        private fun buildPrompt(titleLanguage: String): String = """
+            Transcribe this audio recording. Detect the spoken language
+            automatically (it may be Ukrainian, Russian, English, or a mix)
+            and keep every utterance in the language it was spoken in. Do
+            not translate.
 
-            Аудіо — моно з ВИРІВНЯНИМИ рівнями обох сторін. Канальних підказок
-            у файлі немає, розрізняй спікерів ВИКЛЮЧНО за акустичними ознаками
-            голосу (висота / тембр / темп / манера).
+            The audio is mono with the levels of both sides EQUALISED. There
+            are no channel hints in the file, so tell speakers apart ONLY by
+            the acoustic features of their voices (pitch / timbre / pace /
+            manner).
 
-            Розпізнавай ОКРЕМО кожного спікера:
-            • Якщо це телефонний дзвінок (характерне phone-line звучання,
-              діалог двох людей): рівно ДВА спікери. id "ME" — той хто
-              говорить ближче і чистіше (мікрофонний бік), label "Я";
-              id "THEM" — інший голос, label "Співрозмовник" (або імʼя якщо
-              звучить у розмові).
-            • Якщо це звичайний аудіозапис з кількома голосами: створи
-              окремий запис у speakers на КОЖЕН різний голос. id — короткі
-              ярлики "A", "B", "C"… label — імʼя якщо чути ("Оля", "Микола"),
-              інакше "Спікер 1", "Спікер 2"…
-            • Тон, pitch, темп і манера мовлення — головні ознаки розрізнення.
-              Не плутай зміну гучності або емоції одного й того ж спікера з
-              різними людьми. Жінка vs чоловік — майже завжди різні id.
-            • НЕ зливай весь діалог на одного спікера лише тому що один голос
-              трохи виразніший за інший. Якщо ти чуєш дві відмінні голосові
-              характеристики — це двоє людей.
+            Identify EACH speaker separately:
+            • If this is a phone call (typical phone-line sound, a dialogue
+              between two people): exactly TWO speakers. id "ME" is the one
+              who sounds closer and cleaner (the microphone side); id "THEM"
+              is the other voice. Set label to the person's name if it is
+              mentioned in the conversation, otherwise leave label empty.
+            • If this is a regular recording with several voices: create a
+              separate entry in speakers for EVERY distinct voice. ids are
+              short tags "A", "B", "C"… Set label to the person's name if it
+              is audible in the conversation, otherwise leave label empty.
+            • Tone, pitch, pace and manner of speech are the main cues for
+              telling voices apart. Do not mistake a change in volume or
+              emotion of the same speaker for different people. A female and
+              a male voice are almost always different ids.
+            • Do NOT collapse the whole dialogue onto one speaker just because
+              one voice is slightly clearer than the other. If you hear two
+              distinct voice signatures, those are two people.
 
-            Поле "title" — короткий опис змісту запису (до 60 символів),
-            українською, без лапок і емодзі. Як назва нотатки. Приклади:
-            "Розмова з Олею про вечерю", "Список покупок і плани", "Лекція з
-            алгоритмів, кінець семестру". Якщо запис без мовлення — "Без мовлення".
+            The "title" field is a short description of what the recording is
+            about (up to 60 characters), written in $titleLanguage, with no
+            quotes and no emoji. Think of it as the name of a note. Examples
+            (shown in English): "Talking with Olia about dinner", "Shopping
+            list and plans", "Algorithms lecture, end of term". If the
+            recording contains no speech, use the $titleLanguage equivalent
+            of "No speech".
 
-            Поверни ВИКЛЮЧНО JSON-обʼєкт у такій формі (без markdown-fences):
+            Return ONLY a JSON object of the following shape (no markdown
+            fences):
             {
-              "title": "Короткий опис",
+              "title": "Short description",
               "language": "uk",
               "duration_sec": 142.5,
               "speakers": [
-                {"id": "A", "label": "Я"},
-                {"id": "B", "label": "Оля"}
+                {"id": "A", "label": ""},
+                {"id": "B", "label": "Olia"}
               ],
               "segments": [
                 {
                   "start": 0.0,
                   "end": 3.2,
                   "speaker_id": "A",
-                  "text": "Привіт, як справи?",
+                  "text": "<utterance verbatim, in the spoken language>",
                   "tone": "friendly",
                   "non_speech": ["laugh"]
                 }
               ]
             }
 
-            Правила:
-            • title — обовʼязково, не порожній.
-            • speakers і segments узгоджені: кожен speaker_id має існувати у speakers.
-            • Розбивай на репліки. Зливай короткі підряд-репліки одного спікера
-              якщо вони на одну тему.
-            • non_speech: лише помітні звуки (laugh, sigh, cough, pause,
+            Rules:
+            • title is required and must not be empty.
+            • speakers and segments must agree: every speaker_id must exist in
+              speakers.
+            • "language" is the ISO 639-1 code of the dominant spoken language.
+            • Split into utterances. Merge short consecutive utterances of the
+              same speaker if they are on the same topic.
+            • non_speech: only noticeable sounds (laugh, sigh, cough, pause,
               background_music, background_voice).
-            • tone: friendly|tense|neutral|excited|sad|angry|questioning або null.
-            • Не вигадуй текст — якщо нерозбірливо, постав "[нерозбірливо]".
-            • Жодних коментарів, заголовків поза JSON — тільки сам обʼєкт.
+            • tone: friendly|tense|neutral|excited|sad|angry|questioning or
+              null.
+            • Do not invent text. If a passage is unintelligible, write
+              "[inaudible]".
+            • No comments or headings outside the JSON — only the object
+              itself.
         """.trimIndent()
     }
 
     private fun parseTranscript(body: String): String {
         val root = JSONObject(body)
-        val choices = root.optJSONArray("choices") ?: error("Відповідь без choices")
-        if (choices.length() == 0) error("Порожній choices у відповіді")
-        val msg = choices.getJSONObject(0).optJSONObject("message") ?: error("Без message в choices[0]")
+        val choices = root.optJSONArray("choices") ?: error("Response has no choices")
+        if (choices.length() == 0) error("Response has empty choices")
+        val msg = choices.getJSONObject(0).optJSONObject("message") ?: error("No message in choices[0]")
         // Some providers return content as string, others as list of parts.
         return when (val c = msg.opt("content")) {
             is String -> c.trim()
@@ -270,7 +304,7 @@ private class CloudTranscriber(private val settings: AppSettings) : Transcriber 
                 }
                 sb.toString().trim()
             }
-            else -> error("Невідомий формат content")
+            else -> error("Unrecognised content format")
         }
     }
 }
