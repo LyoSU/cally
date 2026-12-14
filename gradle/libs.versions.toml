@@ -6,6 +6,7 @@
 agp = "9.5.1"
 kotlin = "2.4.21"
 ksp = "2.3.13"
+spotless = "8.12.0"
 
 # AndroidX core
 core-ktx = "1.19.1"
@@ -110,6 +111,7 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 
 [bundles]
 compose = [

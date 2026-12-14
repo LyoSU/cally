@@ -1,8 +1,6 @@
 # Architecture
 
-A public overview of the cally architecture, without internal bypass cookbooks (detailed engineering notes are private).
-
-## High-level
+How cally is put together. For a short summary see [README → How it works](../README.md#how-it-works).
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -36,7 +34,7 @@ A public overview of the cally architecture, without internal bypass cookbooks (
 │   │(settings)│               │                                  │
 │   └──────────┘               │                                  │
 └─────────────────────────────┼──────────────────────────────────┘
-                               │ AIDL (1-way Binder)
+                               │ AIDL (Binder)
                                │ IRecorderService
                                │
 ┌─────────────────────────────┼──────────────────────────────────┐
@@ -48,7 +46,7 @@ A public overview of the cally architecture, without internal bypass cookbooks (
 │   │ (AIDL Stub)      │───▶│  - uplink pump                  │   │
 │   │ verifyCaller()   │    │  - downlink pump                │   │
 │   │  on every call   │    │ AudioRecord with attribution    │   │
-│   └──────────────────┘    │ as com.android.shell             │   │
+│   └──────────────────┘    │ as com.android.shell            │   │
 │                           │ (UID 2000 + valid pkg DB entry) │   │
 │                           └─────────────────────────────────┘   │
 │                                       │                         │
@@ -62,87 +60,57 @@ A public overview of the cally architecture, without internal bypass cookbooks (
                                   Android/data/.../recordings/
 ```
 
-## Why 3 modules
+## Modules
 
-- **`:aidl`**: a separate Android library module containing only the AIDL contract. It's separate because both `:app` (caller side) and `:userservice` (callee side) import it, and neither of them should import the other.
-- **`:userservice`**: a separate Android library module for code that is loaded and run in the Shizuku-spawned `app_process` (UID shell). Its own R8/ProGuard preset (`consumer-rules.pro`) keeps `RecorderService` and `AudioRecorderJob` from being renamed by minification, because Shizuku finds them by FQCN via reflection.
-- **`:app`**: a regular Android application module: UI + foreground service + transcription + storage.
+- `:aidl` holds only the `IRecorderService` contract, so `:app` (caller) and `:userservice` (callee) share it without depending on each other.
+- `:userservice` runs inside the Shizuku-spawned `app_process` as UID 2000. Shizuku loads `RecorderService` by class name, so `consumer-rules.pro` keeps it and `AudioRecorderJob` from being renamed by R8.
+- `:app` is everything else: UI, foreground service, encoding, storage, transcription.
 
-This isolation lets us:
-1. Run aggressive R8 minification on `:app` code (UI, transcription, storage) without touching load-bearing classes in `:userservice`.
-2. Change the `:aidl` contract atomically, updating both sides with a single `userServiceVersion` bump.
-3. Focus security audits of critical code on ~6 files in `:userservice` instead of the whole app.
+The split lets R8 minify `:app` freely and keeps the security-critical code to a few files.
 
-## Why Shizuku, not root / accessibility / a system app
+## Why Shizuku
 
-| Approach | Why not |
+| Alternative | Problem |
 |---|---|
-| **Magisk root + system app** | Breaks Verified Boot. Play Integrity fails, so banking apps break. |
-| **Magisk + LSPosed hooks** | Same. Plus tail risk: LSPosed modules break on Android updates. |
-| **AccessibilityService for core recording** | Forbidden by Play Store policy since 2022. Bad faith. |
-| **InCallService** | Available only to the default dialer app. The user would have to switch Phone apps, a UX killer. |
-| **VOICE_RECOGNITION + post-processing** | On Pixel Tensor, most calls are uplink-only, downlink dropped. On Samsung, gain mismatch. |
-| **`pm grant CAPTURE_AUDIO_OUTPUT`** | The permission's protection level is `signature\|privileged\|role`. `pm grant` can't grant it. |
-| **Shizuku** | The user opts in via Wireless Debugging, no USB needed. Provides "privileged execution as needed" without a permanently elevated state. |
+| Root (Magisk, LSPosed) | Breaks Verified Boot and Play Integrity; hooks break on updates |
+| AccessibilityService | Not meant for this, and against Play policy |
+| InCallService | Only for the default dialer app |
+| `VOICE_RECOGNITION` | Usually uplink only on Pixel; unbalanced on Samsung |
+| `pm grant CAPTURE_AUDIO_OUTPUT` | `signature\|privileged\|role`; can't be granted |
 
-## Recording strategies (why a fallback ladder)
+Shizuku needs only Wireless debugging and gives privileged execution without rooting.
 
-We don't rely on a single strategy because vendor HALs behave differently with shell UID + telephony sources. `RecorderController` tries in order:
+## Fallback ladder
 
-1. `VOICE_UPLINK` + `VOICE_DOWNLINK` in parallel: ideal, two mono tracks for independent balance in the player.
-2. `MIC` + `VOICE_DOWNLINK`: Samsung-friendly. The modem often blocks UPLINK; MIC uplink via the speakerphone path gets around it.
-3. `VOICE_CALL` stereo: L=uplink, R=downlink, if the HAL separates them.
-4. `VOICE_CALL` mono: mix-down from the HAL.
-5. `MIC` only: last resort, through the loudspeaker.
+Vendor HALs treat shell-UID telephony capture differently, so `RecorderController` tries, in order:
 
-Each attempt goes through **live-audibility verification**: a 5-second window of RMS metering on both tracks against an **adaptive noise floor** (`AudioLevelMeter.calibratedFloor`, the median of the first ~500 ms of samples) + `AUDIBLE_DELTA = 0.008` (~+6 dB). The threshold is learned per stream instead of being a fixed constant, so it works on both Pixel (mic drift ≈ -50 dBFS) and Samsung (NS chip active). If it's silent, the strategy has "failed" and we move to the next one. "3 strikes" before blacklisting, because the Samsung modem sometimes doesn't open the path right away.
+1. `VOICE_UPLINK` + `VOICE_DOWNLINK`: two clean tracks.
+2. `MIC` + `VOICE_DOWNLINK`: for modems that block uplink (common on Samsung).
+3. `VOICE_CALL` stereo, if the HAL puts uplink and downlink on separate channels.
+4. `VOICE_CALL` mono.
+5. `MIC` only.
 
-The successful strategy is cached per `Build.FINGERPRINT`, so the next call starts with it directly.
+Each attempt must produce audible sound within 5 seconds. The threshold is per stream: a noise floor taken as the median RMS of the first 500 ms, plus a fixed delta (`AudioLevelMeter`). A strategy is blacklisted after 3 silent attempts, since some modems open the path late. The working strategy is cached per `Build.FINGERPRINT`, so an OS update resets it.
 
-## FGS architecture nuance
+## Foreground service
 
-The `CallMonitorService` foreground service has **`type=specialUse`**, not `type=microphone`. Why:
+`CallMonitorService` uses `type=specialUse`, not `microphone`: the microphone is opened by the Shizuku process, not this one. Android 14+ restricts starting it from the background, so `CallStateReceiver` briefly shows an invisible 1×1 overlay (`SYSTEM_ALERT_WINDOW`), which grants the exemption.
 
-- The real `AudioRecord` lives in the Shizuku UserService (a separate process, UID 2000).
-- Our FGS doesn't open the mic itself; it coordinates lifecycle, notification, encoding/storage.
-- Type=microphone would trigger Android's mic-attribution enforcement against a process that doesn't open the mic, which is architecturally wrong.
-- Type=specialUse isn't subject to the Android 14+ "FGS-from-background" restrictions.
+## Daemon lifecycle
 
-The full `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` rationale is declared in the manifest: Play Store-ready disclosure (even though we're not on Play).
+The UserService runs with `daemon=true` and survives the app process, so the next recording starts without a spawn. Because any Shizuku-enabled app could try to call it, every AIDL method runs `verifyCaller()`: the calling UID plus a SHA-256 pin of the release certificate. After an upgrade a version mismatch with `BuildConfig.VERSION_CODE_USERSERVICE` makes it respawn, which is why contract and pump changes bump `userServiceVersion` ([RELEASING.md](../RELEASING.md#version-bumps)).
 
-To start the FGS from the background (from `CallStateReceiver` while the phone is in Doze), we use an invisible 1×1 px overlay via `SYSTEM_ALERT_WINDOW`, a standard Android exemption: apps that can draw overlays are allowed to start an FGS from the background.
-
-## Daemon lifecycle (Shizuku UserService with `daemon=true`)
-
-The UserService is spawned once and **keeps running after our `:app` process dies** or the user swipes cally from recents. Consequences:
-
-- ✅ Fast recording start on the next call (zero spawn overhead).
-- ✅ Stays bound to the AudioFlinger session, no re-init needed.
-- ⚠️ The daemon is a security surface. In theory any Shizuku-permitted app can binder-transact with our Stub. Hence `verifyCaller()` on every AIDL method: a `Binder.getCallingUid()` check + SHA-256 release-cert pin.
-- ⚠️ On APK upgrade, the daemon compares `BuildConfig.VERSION_CODE_USERSERVICE` against its in-memory copy and respawns on mismatch. That's why `userServiceVersion` is bumped on EVERY AIDL/pump/verify change (otherwise the old daemon silently breaks after an upgrade).
-
-## Storage layout
+## Storage
 
 ```
-/storage/emulated/0/Android/data/dev.lyo.callrec/files/
-├── recordings/
-│   ├── 2026-04-15T14-22-31_+380501234567_uplink.m4a
-│   ├── 2026-04-15T14-22-31_+380501234567_downlink.m4a
-│   └── ...
-└── transcripts/
-    └── 2026-04-15T14-22-31_+380501234567.json   (if requested)
+Android/data/dev.lyo.callrec/files/recordings/   (default, or a folder picked in Settings)
+├── 2026-04-15_14-22-31__<callId>__uplink.m4a
+└── 2026-04-15_14-22-31__<callId>__downlink.m4a
 
-cache/
-└── export/
-    └── <uuid>_stereo.m4a   (temporary stereo-mix files for Share)
+cache/export/<callId>-stereo.wav   stereo mix for sharing
+cache/stt/<callId>-stt.wav         mono mix for transcription
 ```
 
-Metadata (contact name, duration, strategy success) lives in the Room DB in app-private storage (`/data/data/dev.lyo.callrec/databases/`).
+Single-source strategies and voice memos write one file. A picked folder goes through the Storage Access Framework; if it's gone or can't do seekable writes, recording falls back to the default folder. Metadata and transcripts live in the Room database.
 
-## Further reading
-
-- [`PRIVACY.md`](../PRIVACY.md): the exact data-handling perimeter.
-- [`docs/threat-model.md`](threat-model.md): what we protect against, and what we don't.
-- [`docs/device-matrix.md`](device-matrix.md): real results on specific devices.
-- README → "How it works": a short summary of the bypass.
-- [`SECURITY.md`](../SECURITY.md): how to report security vulnerabilities.
+See also: [PRIVACY.md](../PRIVACY.md), [threat-model.md](threat-model.md), [device-matrix.md](device-matrix.md).

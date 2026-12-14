@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+gradlew text eol=lf
+
+*.jar binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.apk binary
+*.aab binary
+*.jks binary
+*.keystore binary
+*.m4a binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.pdf binary

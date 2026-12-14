@@ -22,7 +22,6 @@ keystore.properties
 !.env.example
 
 # Local-only scratch / research / notes — not part of the published source.
-apk_extracted/
 notes/
 research/
 scratch/

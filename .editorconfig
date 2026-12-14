@@ -1,4 +1,4 @@
-# EditorConfig — https://editorconfig.org
+# https://editorconfig.org
 root = true
 
 [*]
@@ -10,21 +10,27 @@ indent_style = space
 indent_size = 4
 max_line_length = 100
 
+# Kotlin official code style (matches kotlin.code.style=official in gradle.properties).
+[*.{kt,kts}]
+ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
+ij_kotlin_imports_layout = *
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ktlint_code_style = android_studio
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# Long string literals and URLs can't be wrapped automatically.
+ktlint_standard_max-line-length = disabled
+
 [*.{yml,yaml,json,toml}]
 indent_size = 2
 
 [*.md]
+# Two trailing spaces are a hard line break in Markdown.
 trim_trailing_whitespace = false
 max_line_length = off
 
-[Makefile]
-indent_style = tab
+[*.bat]
+end_of_line = crlf
 
-# Kotlin official style (also enforced by `kotlin.code.style=official` in gradle.properties).
-[*.{kt,kts}]
-ij_kotlin_imports_layout = *
-ij_kotlin_allow_trailing_comma = true
-ij_kotlin_allow_trailing_comma_on_call_site = true
-
-[gradle/wrapper/gradle-wrapper.properties]
-indent_size = 2
+[gradlew]
+end_of_line = lf

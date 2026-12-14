@@ -1,45 +1,30 @@
 ---
 name: Device coverage report
-about: I tested on a new device and want to add the result to the device matrix
+about: Results from testing cally on a device not yet in the matrix
 title: 'device: '
 labels: device-coverage
 assignees: ''
 
 ---
 
-## Device
+**Device:** <!-- e.g. Samsung Galaxy S24 Ultra -->
+**Android / skin:** <!-- e.g. 14, One UI 6.1 -->
+**Security patch:** <!-- e.g. 2026-04 -->
+**Build fingerprint:** <!-- adb shell getprop ro.build.fingerprint -->
 
-- **Manufacturer/Model:** <!-- e.g. Samsung Galaxy S24 Ultra -->
-- **Android:** <!-- e.g. 14 (One UI 6.1) -->
-- **Security patch:** <!-- e.g. 2026-04 -->
-- **Build.FINGERPRINT:** <!-- adb shell getprop ro.build.fingerprint -->
+**Strategy:** <!-- as shown in Settings: DualUplinkDownlink / DualMicDownlink / SingleVoiceCallStereo / SingleVoiceCallMono / SingleMic -->
+**Result:** <!-- OK / Partial / Mic-only / Failed, see docs/device-matrix.md -->
+**Stable over 5+ calls:** <!-- yes / no / not tested -->
 
-## Result
+Tested with:
 
-- **Strategy that worked:** <!-- DualUplinkDownlink / DualMicDownlink / SingleVoiceCallStereo / SingleVoiceCallMono / SingleMic -->
-- **Result scale:** <!-- ✅ both sides / ⚠️ imbalance / 🟥 MIC-only / ❌ crash -->
-- **Uplink RMS (approx.):** <!-- from Settings → Debug -->
-- **Downlink RMS (approx.):**
-- **Stable over 5+ calls in a row:** <!-- yes / no / not tested -->
-
-## Scenarios
-
-- [ ] Regular call (cellular voice)
-- [ ] With a BT headset during the call
-- [ ] With speakerphone toggle
-- [ ] Switching SIM 1↔2 during the call
-- [ ] Long call (10+ min)
-
-## Audio sample (optional)
-
-<!-- 10-20 s of a test call to yourself (second SIM/SIP), so we can hear the quality.
-     Do NOT upload real conversations with third parties without their consent. -->
+- [ ] Regular cellular call
+- [ ] Bluetooth headset
+- [ ] Speakerphone toggled during the call
+- [ ] SIM switch during the call
+- [ ] Call longer than 10 minutes
 
 ## Notes
 
-<!-- HAL quirks, vendor specifics, recurring issues -->
-
-## Checklist
-
-- [ ] I'm ready to add a row to [`docs/device-matrix.md`](../../docs/device-matrix.md) via PR (or I'd like a maintainer to add it)
-- [ ] I removed sensitive information from logs / audio
+<!-- HAL quirks, anything unusual. An optional 10-20 s sample of a call to yourself helps;
+     never upload calls with other people. Remove numbers and names from logs. -->

@@ -1,13 +1,15 @@
 # Device compatibility matrix
 
-Real recording test results on specific devices. Contribute via PR (see [CONTRIBUTING.md](../CONTRIBUTING.md) → "What helps most right now").
+Recording results on real devices. To add yours, see [below](#how-to-contribute-a-row).
 
 ## Result scale
 
-- ✅ — both sides audible at a sufficient level (uplink RMS > -40 dBFS, downlink RMS > -40 dBFS), no crash
-- ⚠️ — records, but one side is quiet or has artifacts
-- 🟥 — fallback went down to MIC-only, no downlink
-- ❌ — `STATE_UNINITIALIZED` / SecurityException / crash
+| Result | Meaning |
+|---|---|
+| **OK** | Both sides clearly audible (uplink and downlink RMS above −40 dBFS), no crash |
+| **Partial** | Records, but one side is quiet or has artifacts |
+| **Mic-only** | The ladder fell back to `MIC`; no downlink |
+| **Failed** | `STATE_UNINITIALIZED`, `SecurityException` or a crash |
 
 ## Pixel
 
@@ -29,11 +31,8 @@ Real recording test results on specific devices. Contribute via PR (see [CONTRIB
 
 ## How to contribute a row
 
-1. Install the debug build: `./gradlew :app:installDebug`.
-2. Start Shizuku and grant the permission.
-3. Make a test call to yourself (to another SIM / SIP number).
-4. In the app, open Settings → Debug to see which strategy was used (or in logcat: `adb logcat -s RecorderController`).
-5. Listen to both tracks in the player and judge the level.
-6. Add a row to the matching table, optionally with `Build.FINGERPRINT` in the notes.
-
-Full format for reproducibility: `Build.MANUFACTURER` / `Build.MODEL` (Android `Build.VERSION.RELEASE`, patch `Build.VERSION.SECURITY_PATCH`), the strategy from `RecorderController` (e.g. `DualUplinkDownlink`), and the result on the scale above.
+1. Install cally (release or `./gradlew :app:installDebug`), start Shizuku and grant access.
+2. Call yourself from a second SIM or a SIP number, ideally 5+ times.
+3. Note the strategy shown in Settings (or `adb logcat -s RecorderController`): `DualUplinkDownlink`, `DualMicDownlink`, `SingleVoiceCallStereo`, `SingleVoiceCallMono` or `SingleMic`.
+4. Listen to both tracks and rate the result on the scale above.
+5. Add a row in a PR, or open a *Device coverage report* issue.

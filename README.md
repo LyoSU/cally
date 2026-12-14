@@ -58,7 +58,7 @@ Call-recording law differs by country. Some places allow it with one party's con
 
 ## Build
 
-Requires JDK 21 (auto-provisioned) and Android SDK 37.
+Requires JDK 21 to run Gradle and Android SDK 37.
 
 ```bash
 ./gradlew :app:assembleDebug     # debug APK
@@ -66,7 +66,7 @@ Requires JDK 21 (auto-provisioned) and Android SDK 37.
 ./gradlew :app:lintDebug         # lint
 ```
 
-Release builds need `keystore.properties` and the `callrec.signingSha256` Gradle property (the release-cert pin checked by the privileged service). See [`RELEASING.md`](RELEASING.md).
+Release builds need a `keystore.properties` file; the privileged service's certificate pin is derived from that keystore. See [`RELEASING.md`](RELEASING.md).
 
 Modules: `:app` (UI, service, encoder, transcription), `:userservice` (privileged recorder running under Shizuku), `:aidl` (Binder contract).
 

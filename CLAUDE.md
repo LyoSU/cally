@@ -1,116 +1,72 @@
 # CLAUDE.md
 
-Instructions for Claude Code or any other AI agent working on this repo. Useful reading for humans too.
+Brief for AI agents. Code conventions: [CONTRIBUTING.md](CONTRIBUTING.md#code-conventions). Versioning and releases: [RELEASING.md](RELEASING.md). Architecture: [docs/architecture.md](docs/architecture.md).
 
-## What this is
+## Project
 
-**cally** is an Android call recorder for Pixel 6+ and other modern Android devices, working through Shizuku with no root and no unlocked bootloader. It bypasses Google's block on the `VOICE_*` AudioSource via UID impersonation of `com.android.shell` inside a Shizuku UserService.
+cally is an Android call recorder that needs no root. Shizuku runs a privileged recorder as the shell user (UID 2000, `com.android.shell`), which is allowed to open the `VOICE_*` audio sources. GPL-3.0-or-later; English is the repo language.
 
-GPL-3.0-or-later. A Ukrainian project; English is the main language of the repo and docs.
+- `:app`: Compose UI (Material 3 Expressive), foreground service, encoding, playback, storage, transcription.
+- `:userservice`: the privileged recorder in a Shizuku-spawned `app_process` (`RecorderService`, `WrappedShellContext`, `HiddenApiBootstrap`, `AudioRecorderJob`).
+- `:aidl`: the `IRecorderService` Binder contract between them.
 
-## Architecture (3 Gradle modules)
+Dependency versions live only in `gradle/libs.versions.toml`.
 
-- **`:app`**: Compose UI (Material 3 Expressive), foreground service, AAC encoder, MediaSession, transcription. JVM toolchain 21.
-- **`:userservice`**: the privileged recorder, run in a Shizuku-spawned `app_process` (UID 2000 = shell). All the reflection magic lives here: `WrappedShellContext`, `HiddenApiBootstrap`, `AudioRecorderJob`.
-- **`:aidl`**: the pure `IRecorderService` contract for Binder IPC between the app and shell processes.
+## Don't rename
 
-Dependencies: `gradle/libs.versions.toml` (single source of truth, version catalog).
+| Identifier | Why |
+|---|---|
+| `dev.lyo.callrec` (applicationId, namespaces, packages, AIDL paths) | Signing identity; Shizuku and FileProvider authorities derive from it |
+| `dev.lyo.callrec.userservice` | Shizuku loads the daemon class by name; R8 keep rule |
+| Release keystore and `keyAlias=callrec` | The `verifyCaller()` pin is derived from this certificate in `userservice/build.gradle.kts`; a new key forces every user to reinstall |
+| `CallrecAccessibilityService` | Users enable it by name in system Settings; renaming silently turns it off |
+
+The brand is "cally"; internal identifiers stay `callrec` on purpose.
+
+## Critical code
+
+- `WrappedShellContext`: core of the bypass. Understand the chain `AudioRecord.mAttributionSource ← Context ← Application ← ActivityThread` before touching it.
+- `AudioRecorderJob`: the pump runs on the main Looper because AppOps state is thread-local. Don't move it to a Binder thread.
+- `RecorderService.verifyCaller()`: runs on every AIDL call (UID plus release-certificate pin). Debug builds have an empty pin and skip it.
+- `RecorderController`: the order of the fallback ladder matters for device compatibility.
+- Changes to the AIDL contract or any of the above `:userservice` classes require a `userServiceVersion` bump, or the running daemon won't respawn after an upgrade.
+
+## Disclosure hygiene
+
+cally is a clean-room implementation.
+
+- `IMPLEMENTATION_GUIDE.md` is private and gitignored. You may read it locally, but never commit it and never quote or cite it in anything public (commits, PRs, issues, code comments, docs).
+- Public text describes only our own design. Don't name commercial or closed-source apps or reveal their package IDs, class names, symbols or internals; generic phrasing like "a closed-source competitor" is fine. If a task seems to need such a reference, ask the maintainer.
+- Don't copy code or class structure from other call recorders, open or closed source.
+- Keep the scrcpy / yume-chan attribution in the README.
+
+## Off limits
+
+- Analytics, crash reporting, telemetry, update checks or anything else that phones home. The only network use is transcription the user configures.
+- Using the AccessibilityService for real work. It's an empty stub for the background-start exemption.
+- Reading the call log or contacts beyond showing names in the UI.
+- `pm grant CAPTURE_AUDIO_OUTPUT`: it's `signature|privileged|role` and can't be granted.
+- Upgrading `material3` (pinned to an alpha outside the Compose BOM for the Expressive APIs) or `hiddenapibypass` (held at 4.3 until tested on devices) without checking release notes and testing.
+- Switching to typed Compose Navigation routes without discussion.
+- New documentation files unless asked.
 
 ## Localization
 
-- App UI default locale is **English** (`app/src/main/res/values/`). Ukrainian lives in `values-uk/`. Any new user-facing string goes into both.
-- `README.md` is English-only.
+English is the default (`app/src/main/res/values/`), Ukrainian is in `values-uk/`. Every new user-visible string goes into both.
 
-## Load-bearing identifiers: do NOT rename without a big-bang refactor
+## Build
 
-| Identifier | Where it lives | Why it's load-bearing |
-|---|---|---|
-| `dev.lyo.callrec` | applicationId, namespace, all Kotlin package paths, AIDL paths | The signing pin (`callrec.signingSha256`) is bound to applicationId. ShizukuProvider authority = `${applicationId}.shizuku`. FileProvider authority = `${applicationId}.fileprovider`. Every `.kt` file imports `dev.lyo.callrec.*`. |
-| `dev.lyo.callrec.userservice` | `:userservice` namespace, AIDL `Stub.asInterface` reflection | FQCN of the UserService daemon class; Shizuku launches it via reflection. An R8 keep rule prevents minification renames. |
-| `keyAlias=callrec` | release keystore | Renaming needs a new keystore + new signingSha256 hash, and every user reinstalls (signature changed). |
-| `callrec.signingSha256` | Gradle property name | Hardcoded in `userservice/build.gradle.kts:21` as `BuildConfig.APP_SIGNING_SHA256`. Renaming the property breaks CI/CD. |
-| `CallrecAccessibilityService` | Class name + manifest entry + accessibility_service_config.xml | Users enable it in system Settings → Accessibility; renaming after release loses the activation for every existing user. |
-
-**Brand** = "cally" (README, app_name, rootProject.name). **Internal identifiers** = `callrec` (legacy from the first iteration). This inconsistency is **intentional**: the brand can evolve, the signing identity can't.
-
-If a full `callrec → cally` rebrand is ever needed, do it in a separate feature branch, don't mix it with functional changes, and always bump the userservice versionCode (`userServiceVersion` in `userservice/build.gradle.kts`).
-
-## Critical files (don't break them)
-
-- `userservice/.../WrappedShellContext.kt`: the heart of the bypass. Every method exists for a specific reason. Change it only with full understanding of the chain `AudioRecord.mAttributionSource ← Context ← Application ← ActivityThread`.
-- `userservice/.../AudioRecorderJob.kt`: pump on the main Looper (AppOps thread-locals). Don't move it to a Binder thread.
-- `userservice/.../RecorderService.kt::verifyCaller()`: runs on **every** AIDL call. UID + SHA-256 release-cert pin. Debug builds skip verification (signingSha256 is empty).
-- `app/.../recorder/RecorderController.kt`: the 5-step fallback ladder. The strategy order is load-bearing for the compatibility matrix; changing it means device-matrix regressions.
-- `aidl/src/main/aidl/.../IRecorderService.aidl`: any change = bump `userServiceVersion` in `userservice/build.gradle.kts`. The daemon with `daemon=true` outlives an APK upgrade and respawns itself on version mismatch.
-
-## Disclosure hygiene (important)
-
-This project is a clean-room implementation. Some files and notes the author keeps **locally** don't belong in the public repo. Rules:
-
-- **`IMPLEMENTATION_GUIDE.md` is gitignored and private.** It's an internal engineering brief that may later be adapted into a technical write-up / paid material. **Never commit it by accident**, never quote it in public artifacts (commit messages, PR descriptions, issues, code comments).
-- **In public code / comments / README / commit messages / PRs / issues, describe only our own architecture.** In general, don't mention specific commercial / closed-source apps, their obfuscated class names, package IDs, internal symbol names or implementation details. Generic comparisons ("the leading proprietary call recorder", "closed-source competitor", "commercial Android voice-recording apps") are okay. Specific product references with internal details are not.
-- The technical side of the bypass (`WrappedShellContext`, `HiddenApiBootstrap`, the fallback ladder) is our own engineering, public, and described in the README. Attribution to scrcpy/yume-chan for the first layers of the attribution technique is mandatory (it's in README → How it works).
-- If a task requires referring to a closed-source product, ask the author; **don't** do it on your own.
-
-## Forbidden dependencies and features
-
-- ❌ Firebase / Crashlytics / Sentry / Mixpanel / Amplitude / any analytics
-- ❌ AccessibilityService for core functionality (an empty stub service is OK; it exists only for the FGS-from-background exemption)
-- ❌ INTERNET for anything other than user-opt-in transcription
-- ❌ Reading CallLog / Contacts beyond metadata resolution for the UI
-- ❌ Any "phone home": version checks, telemetry, error reporting
-
-User-configurable cloud STT is okay (the user decided, entered an API key, picked an endpoint). Nothing else goes over the network.
-
-## Build & test commands
+AGP 9.5.1, Gradle 9.8.2, Kotlin 2.4.21, KSP 2.3.13 (no kapt), compileSdk 37, targetSdk 36, JVM toolchain 21. Gradle itself must run on JDK 21: set `JAVA_HOME`, for example to the JDK auto-provisioned under `~/.gradle/jdks`. Lint fails on a JDK 17 daemon.
 
 ```bash
-./gradlew :app:assembleDebug              # Debug APK
-./gradlew :app:assembleRelease            # Release APK (requires keystore.properties)
-./gradlew :app:installDebug               # Install to connected device
-./gradlew test                            # Unit tests
-./gradlew :app:lintDebug                  # Android lint
-./gradlew :app:connectedAndroidTest       # Instrumented (requires a device)
-adb logcat -s RecorderController RecorderService AudioRecorderJob  # bypass debugging
+./gradlew :app:assembleDebug :app:installDebug
+./gradlew test :app:lintDebug
+./gradlew :app:connectedAndroidTest    # needs a device
+adb logcat -s RecorderController RecorderService AudioRecorderJob
 ```
 
-JDK 21 toolchain (auto-provisioned via the foojay resolver). Gradle 9.6.1 + AGP 9.3.1 + Kotlin 2.3.21 (K2), compileSdk 37 / targetSdk 36. KSP, not kapt.
+AGP 9 has Kotlin built in: never apply `org.jetbrains.kotlin.android` (the build fails), and put `kotlin { }` inside `android { }`. `android.defaults.buildfeatures.buildconfig` no longer exists; modules enable `buildFeatures { buildConfig = true }` themselves.
 
-**AGP 9 gotcha:** the `org.jetbrains.kotlin.android` plugin is no longer applied; Kotlin support is built into AGP. Don't add it back to any module, or the build fails on apply. The `kotlin { }` block lives inside `android { }`. Likewise, `android.defaults.buildfeatures.buildconfig` was removed from `gradle.properties` (deleted in AGP 9); modules enable `buildFeatures { buildConfig = true }` explicitly.
+## Versions
 
-## Code style
-
-- Kotlin official style (`kotlin.code.style=official`)
-- Conventional Commits encouraged: `feat(playback):`, `fix:`, `docs:`, `chore:`
-- **No self-describing comments**: a comment explains **why**, not **what**. If a comment repeats the function name or describes logic that's obvious from the code, delete it.
-- KDoc on public API in `:userservice` (the reflection magic there needs explaining).
-- No emojis in code.
-- Files start with `// SPDX-License-Identifier: GPL-3.0-or-later` (all 65 .kt files already do).
-
-## What NOT to do (common agent mistakes)
-
-- DON'T create documentation files (extra CHANGELOGs, ARCHITECTURE.md, ROADMAP.md, etc.) without an explicit request. The current set is enough.
-- DON'T change the `material3` version without checking the alpha → alpha release notes (1.5.0-alpha14: the Material 3 Expressive surface is already public; before that it was internal).
-- DON'T add Hilt, Dagger or Koin. DI in the project is manual (`AppContainer`), on purpose.
-- DON'T switch to Compose Navigation typed routes without consideration; the current string-based approach costs nothing at this project size.
-- DON'T copy code verbatim from other call recorders (open- or closed-source): this is a clean-room implementation. If you need a conceptual reference, write your own implementation on top of the ideas; don't copy symbols / class structures.
-- DON'T add `pm grant CAPTURE_AUDIO_OUTPUT` to the debug flow. It won't work (signature|privileged|role permission); a wasted attempt.
-
-## Memory and context
-
-`IMPLEMENTATION_GUIDE.md` (gitignored, local) is a deep internal technical brief. If it exists locally you may read it for context, but **never quote it in public artifacts** (commit messages, PR descriptions, issue replies, code comments). Some sections of it are sensitive and meant for private use only.
-
-## Releases and versioning
-
-**Full rules are in [`RELEASING.md`](RELEASING.md). Don't improvise.**
-
-Current version: `versionCode = 7`, `versionName = "0.5.1"`, `userServiceVersion = 12`.
-
-Mandatory rules in short:
-
-- Every release build → **+1 to `versionCode`** (Android refuses an upgrade with the same code).
-- Changes to `IRecorderService.aidl` / the `AudioRecorderJob` pump / `verifyCaller()` / `WrappedShellContext` / `HiddenApiBootstrap` → **+1 to `userServiceVersion`** (otherwise the Shizuku daemon won't respawn).
-- Every user-visible PR → **must update the `## [Unreleased]` section of `CHANGELOG.md`** (Keep a Changelog format).
-- Tag format: `v<MAJOR>.<MINOR>.<PATCH>`. GitHub Release with the signed APK + SHA-256 in the release notes.
-
-The pre-flight checklist before `git tag` is in [`RELEASING.md`](RELEASING.md). Do ALL of it.
+Current: `versionCode = 7`, `versionName = "0.5.1"`, `userServiceVersion = 12`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).

@@ -42,16 +42,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Fixed
 - **Call transcription no longer attributes the whole conversation to "Me"**, a consequence of the change above. Symptom: on dual-stream recordings `Transcriber` returned segments only with `speaker_id="ME"`; the other party's voice was either ignored or merged into the user's lines.
 
-### Security
--
-
-### Removed
--
-
-### Deprecated
--
-
 ## [0.4.1] — 2026-04-28
+
+### Changed
+- Removed a duplicated KDoc block above `RecorderController.stop()`.
 
 ### Fixed
 - **`RecorderController.tryDual` / `trySingle`**: the inner `catch (DeadObjectException)` was narrower than the outer `catch (RemoteException)` in `openStrategy`, so every other `RemoteException` subclass (TransactionTooLargeException etc.) was swallowed by the following `catch (Throwable) { 0 }` and classified as `InitFailure`, poisoning the capability cache. We now catch the whole `RemoteException` hierarchy, and dead-object takes the same path, yielding a correct `Transient` without cache poisoning.
@@ -62,9 +56,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Security
 - **`SeedDataActivity` (debug-only) now checks the caller.** Previously `exported=true` with no runtime guard let any app on a device with a debug install wipe the recordings DB with a plain Intent. Added a check `Activity.referrer.host == "com.android.shell" || == packageName`: `am start` from ADB passes, other on-device calls are blocked with an "untrusted caller blocked" Toast. We tried `exported=false` first, but Samsung One UI 16 refuses shell starts of non-exported activities even on debuggable builds.
 - **`CompletedRecordingNotification.visibility = VISIBILITY_PRIVATE`.** It used to be `VISIBILITY_PUBLIC`, and the lockscreen showed the full contact name ("Call recorded: Source — Kharkiv · 3:42"). A real OPSEC problem for T2 (journalist). The active recording notification stays `PUBLIC` per the threat-model decision "we don't hide the fact of recording".
-
-### Changed
-- Removed a duplicated KDoc block above `RecorderController.stop()`.
 
 ## [0.4.0] — 2026-04-28
 
@@ -110,15 +101,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ShizukuState` enum file (replaced by `DaemonHealth`).
 - Silent no-op branch in `OverlayTrick.briefly` (now strict).
 - `bailedOnDeadDaemon: Boolean` flag in `RecorderController` (replaced by `OpenResult.Transient` semantics).
-
-### Fixed
--
-
-### Security
--
-
-### Deprecated
--
 
 ## [0.2.0] — 2026-04-28
 

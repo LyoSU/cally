@@ -1,80 +1,37 @@
-# Contributing to cally
+# Contributing
 
-Thanks for wanting to help. This document explains how to get involved without going in circles.
+Issues, PRs and commits in English or Ukrainian.
 
-> **Language:** issues, PRs and commits are welcome in English or Ukrainian.
+## Most wanted
 
-## What helps most right now
-
-The biggest gap is **device coverage**. We've tested on a limited set of Pixel/Samsung devices; the bypass is sensitive to the vendor HAL. If you have a phone not listed in `docs/device-matrix.md`, run `./gradlew installDebug`, make a test call, and report in an issue:
-
-- `Build.MANUFACTURER`, `Build.MODEL`, `Build.FINGERPRINT`
-- Android version, patch level
-- Which of the 5 strategies worked (shown in Settings → Debug, or in logcat `RecorderController`)
-- Whether the call involved ringback tones, a BT headset, or SIM switching
-- A sample uplink/downlink WAV (10-20 s; a test call to yourself is fine)
-
-Add the result to `docs/device-matrix.md` and open a PR.
-
-## Other wanted areas
-
-- **i18n**: more locales beyond English and Ukrainian are welcome.
-- **SAF integration**: `OpenDocumentTree` + `MediaStore` mirror.
-- **Encrypted vault**: AES-GCM encryption of recordings behind PIN/biometric.
-- **Design**: the app is functional; UX critique and Material 3 Expressive polish are valuable.
+- **Device reports**: test on a phone not in [docs/device-matrix.md](docs/device-matrix.md) and add a row ([how](docs/device-matrix.md#how-to-contribute-a-row)) or open a *Device coverage report* issue.
+- More UI languages, an encrypted vault (AES-GCM behind PIN/biometric), UX polish.
 
 ## Workflow
 
-1. Fork → branch (`feat/xyz`, `fix/xyz`, `docs/xyz`).
-2. Small, logical commits (Conventional Commits encouraged: `feat(playback):`, `fix:`, `docs:`).
-3. PR against `main`. Explain why, not what (the diff shows that).
-4. Link the issue if there is one.
-5. **If the PR changes user-visible behavior, update the `## [Unreleased]` section of `CHANGELOG.md`.** This is mandatory. Versioning and release rules are in [`RELEASING.md`](RELEASING.md).
-6. CI must pass (lint + unit tests + assembleDebug).
+1. Branch from `main`: `feat/…`, `fix/…`, `docs/…`.
+2. Small commits in [Conventional Commits](https://www.conventionalcommits.org/) form: `feat(playback): …`, `fix: …`, `docs: …`, `chore: …`.
+3. Before pushing: `./gradlew spotlessApply test :app:lintDebug :app:assembleDebug`, with Gradle on JDK 21. CI runs the same checks on every push and PR.
+4. User-visible change: add a line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+5. `:aidl` or privileged-recorder change: check the [version bump matrix](RELEASING.md#version-bumps).
+6. PR description: why, not what.
 
-## Releases and versioning
+Build details: [README → Build](README.md#build).
 
-These rules are for maintainers, but contributors should know them too, so PRs don't get blocked during release prep:
+## Code conventions
 
-- **Every release build → +1 to `versionCode`** (Android refuses to upgrade an APK with the same versionCode).
-- **Changes to `IRecorderService.aidl`, `AudioRecorderJob` pump logic, `verifyCaller()`, `WrappedShellContext`, `HiddenApiBootstrap` → +1 to `userServiceVersion`.** Otherwise the Shizuku daemon with `daemon=true` won't respawn, AIDL transactions won't match, and the user gets a silent failure.
-- Full matrix and pre-flight checklist: [`RELEASING.md`](RELEASING.md).
+- Kotlin official style, enforced by [.editorconfig](.editorconfig) (4 spaces, 100 columns, LF).
+- `// SPDX-License-Identifier: GPL-3.0-or-later` at the top of every Kotlin and AIDL file.
+- Comments explain why, not what. No emoji in code, comments or logs.
+- KDoc on public API in `:userservice`.
+- User-visible text only in string resources, in both `values/` (English) and `values-uk/` (Ukrainian). In Compose use `stringResource(...)`, not `LocalContext.current.getString(...)`.
+- No blocking I/O (disk, network, database, blocking Binder calls) on the main thread.
+- Manual DI via `AppContainer`; no Hilt, Dagger or Koin.
+- Dependencies only via `gradle/libs.versions.toml`; no analytics, crash reporting or other network SDKs.
+- Don't add lint warnings.
 
-## Local build
+## Also
 
-```bash
-./gradlew :app:assembleDebug                  # APK in app/build/outputs/apk/debug/
-./gradlew :app:lintDebug                      # AGP lint
-./gradlew test                                # unit tests
-./gradlew :app:connectedAndroidTest           # instrumented (needs a device)
-```
-
-Release signing is optional for development: the `signingConfigs.release` block in `app/build.gradle.kts` activates only if `keystore.properties` exists in the project root. Instructions are in the README.
-
-## Code style
-
-- Kotlin official code style (`kotlin.code.style=official` in `gradle.properties`).
-- Lint warnings don't fail the build (`warningsAsErrors=false`), but don't add new ones.
-- No self-describing comments: a comment should explain **why**, not **what**. If a comment repeats the function name, delete it.
-- Public API → KDoc; internal code can go without.
-
-## Community conduct
-
-See the [Code of Conduct](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
-
-## Security reports
-
-Not in public issues; see [SECURITY.md](SECURITY.md).
-
-## More documentation
-
-- [`PRIVACY.md`](PRIVACY.md): the exact data-handling perimeter.
-- [`docs/architecture.md`](docs/architecture.md): public architecture overview.
-- [`docs/threat-model.md`](docs/threat-model.md): what we protect against, and what we don't.
-- [`docs/device-matrix.md`](docs/device-matrix.md): real results on specific devices.
-- [`RELEASING.md`](RELEASING.md): mandatory release process and versioning rules.
-- [`CLAUDE.md`](CLAUDE.md): instructions for AI agents working on the code.
-
-## License
-
-All contributions are under GPL-3.0-or-later (like the rest of the code). Submitting a PR means agreeing to this license; no additional CLA.
+- Security issues: [SECURITY.md](SECURITY.md), not public issues.
+- [Code of Conduct](CODE_OF_CONDUCT.md) applies.
+- Contributions are GPL-3.0-or-later; no CLA.

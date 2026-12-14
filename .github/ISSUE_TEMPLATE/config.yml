@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability
     url: https://github.com/LyoSU/cally/security/advisories/new
-    about: Don't open a public issue for security problems; use a private report. Details in SECURITY.md.
+    about: Report security problems privately, not as an issue. See SECURITY.md.
   - name: Usage questions
     url: https://github.com/LyoSU/cally/discussions
-    about: How to set it up, how it works, why it doesn't record — ask in Discussions, not Issues.
+    about: Setup help and general questions go to Discussions.
