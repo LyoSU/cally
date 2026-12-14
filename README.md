@@ -32,6 +32,10 @@ cally records both sides as separate, clean tracks on an unmodified phone.
 3. Install the cally APK from [Releases](https://github.com/LyoSU/cally/releases) and grant the Shizuku permission on first launch.
 4. Make a test call.
 
+**Shizuku stops when adb restarts**: plugging the phone into a computer (the USB mode changes), `adb tcpip`/`adb usb`, or turning debugging off. cally saves the recording so far and carries on once Shizuku is back. To avoid it: keep USB debugging on and set the default USB mode to *File transfer*, or use a Shizuku build that restarts itself (thedjchi's *Watchdog*).
+
+**Messenger calls** (WhatsApp, Telegram, Signal and others) can be recorded on Android 14+: Settings → Messenger calls. This is new and may not work on every phone or app.
+
 Recordings live in the app's private storage (`Android/data/dev.lyo.callrec/files/recordings/`) unless you pick another folder in Settings.
 
 ## How it works

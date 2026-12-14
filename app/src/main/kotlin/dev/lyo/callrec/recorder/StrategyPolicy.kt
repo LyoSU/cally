@@ -24,8 +24,9 @@ object StrategyPolicy {
      * everything failed init; the caller decides how to recover.
      */
     fun orderedLadder(caps: Capabilities): List<Strategy> {
-        val natural = Strategy.entries.toList()
+        val natural = Strategy.entries.filterNot { it.isMessenger }
         val withPreferred = caps.preferredStrategy
+            ?.takeUnless { it.isMessenger }
             ?.let { listOf(it) + natural.filter { s -> s != it } }
             ?: natural
         val usable = withPreferred.filterNot { it in caps.knownFailedInit }

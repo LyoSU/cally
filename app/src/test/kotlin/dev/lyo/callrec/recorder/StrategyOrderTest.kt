@@ -13,7 +13,7 @@ import org.junit.Test
 class StrategyOrderTest {
 
     @Test fun `enum declaration order is the fallback ladder`() {
-        assertThat(Strategy.values().toList()).containsExactly(
+        assertThat(Strategy.entries.filterNot { it.isMessenger }).containsExactly(
             Strategy.DualUplinkDownlink,
             Strategy.DualMicDownlink,
             Strategy.SingleVoiceCallStereo,
@@ -23,7 +23,7 @@ class StrategyOrderTest {
     }
 
     @Test fun `every strategy has exactly the right shape`() {
-        Strategy.values().forEach { s ->
+        Strategy.entries.filterNot { it.isMessenger }.forEach { s ->
             if (s.isDual) {
                 assertThat(s.uplinkSource).isNotNull()
                 assertThat(s.downlinkSource).isNotNull()
@@ -35,5 +35,12 @@ class StrategyOrderTest {
                 assertThat(s.singleSource).isNotNull()
             }
         }
+    }
+
+    @Test fun `messenger capture never enters the SIM ladder`() {
+        val caps = Capabilities("fp", preferredStrategy = Strategy.Messenger)
+        assertThat(StrategyPolicy.orderedLadder(caps)).doesNotContain(Strategy.Messenger)
+        assertThat(Strategy.Messenger.isDual).isTrue()
+        assertThat(Strategy.Messenger.uplinkSource).isNotNull()
     }
 }

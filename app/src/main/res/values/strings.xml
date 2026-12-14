@@ -5,11 +5,9 @@
     <!-- Onboarding -->
     <string name="onboarding_title">Set up cally</string>
     <string name="onboarding_step_install">Install Shizuku</string>
-    <string name="onboarding_step_install_desc">A free app. No root needed.</string>
     <string name="onboarding_step_activate">Start Shizuku</string>
     <string name="onboarding_step_activate_desc">Start it with Wireless debugging.</string>
     <string name="onboarding_step_grant">Allow access</string>
-    <string name="onboarding_step_grant_desc">Let cally use Shizuku.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_open_shizuku">Open Shizuku</string>
 
@@ -92,9 +90,9 @@
 
     <!-- Recording status -->
     <string name="rec_status_idle">Ready to record</string>
-    <string name="rec_status_active_dual">Recording you and the other person</string>
-    <string name="rec_status_active_single_full">Both of you, one track</string>
-    <string name="rec_status_active_mic_only">Only you. This phone blocks the other side.</string>
+    <string name="rec_status_active_dual">Recording both sides</string>
+    <string name="rec_status_active_single_full">Recording both sides</string>
+    <string name="rec_status_active_mic_only">Recording your side only</string>
     <string name="rec_status_active_voice_memo">Recording</string>
 
     <!-- Why recording isn't running -->
@@ -105,6 +103,7 @@
     <string name="rec_reason_signature_mismatch">This copy of cally can\'t be verified. Reinstall it.</string>
     <string name="rec_reason_init_failed">Couldn\'t start recording on this phone</string>
     <string name="rec_reason_all_silent">The call audio came through silent</string>
+    <string name="rec_reason_messenger_unsupported">This phone doesn\'t allow recording messenger calls</string>
     <string name="rec_reason_unknown">Recording failed</string>
 
     <!-- Recording without a call -->
@@ -132,12 +131,10 @@
     <string name="settings_title">Settings</string>
     <string name="settings_section_recording">Recording</string>
     <string name="settings_auto_record">Record calls automatically</string>
-    <string name="settings_ringback">Record ringing</string>
-    <string name="settings_sample_rate">Quality</string>
+    <string name="settings_record_messengers">Messenger calls</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, lossless</string>
     <string name="settings_format_aac">AAC, 5× smaller</string>
-    <string name="settings_section_calibration">Calibration</string>
     <string name="settings_calibration_status">Recording method</string>
     <string name="settings_calibration_unknown">Set on your first call</string>
     <string name="settings_calibration_reset">Recalibrate</string>
@@ -196,7 +193,7 @@
     <string name="daemon_notinstalled_title">Shizuku isn\'t installed</string>
     <string name="daemon_notinstalled_body">Tap to set up</string>
     <string name="daemon_notrunning_title">Shizuku stopped</string>
-    <string name="daemon_notrunning_body">Start it again to keep recording calls</string>
+    <string name="daemon_notrunning_body">Tap to open Shizuku and start it</string>
     <string name="daemon_nopermission_title">cally needs Shizuku access</string>
     <string name="daemon_nopermission_body">Tap to allow</string>
     <string name="daemon_stale_title">Recorder needs a restart</string>
@@ -220,7 +217,6 @@
     <string name="onboarding_step_perms_desc">Mic, phone, call log and contacts.</string>
     <string name="onboarding_recheck">Check again</string>
     <string name="err_shizuku_denied_manual">%1$s. Allow cally in Shizuku.</string>
-    <string name="settings_sample_rate_khz">%1$d kHz</string>
     <string name="waveform_progress">Playback position</string>
     <string name="duration_seconds_short">%1$d s</string>
     <string name="speaker_me">Me</string>

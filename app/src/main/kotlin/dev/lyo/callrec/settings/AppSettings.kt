@@ -14,17 +14,15 @@ import kotlinx.coroutines.flow.map
 /** On-disk container choice. AAC defaults — ~5–8x smaller than WAV for voice. */
 enum class RecordingFormat { WAV, AAC }
 
-/**
- * User-tunable knobs. Defaults: 16 kHz (HAL native), auto-record on OFFHOOK
- * including ringback.
- */
+/** User settings. Recording is always 16 kHz mono, the native rate of the voice path. */
 class AppSettings(private val store: DataStore<Preferences>) {
-
-    val sampleRate: Flow<Int> = store.data.map { it[Keys.SAMPLE_RATE] ?: 16_000 }
-    suspend fun setSampleRate(v: Int) = store.edit { it[Keys.SAMPLE_RATE] = v }
 
     val autoRecord: Flow<Boolean> = store.data.map { it[Keys.AUTO_RECORD] ?: true }
     suspend fun setAutoRecord(v: Boolean) = store.edit { it[Keys.AUTO_RECORD] = v }
+
+    /** Messenger calls (Android 14+). Off by default: it is new and less tested. */
+    val recordMessengers: Flow<Boolean> = store.data.map { it[Keys.RECORD_MESSENGERS] ?: false }
+    suspend fun setRecordMessengers(v: Boolean) = store.edit { it[Keys.RECORD_MESSENGERS] = v }
 
     suspend fun setOnboardingDone(v: Boolean) = store.edit { it[Keys.ONBOARDING_DONE] = v }
 
@@ -33,9 +31,6 @@ class AppSettings(private val store: DataStore<Preferences>) {
     // sheet again without a one-shot migration.
     val disclaimerAccepted: Flow<Boolean> = store.data.map { it[Keys.DISCLAIMER_ACCEPTED] ?: false }
     suspend fun setDisclaimerAccepted(v: Boolean) = store.edit { it[Keys.DISCLAIMER_ACCEPTED] = v }
-
-    val recordIncludingRingback: Flow<Boolean> = store.data.map { it[Keys.RING_INCLUDED] ?: true }
-    suspend fun setRecordIncludingRingback(v: Boolean) = store.edit { it[Keys.RING_INCLUDED] = v }
 
     val format: Flow<RecordingFormat> = store.data.map {
         runCatching { RecordingFormat.valueOf(it[Keys.FORMAT] ?: RecordingFormat.AAC.name) }
@@ -120,11 +115,10 @@ class AppSettings(private val store: DataStore<Preferences>) {
     }
 
     private object Keys {
-        val SAMPLE_RATE = intPreferencesKey("sample_rate")
         val AUTO_RECORD = booleanPreferencesKey("auto_record")
+        val RECORD_MESSENGERS = booleanPreferencesKey("record_messengers")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val DISCLAIMER_ACCEPTED = booleanPreferencesKey("disclaimer_accepted_v1")
-        val RING_INCLUDED = booleanPreferencesKey("ring_included")
         val FORMAT = stringPreferencesKey("recording_format")
         val STT_BASE_URL = stringPreferencesKey("stt_base_url")
         val STT_API_KEY = stringPreferencesKey("stt_api_key")

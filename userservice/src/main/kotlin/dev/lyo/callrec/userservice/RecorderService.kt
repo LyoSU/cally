@@ -4,6 +4,7 @@ package dev.lyo.callrec.userservice
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioFormat
+import android.media.MediaRecorder
 import android.os.Binder
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
@@ -62,6 +63,8 @@ class RecorderService : IRecorderService.Stub() {
     @Volatile private var uplinkJob: AudioRecorderJob? = null
 
     @Volatile private var downlinkJob: AudioRecorderJob? = null
+
+    @Volatile private var voip: VoipCapture? = null
     private val lastError = AtomicReference<String?>(null)
 
     override fun getVersion(): Int = BuildConfig.VERSION_CODE_USERSERVICE
@@ -176,6 +179,75 @@ class RecorderService : IRecorderService.Stub() {
         return 1
     }
 
+    override fun startVoipRecord(
+        micSource: Int,
+        sampleRate: Int,
+        uplinkFd: ParcelFileDescriptor,
+        downlinkFd: ParcelFileDescriptor,
+    ): Int {
+        Log.i(TAG, "startVoipRecord mic=$micSource sr=$sampleRate")
+        try {
+            verifyCaller()
+        } catch (t: Throwable) {
+            lastError.set("verifyCaller: ${t.message}")
+            uplinkFd.close()
+            downlinkFd.close()
+            throw t
+        }
+        if (!state.compareAndSet(STATE_IDLE, STATE_STARTING)) {
+            Log.w(TAG, "startVoipRecord rejected — state=${state.get()} not IDLE")
+            uplinkFd.close()
+            downlinkFd.close()
+            return 0
+        }
+
+        // Remote side first: the policy must be in place before the mic opens,
+        // so a messenger that re-routes on our mic grab is already covered.
+        val capture = VoipCapture(captureContext)
+        val dn = AudioRecorderJob(
+            "voip-remote",
+            MediaRecorder.AudioSource.REMOTE_SUBMIX,
+            sampleRate,
+            AudioFormat.CHANNEL_IN_MONO,
+            downlinkFd,
+            captureContext,
+        ) { capture.open(sampleRate) }
+        val dnOk = dn.init()
+        if (!dnOk) {
+            capture.close()
+            lastError.set("voip remote: ${dn.errorMessage}")
+            Log.w(TAG, "startVoipRecord remote failed: ${dn.errorMessage}")
+            runCatching { uplinkFd.close() }
+            runCatching { downlinkFd.close() }
+            state.set(STATE_IDLE)
+            return 0
+        }
+
+        var up = AudioRecorderJob("voip-local", micSource, sampleRate, AudioFormat.CHANNEL_IN_MONO, uplinkFd, captureContext)
+        var upOk = up.init()
+        if (!upOk && micSource != MediaRecorder.AudioSource.MIC) {
+            Log.w(TAG, "voip mic source=$micSource failed (${up.errorMessage}); trying MIC")
+            up = AudioRecorderJob("voip-local", MediaRecorder.AudioSource.MIC, sampleRate, AudioFormat.CHANNEL_IN_MONO, uplinkFd, captureContext)
+            upOk = up.init()
+        }
+        Log.i(TAG, "startVoipRecord init: local=$upOk(${up.errorMessage}) remote=true")
+
+        voip = capture
+        downlinkJob = dn
+        dn.start()
+        var mask = 0b10
+        if (upOk) {
+            uplinkJob = up
+            up.start()
+            mask = mask or 0b01
+        } else {
+            lastError.set("voip local: ${up.errorMessage}")
+            runCatching { uplinkFd.close() }
+        }
+        state.set(STATE_DUAL)
+        return mask
+    }
+
     override fun stop() {
         verifyCaller()
         // Drop state first so any lingering pump exits its loop on next read.
@@ -184,6 +256,8 @@ class RecorderService : IRecorderService.Stub() {
         downlinkJob?.stop()
         uplinkJob = null
         downlinkJob = null
+        voip?.close()
+        voip = null
     }
 
     override fun getState(): Int = state.get()

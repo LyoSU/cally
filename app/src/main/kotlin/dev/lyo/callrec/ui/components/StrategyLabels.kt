@@ -17,6 +17,8 @@ fun strategyQuality(strategy: Strategy): String = when (strategy) {
         stringResource(R.string.rec_quality_good)
 
     Strategy.SingleMic -> stringResource(R.string.rec_quality_partial)
+
+    Strategy.Messenger -> stringResource(R.string.rec_quality_good)
 }
 
 /** User-facing message for a recorder failure or setup stage. */
@@ -29,5 +31,6 @@ fun FailureReason.messageRes(): Int = when (this) {
     FailureReason.SignatureMismatch -> R.string.rec_reason_signature_mismatch
     FailureReason.InitFailed -> R.string.rec_reason_init_failed
     FailureReason.AllSilent -> R.string.rec_reason_all_silent
+    FailureReason.MessengerUnsupported -> R.string.rec_reason_messenger_unsupported
     FailureReason.Unknown -> R.string.rec_reason_unknown
 }

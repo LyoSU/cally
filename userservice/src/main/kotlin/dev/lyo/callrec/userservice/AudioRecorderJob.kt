@@ -36,6 +36,8 @@ internal class AudioRecorderJob(
     private val channelMask: Int,
     private val outFd: ParcelFileDescriptor,
     private val context: Context,
+    /** Builds the AudioRecord itself (e.g. an audio-policy sink); runs on the main Looper. */
+    private val factory: (() -> AudioRecord)? = null,
 ) {
     private val running = AtomicBoolean(false)
     private val lastError = AtomicReference<String?>(null)
@@ -55,8 +57,16 @@ internal class AudioRecorderJob(
         val targetBuf = (sampleRate * channels * 2) / 4 // ~250ms
         val bufSize = maxOf(minBuf * 2, targetBuf)
 
-        val rec = constructOnMainLooper(source, sampleRate, channelMask, encoding, bufSize)
-            ?: return false
+        val rec = constructOnMainLooper {
+            if (factory == null) {
+                tryCtor(source, sampleRate, channelMask, encoding, bufSize)
+            } else {
+                runCatching(factory).onFailure {
+                    lastError.set(it.message ?: it.javaClass.simpleName)
+                    Log.w(TAG, "$tag factory threw", it)
+                }.getOrNull()
+            }
+        } ?: return false
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             val msg = "AudioRecord state=${rec.state} (not INITIALIZED) source=$source"
             Log.w(TAG, msg)
@@ -79,23 +89,17 @@ internal class AudioRecorderJob(
      * the static lookup that AppOps performs reads thread-local hooks set up
      * by ActivityThread when running on the main Looper.
      */
-    private fun constructOnMainLooper(
-        src: Int,
-        sr: Int,
-        ch: Int,
-        enc: Int,
-        buf: Int,
-    ): AudioRecord? {
+    private fun constructOnMainLooper(build: () -> AudioRecord?): AudioRecord? {
         val mainLooper = Looper.getMainLooper()
         val onMain = mainLooper.thread === Thread.currentThread()
-        if (onMain) return tryCtor(src, sr, ch, enc, buf)
+        if (onMain) return build()
 
         val result = AtomicReference<AudioRecord?>(null)
         val err = AtomicReference<Throwable?>(null)
         val latch = CountDownLatch(1)
         Handler(mainLooper).post {
             try {
-                result.set(tryCtor(src, sr, ch, enc, buf))
+                result.set(build())
             } catch (t: Throwable) {
                 err.set(t)
             } finally {

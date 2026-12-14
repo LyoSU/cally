@@ -4,6 +4,16 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Messenger calls on Android 14+ (Settings → Messenger calls, off by default). Both sides are recorded when the phone allows it, otherwise just the other person (#27).
+
+### Changed
+- If Shizuku stops mid-call (for example when the phone is plugged into a computer), the recording so far is saved and a new one starts as soon as Shizuku is back. The "Shizuku stopped" notification now opens Shizuku.
+- Simpler settings and setup: fewer explanations, recording method is one row.
+
+### Removed
+- The sample-rate and "Record ringing" settings. "Record ringing" did nothing and the sample rate reset on restart; recording is always 16 kHz.
+
 ## [0.6.0-beta.1] — 2026-12-14
 
 ### Added

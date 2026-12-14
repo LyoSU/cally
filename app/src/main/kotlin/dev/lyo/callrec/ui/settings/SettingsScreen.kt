@@ -38,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -92,8 +91,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     val autoRecord by container.settings.autoRecord.collectAsState(initial = true)
-    val ringback by container.settings.recordIncludingRingback.collectAsState(initial = true)
-    val sampleRate by container.settings.sampleRate.collectAsState(initial = 16_000)
+    val recordMessengers by container.settings.recordMessengers.collectAsState(initial = false)
     val format by container.settings.format.collectAsState(initial = RecordingFormat.AAC)
     val sttBaseUrl by container.settings.sttBaseUrl.collectAsState(initial = AppSettings.DEFAULT_STT_BASE_URL)
     val sttApiKey by container.settings.sttApiKey.collectAsState(initial = "")
@@ -203,65 +201,33 @@ fun SettingsScreen(
                         checked = autoRecord,
                         onCheckedChange = { scope.launch { container.settings.setAutoRecord(it) } },
                     )
-                    Divider()
-                    ToggleRow(
-                        title = stringResource(R.string.settings_ringback),
-                        checked = ringback,
-                        onCheckedChange = { scope.launch { container.settings.setRecordIncludingRingback(it) } },
-                    )
-                    Divider()
-                    SampleRateRow(
-                        current = sampleRate,
-                        onSelect = {
-                            scope.launch {
-                                container.settings.setSampleRate(it)
-                                container.recorder.setSampleRate(it)
-                            }
-                        },
-                    )
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        Divider()
+                        ToggleRow(
+                            title = stringResource(R.string.settings_record_messengers),
+                            checked = recordMessengers,
+                            onCheckedChange = { scope.launch { container.settings.setRecordMessengers(it) } },
+                        )
+                    }
                     Divider()
                     FormatRow(
                         current = format,
                         onSelect = { scope.launch { container.settings.setFormat(it) } },
                     )
-                }
-
-                SectionHeader(stringResource(R.string.settings_section_calibration))
-                SettingCard {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Text(
-                            stringResource(R.string.settings_calibration_status),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        val preferred = capabilities?.preferredStrategy
-                        val statusText = if (preferred != null) {
-                            strategyQuality(preferred)
-                        } else {
-                            stringResource(R.string.settings_calibration_unknown)
-                        }
-                        Text(
-                            statusText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        val calibrationDone = stringResource(R.string.settings_calibration_done)
-                        OutlinedButton(
-                            onClick = {
-                                scope.launch {
-                                    container.capabilities.clear()
-                                    snackbar.showSnackbar(calibrationDone)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Icon(Icons.Outlined.RestartAlt, contentDescription = null)
-                            Spacer(Modifier.size(8.dp))
-                            Text(stringResource(R.string.settings_calibration_reset))
-                        }
-                    }
+                    Divider()
+                    val calibrationDone = stringResource(R.string.settings_calibration_done)
+                    ResetRow(
+                        title = stringResource(R.string.settings_calibration_status),
+                        value = capabilities?.preferredStrategy?.let { strategyQuality(it) }
+                            ?: stringResource(R.string.settings_calibration_unknown),
+                        resetLabel = stringResource(R.string.settings_calibration_reset),
+                        onReset = {
+                            scope.launch {
+                                container.capabilities.clear()
+                                snackbar.showSnackbar(calibrationDone)
+                            }
+                        },
+                    )
                 }
 
                 SectionHeader(stringResource(R.string.settings_section_transcribe))
@@ -551,34 +517,6 @@ private fun ToggleRow(
 }
 
 @Composable
-private fun SampleRateRow(
-    current: Int,
-    onSelect: (Int) -> Unit,
-) {
-    Column(modifier = Modifier.padding(20.dp)) {
-        Text(
-            stringResource(R.string.settings_sample_rate),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(Modifier.height(12.dp))
-        ButtonGroup(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(8_000, 16_000, 48_000).forEach { rate ->
-                ToggleButton(
-                    checked = current == rate,
-                    onCheckedChange = { onSelect(rate) },
-                    shapes = ToggleButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f),
-                ) { Text(stringResource(R.string.settings_sample_rate_khz, rate / 1000)) }
-            }
-        }
-    }
-}
-
-@Composable
 private fun FormatRow(
     current: RecordingFormat,
     onSelect: (RecordingFormat) -> Unit,
@@ -643,6 +581,25 @@ private fun LinkRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun ResetRow(title: String, value: String, resetLabel: String, onReset: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            Text(value, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onReset) {
+            Icon(Icons.Outlined.RestartAlt, contentDescription = resetLabel)
+        }
     }
 }
 

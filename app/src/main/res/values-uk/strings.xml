@@ -5,11 +5,9 @@
     <!-- Onboarding -->
     <string name="onboarding_title">Налаштуйте cally</string>
     <string name="onboarding_step_install">Встановіть Shizuku</string>
-    <string name="onboarding_step_install_desc">Безкоштовний застосунок, root не потрібен.</string>
     <string name="onboarding_step_activate">Запустіть Shizuku</string>
     <string name="onboarding_step_activate_desc">Через бездротове налагодження.</string>
     <string name="onboarding_step_grant">Дайте доступ</string>
-    <string name="onboarding_step_grant_desc">Дозвольте cally працювати з Shizuku.</string>
     <string name="onboarding_continue">Далі</string>
     <string name="onboarding_open_shizuku">Відкрити Shizuku</string>
 
@@ -94,9 +92,9 @@
 
     <!-- Recording status -->
     <string name="rec_status_idle">Готово до запису</string>
-    <string name="rec_status_active_dual">Записуємо вас і співрозмовника</string>
-    <string name="rec_status_active_single_full">Обоє на одній доріжці</string>
-    <string name="rec_status_active_mic_only">Лише ваш голос: телефон не дає записати співрозмовника</string>
+    <string name="rec_status_active_dual">Записуємо обидві сторони</string>
+    <string name="rec_status_active_single_full">Записуємо обидві сторони</string>
+    <string name="rec_status_active_mic_only">Записуємо лише вас</string>
     <string name="rec_status_active_voice_memo">Іде запис</string>
 
     <!-- Why recording isn't running -->
@@ -107,6 +105,7 @@
     <string name="rec_reason_signature_mismatch">Не вдалося перевірити цю копію cally. Перевстановіть її.</string>
     <string name="rec_reason_init_failed">Не вдалося почати запис на цьому телефоні</string>
     <string name="rec_reason_all_silent">Дзвінок записався без звуку</string>
+    <string name="rec_reason_messenger_unsupported">Цей телефон не дозволяє записувати дзвінки в месенджерах</string>
     <string name="rec_reason_unknown">Запис не вдався</string>
 
     <!-- Recording without a call -->
@@ -134,12 +133,10 @@
     <string name="settings_title">Налаштування</string>
     <string name="settings_section_recording">Запис</string>
     <string name="settings_auto_record">Автоматичний запис</string>
-    <string name="settings_ringback">Записувати гудки</string>
-    <string name="settings_sample_rate">Якість</string>
+    <string name="settings_record_messengers">Дзвінки в месенджерах</string>
     <string name="settings_format">Формат</string>
     <string name="settings_format_wav">WAV, без втрат</string>
     <string name="settings_format_aac">AAC, у 5 разів менший</string>
-    <string name="settings_section_calibration">Калібрування</string>
     <string name="settings_calibration_status">Спосіб запису</string>
     <string name="settings_calibration_unknown">Визначиться під час першого дзвінка</string>
     <string name="settings_calibration_reset">Відкалібрувати знову</string>
@@ -198,7 +195,7 @@
     <string name="daemon_notinstalled_title">Shizuku не встановлено</string>
     <string name="daemon_notinstalled_body">Натисніть, щоб налаштувати</string>
     <string name="daemon_notrunning_title">Shizuku зупинився</string>
-    <string name="daemon_notrunning_body">Запустіть його знову, щоб записувати дзвінки</string>
+    <string name="daemon_notrunning_body">Торкніться, щоб відкрити Shizuku й запустити</string>
     <string name="daemon_nopermission_title">cally потрібен доступ до Shizuku</string>
     <string name="daemon_nopermission_body">Натисніть, щоб дозволити</string>
     <string name="daemon_stale_title">Запис треба перезапустити</string>
@@ -222,7 +219,6 @@
     <string name="onboarding_step_perms_desc">Мікрофон, телефон, журнал дзвінків і контакти.</string>
     <string name="onboarding_recheck">Перевірити ще раз</string>
     <string name="err_shizuku_denied_manual">%1$s. Дозвольте cally в Shizuku.</string>
-    <string name="settings_sample_rate_khz">%1$d кГц</string>
     <string name="waveform_progress">Місце відтворення</string>
     <string name="duration_seconds_short">%1$d с</string>
     <string name="speaker_me">Я</string>

@@ -200,7 +200,7 @@ internal fun StatusBanner(
 private fun humanStatus(strategy: Strategy?, voiceMemo: Boolean): String {
     if (voiceMemo) return stringResource(R.string.rec_status_active_voice_memo)
     return when (strategy) {
-        Strategy.DualUplinkDownlink, Strategy.DualMicDownlink ->
+        Strategy.DualUplinkDownlink, Strategy.DualMicDownlink, Strategy.Messenger ->
             stringResource(R.string.rec_status_active_dual)
 
         Strategy.SingleVoiceCallStereo, Strategy.SingleVoiceCallMono ->

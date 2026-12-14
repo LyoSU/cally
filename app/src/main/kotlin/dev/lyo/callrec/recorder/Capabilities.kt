@@ -68,7 +68,12 @@ enum class Strategy(
     SingleVoiceCallStereo(null, null, AudioSource.VOICE_CALL, true, false),
     SingleVoiceCallMono(null, null, AudioSource.VOICE_CALL, false, false),
     SingleMic(null, null, AudioSource.MIC, false, false),
+
+    /** Messenger call (Android 14+): mic plus an audio-policy copy of the app's playback. Never in the ladder. */
+    Messenger(AudioSource.VOICE_COMMUNICATION, null, null, false, true),
     ;
+
+    val isMessenger: Boolean get() = this == Messenger
 
     val displayName: String get() = when (this) {
         DualUplinkDownlink -> "Dual: UPLINK + DOWNLINK"
@@ -76,6 +81,7 @@ enum class Strategy(
         SingleVoiceCallStereo -> "VOICE_CALL stereo"
         SingleVoiceCallMono -> "VOICE_CALL mono"
         SingleMic -> "MIC only"
+        Messenger -> "Messenger"
     }
 }
 

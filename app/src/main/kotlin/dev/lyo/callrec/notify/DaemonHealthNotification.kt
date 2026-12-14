@@ -32,13 +32,13 @@ object DaemonHealthNotification {
             is DaemonHealth.Unhealthy -> R.string.daemon_unhealthy_title to R.string.daemon_unhealthy_body
             DaemonHealth.Idle, is DaemonHealth.Bound -> return
         }
+        // Stopped Shizuku is fixed in Shizuku itself, so go straight there.
+        val target = (if (health == DaemonHealth.NotRunning) shizukuLaunchIntent(ctx) else null)
+            ?: Intent(ctx, MainActivity::class.java).putExtra(EXTRA_FROM_HEALTH_NOTIF, true)
         val tap = PendingIntent.getActivity(
             ctx,
             0,
-            Intent(ctx, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                putExtra(EXTRA_FROM_HEALTH_NOTIF, true)
-            },
+            target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notif = NotificationCompat.Builder(ctx, NotificationChannels.ID_STATUS)
@@ -54,4 +54,8 @@ object DaemonHealthNotification {
         // POST_NOTIFICATIONS denied: dropping the alert is acceptable.
         runCatching { nm.notify(NOTIF_ID, notif) }
     }
+
+    private fun shizukuLaunchIntent(ctx: Context): Intent? = runCatching { ctx.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE) }.getOrNull()
+
+    private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
 }

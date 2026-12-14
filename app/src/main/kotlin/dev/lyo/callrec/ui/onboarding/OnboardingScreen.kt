@@ -144,7 +144,6 @@ fun OnboardingScreen(
                 index = 1,
                 icon = Icons.Outlined.Download,
                 title = stringResource(R.string.onboarding_step_install),
-                desc = stringResource(R.string.onboarding_step_install_desc),
                 done = shizukuInstalled,
                 action = if (!shizukuInstalled) {
                     { openShizukuStorePage(ctx) }
@@ -170,7 +169,6 @@ fun OnboardingScreen(
                 index = 3,
                 icon = Icons.Outlined.Verified,
                 title = stringResource(R.string.onboarding_step_grant),
-                desc = stringResource(R.string.onboarding_step_grant_desc),
                 done = shizukuPermitted,
                 action = if (shizukuActivated && !shizukuPermitted) {
                     { scope.launch { container.shizuku.requestPermission() } }
@@ -312,7 +310,7 @@ private fun StepCard(
     index: Int,
     icon: ImageVector,
     title: String,
-    desc: String,
+    desc: String? = null,
     done: Boolean,
     action: (() -> Unit)?,
     actionLabel: String,
@@ -354,11 +352,14 @@ private fun StepCard(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    Text(
-                        desc,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    // A finished step needs no explanation.
+                    if (desc != null && !done) {
+                        Text(
+                            desc,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             if (action != null) {

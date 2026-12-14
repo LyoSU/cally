@@ -45,7 +45,7 @@ class RecorderController(
     private val storage: RecordingStorage,
     private val capabilities: CapabilitiesStore,
     private val scope: CoroutineScope,
-    private var sampleRate: Int = 16_000,
+    private val sampleRate: Int = 16_000,
     private val formatProvider: () -> RecordingFormat = { RecordingFormat.AAC },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -131,10 +131,6 @@ class RecorderController(
     /** Whether this session's end-of-call verdict may touch the capability cache. */
     @Volatile private var sessionMutatesCache = false
 
-    fun setSampleRate(hz: Int) {
-        sampleRate = hz
-    }
-
     /**
      * Starts the most likely strategy and verifies it produces audible PCM.
      * If the verification fails, automatically rolls down the ladder.
@@ -145,10 +141,10 @@ class RecorderController(
      *   IN_CALL / IN_COMMUNICATION at start — silence then says nothing about
      *   the strategy, so the capability cache is left untouched.
      */
-    fun start(callId: String, voiceMemo: Boolean = false, callAudioLive: Boolean = true) {
+    fun start(callId: String, voiceMemo: Boolean = false, callAudioLive: Boolean = true, messenger: Boolean = false) {
         gate.launchStart { gen ->
             try {
-                startInternal(callId, voiceMemo, callAudioLive, gen)
+                startInternal(callId, voiceMemo, callAudioLive, messenger, gen)
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
@@ -164,7 +160,7 @@ class RecorderController(
         _state.value = RecordingState.Failed(reason, kind)
     }
 
-    private suspend fun startInternal(callId: String, voiceMemo: Boolean, callAudioLive: Boolean, gen: Long) {
+    private suspend fun startInternal(callId: String, voiceMemo: Boolean, callAudioLive: Boolean, messenger: Boolean, gen: Long) {
         if (activeOutcome != null) {
             L.w("Recorder", "start() while already active — ignored")
             return
@@ -217,6 +213,10 @@ class RecorderController(
         if (mutateCache) capabilities.update { StrategyPolicy.decay(it, clock()) }
         val caps = capabilities.current() ?: Capabilities(android.os.Build.FINGERPRINT, null)
         L.i("Recorder", "caps preferred=${caps.preferredStrategy?.name ?: "-"} silent=${caps.knownSilent.map { it.name }} failedInit=${caps.knownFailedInit.map { it.name }}")
+        if (messenger) {
+            startMessenger(svc, callId, gen)
+            return
+        }
         if (voiceMemo) {
             // No call audio path — pin to MIC and skip both the device
             // capability cache and the silence watchdog (mic ambient is
@@ -230,7 +230,7 @@ class RecorderController(
             // declare the device dead.
             L.w("Recorder", "ladder filter emptied — using full natural list as last resort")
             if (mutateCache) capabilities.update { it.copy(knownFailedInit = emptySet(), knownSilent = emptySet()) }
-            Strategy.entries.toList()
+            Strategy.entries.filterNot { it.isMessenger }
         }
         L.i("Recorder", "callId=$callId ladder=${ladder.map { it.name }}")
 
@@ -347,6 +347,69 @@ class RecorderController(
                 startWatchdog(gen)
             }
         }
+    }
+
+    /** Messenger calls skip the ladder and the capability cache: there is one method, and it works or it doesn't. */
+    private fun startMessenger(svc: IRecorderService, callId: String, gen: Long) {
+        sessionMutatesCache = false
+        _state.value = RecordingState.Probing(Strategy.Messenger)
+        val outcome = try {
+            tryMessenger(svc, callId)
+        } catch (e: Exception) {
+            L.w("Recorder", "messenger start failed: ${e.message}")
+            fail("messenger: ${e.javaClass.simpleName}", FailureReason.DaemonUnavailable)
+            return
+        }
+        if (outcome == null) {
+            val err = runCatching { svc.lastError }.getOrNull().orEmpty()
+            L.w("Recorder", "messenger INIT_FAIL: $err")
+            fail("messenger: $err", FailureReason.MessengerUnsupported)
+            return
+        }
+        adopt(outcome)
+        startWatchdog(gen)
+    }
+
+    private fun tryMessenger(svc: IRecorderService, callId: String): Outcome? {
+        val upPair = ParcelFileDescriptor.createReliablePipe()
+        val dnPair = ParcelFileDescriptor.createReliablePipe()
+        val (upRead, upWrite) = upPair[0] to upPair[1]
+        val (dnRead, dnWrite) = dnPair[0] to dnPair[1]
+        val mask = try {
+            svc.startVoipRecord(Strategy.Messenger.uplinkSource!!, sampleRate, upWrite, dnWrite)
+        } catch (e: Exception) {
+            runCatching { upRead.close() }
+            runCatching { dnRead.close() }
+            throw e
+        } finally {
+            runCatching { upWrite.close() }
+            runCatching { dnWrite.close() }
+        }
+        if (mask and 0b10 == 0) {
+            runCatching { upRead.close() }
+            runCatching { dnRead.close() }
+            if (mask == 0) checkNotBusy(svc)
+            runCatching { svc.stop() }
+            return null
+        }
+        val ext = currentExt()
+        val dnMeter = AudioLevelMeter(sampleRate)
+        val dnFile = storage.create(callId, "downlink", ext)
+        if (mask and 0b01 == 0) {
+            // Mic refused (another app holds it exclusively): keep the other side at least.
+            L.w("Recorder", "messenger: mic unavailable, recording the other party only")
+            runCatching { upRead.close() }
+            uplinkMeter = dnMeter
+            downlinkMeter = null
+            pumpThreads += spawnPump(dnRead, dnFile, channels = 1, meter = dnMeter).also { it.start() }
+            return Outcome.Single(dnFile, Strategy.Messenger)
+        }
+        val upMeter = AudioLevelMeter(sampleRate).also { uplinkMeter = it }
+        downlinkMeter = dnMeter
+        val upFile = storage.create(callId, "uplink", ext)
+        pumpThreads += spawnPump(upRead, upFile, channels = 1, meter = upMeter).also { it.start() }
+        pumpThreads += spawnPump(dnRead, dnFile, channels = 1, meter = dnMeter).also { it.start() }
+        return Outcome.Dual(upFile, dnFile, Strategy.Messenger)
     }
 
     private fun openStrategy(

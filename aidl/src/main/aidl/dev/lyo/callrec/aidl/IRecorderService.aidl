@@ -73,6 +73,21 @@ interface IRecorderService {
      */
     int getBypassHealth() = 4;
 
+    /**
+     * Messenger (VoIP) call capture, Android 14+. The remote side comes from a
+     * dynamic audio-policy mix over USAGE_VOICE_COMMUNICATION playback; the
+     * local side from [micSource], falling back to MIC.
+     *
+     * @return the same bitmask as startDualRecord: bit0 = local (mic) track,
+     *         bit1 = remote track. 0 = nothing started; see getLastError.
+     */
+    int startVoipRecord(
+        int micSource,
+        int sampleRate,
+        in ParcelFileDescriptor uplinkFd,
+        in ParcelFileDescriptor downlinkFd
+    ) = 5;
+
     /** Stops any active recording. Safe to call from idle. */
     void stop() = 10;
 

@@ -58,8 +58,12 @@ class CallMonitorService : LifecycleService() {
     /** First CALL_START of this call (ring or dial); anchors the CallLog post-mortem. */
     @Volatile private var callFirstSeenAt: Long? = null
     private var manualMode: Boolean = false
+
+    /** Messenger (VoIP) call: audio-policy capture instead of the modem ladder. */
+    private var messengerMode: Boolean = false
     private var recordingStarted: Boolean = false
     private var kickoffJob: Job? = null
+    private var lastStartId: Int = 0
     private var shizukuAttached = false
 
     override fun onCreate() {
@@ -69,10 +73,12 @@ class CallMonitorService : LifecycleService() {
             RecordingNotification.build(this, RecorderController.Outcome.Failed("…", FailureReason.Starting)),
         )
         observeRecorderState()
+        resumeAfterShizukuRestart()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        lastStartId = startId
         if (intent == null) {
             // START_STICKY respawn after the process was killed. Treating it
             // as a call start without a call would record the mic for nothing.
@@ -116,13 +122,15 @@ class CallMonitorService : LifecycleService() {
                 phoneState = intent.getStringExtra(EXTRA_PHONE_STATE),
                 number = intent.getStringExtra(EXTRA_NUMBER),
                 startId = startId,
+                messenger = intent.getBooleanExtra(EXTRA_MESSENGER, false),
             )
         }
         return START_STICKY
     }
 
-    private fun handleCallStart(phoneState: String?, number: String?, startId: Int) {
+    private fun handleCallStart(phoneState: String?, number: String?, startId: Int, messenger: Boolean = false) {
         manualMode = false
+        if (!recordingStarted) messengerMode = messenger
         if (callFirstSeenAt == null) callFirstSeenAt = System.currentTimeMillis()
         // Empty on Android 9+ for non-default-dialer apps; CallLog post-mortem
         // covers that. Keep the first number we saw for this call.
@@ -138,6 +146,41 @@ class CallMonitorService : LifecycleService() {
             recordingStarted = true
             kickoffJob = lifecycleScope.launch { kickoff(phoneState, startId) }
         }
+    }
+
+    /**
+     * Shizuku dies whenever adbd restarts: plugging into a computer (USB mode
+     * switch), `adb tcpip` / `adb usb`, or toggling debugging. The daemon dies
+     * with it and the recording ends. If Shizuku comes back while the call is
+     * still on, save what we have and carry on in a new recording.
+     */
+    private fun resumeAfterShizukuRestart() = lifecycleScope.launch {
+        var lostMidCall = false
+        container.shizuku.health.collect { h ->
+            when {
+                h.isFault && recordingStarted && !manualMode -> {
+                    if (!lostMidCall) L.w("Service", "Shizuku lost mid-call ($h)")
+                    lostMidCall = true
+                }
+
+                h is DaemonHealth.Bound && lostMidCall -> {
+                    lostMidCall = false
+                    val messenger = messengerMode
+                    if (!callStillOn(messenger)) return@collect
+                    L.i("Service", "Shizuku back mid-call — saving part one and recording again")
+                    kickoffJob?.cancel()
+                    stopRecordingAndAwait("shizuku_restarted")
+                    handleCallStart(TelephonyManager.EXTRA_STATE_OFFHOOK, null, lastStartId, messenger)
+                }
+            }
+        }
+    }
+
+    private fun callStillOn(messenger: Boolean): Boolean = if (messenger) {
+        (getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager).mode ==
+            android.media.AudioManager.MODE_IN_COMMUNICATION
+    } else {
+        CellularCall.isActive(this)
     }
 
     private fun attachShizuku() {
@@ -220,7 +263,12 @@ class CallMonitorService : LifecycleService() {
             L.i("Service", "kickoff: starting recorder")
             val callId = container.storage.newCallId()
             currentCallId = callId
-            container.recorder.start(callId, voiceMemo = manualMode, callAudioLive = callAudioLive)
+            container.recorder.start(
+                callId,
+                voiceMemo = manualMode,
+                callAudioLive = callAudioLive,
+                messenger = messengerMode && !manualMode,
+            )
             success = true
         } finally {
             if (!success) {
@@ -286,6 +334,8 @@ class CallMonitorService : LifecycleService() {
         // post-stop bookkeeping below depends on knowing whether this was a
         // voice-memo session (skip CallLog lookup, persist as "VoiceMemo").
         val wasVoiceMemo = manualMode
+        val wasMessenger = messengerMode
+        messengerMode = false
         currentCallId = null
         callStartedAt = null
         callFirstSeenAt = null
@@ -326,7 +376,9 @@ class CallMonitorService : LifecycleService() {
             // attribute, and the CallLog lookup would silently
             // mis-tag an unrelated recent call onto a dictation.
             val anchor = firstSeenAt ?: startedAt
-            if (!wasVoiceMemo && anchor != null) {
+            // Messenger calls aren't in the system call log; a lookup would
+            // attach the number of some unrelated SIM call.
+            if (!wasVoiceMemo && !wasMessenger && anchor != null) {
                 runCatching {
                     val existing = container.db.calls().byId(id)
                     if (existing?.contactNumber.isNullOrBlank()) {
@@ -480,6 +532,7 @@ class CallMonitorService : LifecycleService() {
 
         const val EXTRA_PHONE_STATE = "phone_state"
         const val EXTRA_NUMBER = "number"
+        const val EXTRA_MESSENGER = "messenger"
 
         /** Wait after OFFHOOK for MODE_IN_CALL before recording with a read-only cache. */
         private const val OFFHOOK_MODE_WAIT_MS = 10_000L

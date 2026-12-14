@@ -26,8 +26,8 @@ import dev.lyo.callrec.permissions.AppPermissions
  * the *modem* voice path, which is silent by construction during a VoIP call.
  * The ladder walks every strategy, captures silence, and writes the verdict
  * into the device capability cache as `knownSilent`, so one WhatsApp call can
- * degrade the next genuine one. Voice-memo mode is the supported way to
- * record anything that is not a SIM call.
+ * degrade the next genuine one. A call that isn't a SIM call is recorded
+ * through the messenger path instead, when the user has turned it on.
  *
  * The discriminator is per-subscription telephony state: it knows nothing
  * about self-managed calls and stays `CALL_STATE_IDLE` for their whole

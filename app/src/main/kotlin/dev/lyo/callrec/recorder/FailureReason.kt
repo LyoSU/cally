@@ -27,5 +27,7 @@ enum class FailureReason {
 
     /** Every strategy opened but produced only silence. */
     AllSilent,
+
+    MessengerUnsupported,
     Unknown,
 }

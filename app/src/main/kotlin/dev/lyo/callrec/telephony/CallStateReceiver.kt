@@ -72,9 +72,15 @@ class CallStateReceiver : BroadcastReceiver() {
                         // land here. See [CellularCall] for why recording
                         // them poisons the capability cache rather than just
                         // producing a junk file.
-                        if (!CellularCall.isActive(ctx)) {
-                            L.i("Receiver", "$state with no SIM call — VoIP/self-managed, skipping")
-                            return@launch
+                        val messenger = !CellularCall.isActive(ctx)
+                        if (messenger) {
+                            val wanted = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                                runCatching { container.settings.recordMessengers.first() }.getOrDefault(false)
+                            if (!wanted) {
+                                L.i("Receiver", "$state with no SIM call — messenger call, recording off")
+                                return@launch
+                            }
+                            L.i("Receiver", "$state with no SIM call — recording as messenger call")
                         }
                         // Pre-promote the process to a foreground UI state
                         // via the overlay trick — without it, Android 14+
@@ -116,6 +122,7 @@ class CallStateReceiver : BroadcastReceiver() {
                             action = CallMonitorService.ACTION_CALL_START
                             putExtra(CallMonitorService.EXTRA_PHONE_STATE, state)
                             if (number != null) putExtra(CallMonitorService.EXTRA_NUMBER, number)
+                            putExtra(CallMonitorService.EXTRA_MESSENGER, messenger)
                         }
                         runCatching { ContextCompat.startForegroundService(ctx, svc) }
                             .onFailure { L.e("Receiver", "startForegroundService failed: ${it.message}") }
