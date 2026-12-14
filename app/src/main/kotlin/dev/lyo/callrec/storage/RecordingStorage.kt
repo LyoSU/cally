@@ -50,7 +50,9 @@ class RecordingStorage(
         val fileName = "$name.$ext"
 
         val folderUri = folderUriProvider()
-        val docUri = folderUri?.let { uri -> createSafDocument(uri, fileName, ext) }
+        val docUri = folderUri
+            ?.let { uri -> createSafDocument(uri, fileName, ext) }
+            ?.takeIf { probeSeekableWrite(it) }
         val path = docUri?.toString() ?: File(baseDir, fileName).absolutePath
         return RecordingFile(name = name, tag = tag, path = path, appCtx = appCtx)
     }
@@ -77,6 +79,23 @@ class RecordingStorage(
                 ?.uri
         }.onFailure { L.w(TAG, "SAF folder inaccessible, falling back to legacy dir", it) }.getOrNull()
             .also { if (it == null) L.w(TAG, "SAF folder unavailable, recording to legacy dir") }
+
+    // Encoders need a seekable "rw" descriptor (MediaMuxer, WAV header rewrite).
+    // Cloud-backed providers often only stream, and finding that out once the
+    // call is already being recorded would lose it.
+    private fun probeSeekableWrite(uri: Uri): Boolean {
+        val ok = runCatching {
+            appCtx.contentResolver.openFileDescriptor(uri, "rw")?.use { pfd ->
+                android.system.Os.lseek(pfd.fileDescriptor, 0, android.system.OsConstants.SEEK_SET)
+                true
+            } ?: false
+        }.getOrDefault(false)
+        if (!ok) {
+            L.w(TAG, "SAF folder doesn't support seekable writes, recording to legacy dir")
+            runCatching { android.provider.DocumentsContract.deleteDocument(appCtx.contentResolver, uri) }
+        }
+        return ok
+    }
 
     companion object {
         // Canonical Crockford base32: 32 unique chars, digits before letters,
