@@ -132,6 +132,9 @@ dependencies {
     implementation(platform(libs.compose.bom))
     androidTestImplementation(platform(libs.compose.bom))
     implementation(libs.bundles.compose)
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.blur.materials)
     debugImplementation(libs.compose.ui.tooling)
 
     // Persistence

@@ -30,33 +30,36 @@ import androidx.compose.ui.unit.dp
 import dev.lyo.callrec.R
 
 @Composable
-internal fun EmptySearch(query: String) {
+internal fun EmptySearch(query: String, modifier: Modifier = Modifier) {
     EmptyState(
+        modifier = modifier,
         icon = Icons.Outlined.Search,
         title = stringResource(R.string.primary_empty_search, query),
     )
 }
 
 @Composable
-internal fun EmptyFilter() {
+internal fun EmptyFilter(modifier: Modifier = Modifier) {
     EmptyState(
+        modifier = modifier,
         icon = Icons.Outlined.Star,
         title = stringResource(R.string.primary_empty_filter_title),
     )
 }
 
 @Composable
-internal fun EmptyDb() {
+internal fun EmptyDb(modifier: Modifier = Modifier) {
     EmptyState(
+        modifier = modifier,
         icon = Icons.Outlined.Phone,
         title = stringResource(R.string.home_recordings_empty),
     )
 }
 
 @Composable
-private fun EmptyState(icon: ImageVector, title: String) {
+private fun EmptyState(icon: ImageVector, title: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp),
+        modifier = modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(

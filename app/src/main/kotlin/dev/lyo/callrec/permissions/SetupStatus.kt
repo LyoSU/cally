@@ -37,10 +37,10 @@ data class SetupStatus(
         fun probe(ctx: Context, container: AppContainer): SetupStatus {
             container.shizuku.refresh()
             return SetupStatus(
-                // Not `is Bound`: refresh() binds asynchronously, so probing
-                // right after a call reads the Idle that unbind() left behind
-                // and would report a broken setup while nothing is wrong.
-                shizukuReady = !container.shizuku.health.value.isFault,
+                // Only what setup can fix counts. refresh() binds asynchronously,
+                // and a stale daemon is recovered by the app, so neither may
+                // send the user back to setup.
+                shizukuReady = !container.shizuku.health.value.needsSetup,
                 runtimePermsGranted = AppPermissions.allGranted(ctx),
                 overlayGranted = Settings.canDrawOverlays(ctx),
                 batteryExempt = BatteryOptimizations.isIgnoring(ctx),

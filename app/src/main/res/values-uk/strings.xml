@@ -8,7 +8,6 @@
     <string name="onboarding_step_activate">Запустіть Shizuku</string>
     <string name="onboarding_step_activate_desc">Через бездротове налагодження.</string>
     <string name="onboarding_step_grant">Дайте доступ</string>
-    <string name="onboarding_continue">Далі</string>
     <string name="onboarding_open_shizuku">Відкрити Shizuku</string>
 
     <!-- Home screen -->
@@ -206,9 +205,6 @@
     <string name="overlay_perm_missing_body">Без цього cally не може записувати</string>
 
     <!-- Onboarding: Shizuku tip -->
-    <string name="onboarding_shizuku_tip_title">Shizuku часто зупиняється?</string>
-    <string name="onboarding_shizuku_tip_body">Спробуйте збірку від спільноти, яка сама перезапускається.</string>
-    <string name="onboarding_shizuku_tip_cta">Докладніше</string>
 
     <!-- Onboarding: notifications -->
     <string name="onboarding_notif_perm_title">Сповіщення</string>
@@ -217,7 +213,6 @@
     <!-- Misc -->
     <string name="onboarding_step_perms">Дозволи</string>
     <string name="onboarding_step_perms_desc">Мікрофон, телефон, журнал дзвінків і контакти.</string>
-    <string name="onboarding_recheck">Перевірити ще раз</string>
     <string name="err_shizuku_denied_manual">%1$s. Дозвольте cally в Shizuku.</string>
     <string name="waveform_progress">Місце відтворення</string>
     <string name="duration_seconds_short">%1$d с</string>
@@ -238,4 +233,13 @@
     <string name="nonspeech_cough">кашель</string>
     <string name="nonspeech_music">музика</string>
     <string name="nonspeech_background_voice">голос на фоні</string>
+    <string name="model_picker_search">Пошук моделей</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Усі</string>
+    <string name="model_picker_failed">Не вдалося завантажити список. Введіть ID моделі.</string>
+    <string name="model_picker_use">Використати «%1$s»</string>
+    <string name="model_picker_free">безкоштовно</string>
+    <string name="onboarding_progress">Крок %1$d з %2$d</string>
+    <string name="onboarding_step_install_desc">Безкоштовна програма, через яку cally записує дзвінки.</string>
+    <string name="onboarding_all_set">Готово</string>
 </resources>

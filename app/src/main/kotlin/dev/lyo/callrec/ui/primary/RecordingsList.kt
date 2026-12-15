@@ -43,7 +43,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,6 +71,7 @@ internal fun RecordsList(
     selected: Map<String, Unit>,
     avatarCache: SnapshotStateMap<String, String?>,
     inSelectionMode: Boolean,
+    contentPadding: PaddingValues,
     onTapRow: (CallRecord) -> Unit,
     onLongPress: (CallRecord) -> Unit,
     onSwipeDelete: (CallRecord) -> Unit,
@@ -77,11 +80,16 @@ internal fun RecordsList(
     val grouped = remember(items) { groupByBucket(ctx, items) }
 
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = contentPadding.calculateTopPadding(),
+            bottom = contentPadding.calculateBottomPadding(),
+        ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         grouped.forEach { (label, bucketItems) ->
-            stickyHeader(key = "h_$label") { BucketHeader(label) }
+            item(key = "h_$label") { Box(Modifier.animateItem()) { BucketHeader(label) } }
             items(bucketItems, key = { it.callId }) { rec ->
                 RowSwipeable(
                     rec = rec,
@@ -91,6 +99,7 @@ internal fun RecordsList(
                     onTap = { onTapRow(rec) },
                     onLongPress = { onLongPress(rec) },
                     onSwipeDelete = { onSwipeDelete(rec) },
+                    modifier = Modifier.animateItem(),
                 )
             }
         }
@@ -102,8 +111,7 @@ private fun BucketHeader(label: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(top = 12.dp, bottom = 6.dp, start = 4.dp, end = 4.dp),
+            .padding(top = 12.dp, bottom = 6.dp, start = 8.dp, end = 8.dp),
     ) {
         Text(
             label,
@@ -123,6 +131,7 @@ private fun RowSwipeable(
     onTap: () -> Unit,
     onLongPress: () -> Unit,
     onSwipeDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
@@ -140,7 +149,7 @@ private fun RowSwipeable(
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = !inSelectionMode,
         backgroundContent = { SwipeBackground() },
-        modifier = Modifier.animateContentSize(),
+        modifier = modifier.animateContentSize(),
     ) {
         RecordingRow(
             rec = rec,
@@ -183,6 +192,7 @@ private fun RecordingRow(
     onLongPress: () -> Unit,
 ) {
     val ctx = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     // JSON parse of the transcript; cache it so scrolling doesn't redo it.
     val aiTitle = remember(rec.transcript) { TranscriptCodec.extractTitle(rec.transcript) }
     val containerColor =
@@ -198,7 +208,13 @@ private fun RecordingRow(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .combinedClickable(onClick = onTap, onLongClick = onLongPress),
+            .combinedClickable(
+                onClick = onTap,
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onLongPress()
+                },
+            ),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),

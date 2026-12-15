@@ -2,6 +2,8 @@
 # Run `./gradlew dependencyUpdates` (if installed) periodically to surface upgrades.
 
 [versions]
+# Backdrop blur for the glass bars. Keep all haze artifacts on one version.
+haze = "2.2.0"
 # Build tools
 agp = "9.5.1"
 kotlin = "2.4.21"
@@ -52,6 +54,9 @@ androidx-test-runner = "1.6.2"
 espresso = "3.6.1"
 
 [libraries]
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
+haze-blur-materials = { module = "dev.chrisbanes.haze:haze-blur-materials", version.ref = "haze" }
 # AndroidX core
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }

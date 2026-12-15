@@ -4,7 +4,19 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Model picker for transcription: lists the audio models your server offers, Google's first, with prices and search.
+- Live timer while recording.
+
+### Changed
+- New look: the list scrolls under a frosted header, and a big record button sits under your thumb.
+- Setup shows one step at a time and moves on by itself when everything is ready.
+- Settings: lighter cards, tap anywhere on a row to flip a switch.
+- Setup now points to Shizuku Next, the maintained Shizuku build that restarts itself.
+
 ### Fixed
+- Opening the app no longer flashes the setup screen while Shizuku is still connecting.
+- Setup no longer gets stuck on the Shizuku access step when a recorder from an older version is still running (#54).
 - Recording didn't start at all in 0.6.0-beta.1 and beta.2: the app treated its own recorder as outdated and kept restarting it, leaving extra recorder processes behind.
 
 ## [0.6.0-beta.2] — 2026-12-14

@@ -29,7 +29,9 @@ import dev.lyo.callrec.ui.onboarding.OnboardingScreen
 import dev.lyo.callrec.ui.playback.PlaybackScreen
 import dev.lyo.callrec.ui.primary.PrimaryScreen
 import dev.lyo.callrec.ui.settings.SettingsScreen
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Route strings must stay stable: saved navigation state refers to them. */
 object Routes {
@@ -72,7 +74,13 @@ fun CallrecApp(
     LaunchedEffect(lifecycle) {
         lifecycle.currentStateFlow.collect { stage ->
             if (stage.isAtLeast(Lifecycle.State.RESUMED)) {
-                val status = SetupStatus.probe(ctx, container)
+                var status = SetupStatus.probe(ctx, container)
+                // Right after a cold start Shizuku hasn't answered yet; give it
+                // a moment before calling the setup broken.
+                if (!status.shizukuReady) {
+                    withTimeoutOrNull(3_000) { container.shizuku.health.first { !it.needsSetup } }
+                    status = SetupStatus.probe(ctx, container)
+                }
                 if (!status.allReady &&
                     currentRoute != null &&
                     currentRoute != Routes.ONBOARDING

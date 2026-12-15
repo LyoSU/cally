@@ -28,6 +28,6 @@ In scope:
 - Transcription: API key leaks, MITM against the endpoint, injection via transcript text
 - Reading the stored API key from outside the app sandbox without root
 
-Out of scope: Shizuku itself ([thedjchi/Shizuku](https://github.com/thedjchi/Shizuku/issues), [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku/issues)), your STT provider, battery drain, local storage exhaustion.
+Out of scope: Shizuku itself ([Shizuku Next](https://github.com/rushiranpise/Shizuku-Next/issues), [thedjchi/Shizuku](https://github.com/thedjchi/Shizuku/issues), [RikkaApps/Shizuku](https://github.com/RikkaApps/Shizuku/issues)), your STT provider, battery drain, local storage exhaustion.
 
 Not vulnerabilities: the `INTERNET` permission (opt-in transcription only), rejection of `http://` endpoints (cleartext is blocked on purpose).

@@ -56,4 +56,10 @@ sealed interface DaemonHealth {
      * Route new checks through here rather than re-deriving them.
      */
     val isFault: Boolean get() = this !is Bound && this !is Idle
+
+    /**
+     * Something only the user can fix in setup (install, start, grant).
+     * A stale or unhealthy daemon is ours to recover, not a setup problem.
+     */
+    val needsSetup: Boolean get() = this is NotInstalled || this is NotRunning || this is NoPermission
 }

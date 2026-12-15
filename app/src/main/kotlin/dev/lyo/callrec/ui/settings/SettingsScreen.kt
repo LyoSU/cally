@@ -7,6 +7,7 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -63,6 +65,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -96,6 +99,16 @@ fun SettingsScreen(
     val sttBaseUrl by container.settings.sttBaseUrl.collectAsState(initial = AppSettings.DEFAULT_STT_BASE_URL)
     val sttApiKey by container.settings.sttApiKey.collectAsState(initial = "")
     val sttModel by container.settings.sttModel.collectAsState(initial = AppSettings.DEFAULT_STT_MODEL)
+    var showModelPicker by remember { mutableStateOf(false) }
+    if (showModelPicker) {
+        ModelPickerSheet(
+            baseUrl = sttBaseUrl,
+            apiKey = sttApiKey,
+            current = sttModel,
+            onPick = { v -> container.appScope.launch { container.settings.setSttModel(v) } },
+            onDismiss = { showModelPicker = false },
+        )
+    }
     val cleanupAgeDays by container.settings.autoCleanupMaxAgeDays.collectAsState(initial = null)
     val cleanupSizeGb by container.settings.autoCleanupMaxSizeGb.collectAsState(initial = null)
     val capabilities by container.capabilities.flow.collectAsState(initial = null)
@@ -165,7 +178,7 @@ fun SettingsScreen(
         }
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = Modifier.fillMaxSize(), color = pageTone()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -251,12 +264,8 @@ fun SettingsScreen(
                             label = stringResource(R.string.settings_transcribe_api_key),
                             visualTransformation = PasswordVisualTransformation(),
                         )
-                        Spacer(Modifier.height(8.dp))
-                        PersistedTextField(
-                            stored = sttModel,
-                            persist = { v -> container.appScope.launch { container.settings.setSttModel(v) } },
-                            label = stringResource(R.string.settings_transcribe_model),
-                        )
+                        Spacer(Modifier.height(4.dp))
+                        ModelRow(model = sttModel, onClick = { showModelPicker = true })
                     }
                 }
 
@@ -485,7 +494,7 @@ private fun SettingCard(content: @Composable () -> Unit) {
     Card(
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = cardTone(),
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -499,9 +508,11 @@ private fun ToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    // The whole row is the target; the switch only shows the state.
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -512,7 +523,7 @@ private fun ToggleRow(
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.size(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -622,6 +633,21 @@ private fun InfoRow(title: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+private fun pageTone() = if (isSystemInDarkTheme()) {
+    MaterialTheme.colorScheme.surface
+} else {
+    MaterialTheme.colorScheme.surfaceContainer
+}
+
+// In dark mode the lowest container is darker than the page, so cards would sink.
+@Composable
+private fun cardTone() = if (isSystemInDarkTheme()) {
+    MaterialTheme.colorScheme.surfaceContainerHigh
+} else {
+    MaterialTheme.colorScheme.surfaceContainerLowest
 }
 
 @Composable

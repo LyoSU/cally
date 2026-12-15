@@ -90,7 +90,9 @@ class RecorderController(
     sealed interface RecordingState {
         data object Idle : RecordingState
         data class Probing(val attempting: Strategy) : RecordingState
-        data class Active(val outcome: Outcome) : RecordingState
+
+        /** [startedAt] is wall-clock millis, for the live timer. */
+        data class Active(val outcome: Outcome, val startedAt: Long) : RecordingState
 
         /** [reason] is diagnostic text for logs; show [kind] to users. */
         data class Failed(val reason: String, val kind: FailureReason = FailureReason.Unknown) : RecordingState
@@ -538,7 +540,7 @@ class RecorderController(
             hasDownlink = out is Outcome.Dual,
             totalFrames = 0L,
         )
-        _state.value = RecordingState.Active(out)
+        _state.value = RecordingState.Active(out, clock())
     }
 
     private enum class Recovery { Rebind, StopDaemon }

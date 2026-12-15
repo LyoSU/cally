@@ -1,6 +1,6 @@
 # cally
 
-Call recorder for stock **Pixel 6+** and other modern Android phones. **No root, no unlocked bootloader** — it runs through [Shizuku](https://github.com/thedjchi/Shizuku/releases).
+Call recorder for stock **Pixel 6+** and other modern Android phones. **No root, no unlocked bootloader** — it runs through [Shizuku](https://github.com/rushiranpise/Shizuku-Next/releases).
 
 <p align="center">
   <img src="docs/screenshots/01-home.jpg" width="180" alt="Call list">
@@ -27,12 +27,12 @@ cally records both sides as separate, clean tracks on an unmodified phone.
 
 ## Install
 
-1. Install Shizuku. Recommended: [thedjchi/Shizuku](https://github.com/thedjchi/Shizuku/releases) 13.7.0 — stable, adds auto-restart and persistent ADB pairing, supports Android 17. Its maintenance is paused, so if you want an actively developed build, [Shizuku+](https://github.com/thejaustin/ShizukuPlus/releases) is built on top of it. Any Shizuku build works, including the [original](https://github.com/RikkaApps/Shizuku/releases).
+1. Install Shizuku. Recommended: [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next/releases), the actively maintained continuation of thedjchi's fork: it restarts itself, pairs wireless debugging for you and can start on boot. It is signed with a different key, so uninstall any other Shizuku first. Any Shizuku build works, including [thedjchi's](https://github.com/thedjchi/Shizuku/releases) and the [original](https://github.com/RikkaApps/Shizuku/releases).
 2. Start it via **Wireless debugging**: Developer options → Wireless debugging → on, then *Pair via Wireless debugging* in Shizuku.
 3. Install the cally APK from [Releases](https://github.com/LyoSU/cally/releases) and grant the Shizuku permission on first launch.
 4. Make a test call.
 
-**Shizuku stops when adb restarts**: plugging the phone into a computer (the USB mode changes), `adb tcpip`/`adb usb`, or turning debugging off. cally saves the recording so far and carries on once Shizuku is back. To avoid it: keep USB debugging on and set the default USB mode to *File transfer*, or use a Shizuku build that restarts itself (thedjchi's *Watchdog*).
+**Shizuku stops when adb restarts**: plugging the phone into a computer (the USB mode changes), `adb tcpip`/`adb usb`, or turning debugging off. cally saves the recording so far and carries on once Shizuku is back. To avoid it: keep USB debugging on and set the default USB mode to *File transfer*, or use a Shizuku build that restarts itself (Shizuku Next's watchdog).
 
 **Messenger calls** (WhatsApp, Telegram, Signal and others) can be recorded on Android 14+: Settings → Messenger calls. This is new and may not work on every phone or app.
 
