@@ -23,8 +23,8 @@ android {
         applicationId = "dev.lyo.callrec"
         minSdk = 31
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.6.0-beta.4"
+        versionCode = 12
+        versionName = "0.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

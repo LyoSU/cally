@@ -4,6 +4,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-15
+
+First stable 0.6.0. Everything from 0.6.0-beta.1 to beta.4, plus:
+
 ### Added
 - Record rules: auto-record all calls, only unknown numbers or only contacts, plus a "Never record" list. Add numbers from contacts in Settings or from a call's player. Incoming calls on the list aren't recorded at all; outgoing ones are deleted right after the call, since their number is only known then.
 
@@ -245,7 +249,8 @@ First public release. MVP scaffold.
 - A Bluetooth headset during a call may break recording on some HALs.
 - Samsung One UI 5.1+ needs a fallback to MIC-only strategies: VOICE_* from the shell UID returns silence.
 
-[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.4...HEAD
+[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.4...v0.6.0
 [0.6.0-beta.4]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.3...v0.6.0-beta.4
 [0.6.0-beta.3]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.2...v0.6.0-beta.3
 [0.6.0-beta.2]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.1...v0.6.0-beta.2
