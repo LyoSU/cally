@@ -4,6 +4,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.7.0-beta.1] — 2026-12-15
+
 ### Added
 - Call summary: new transcripts open with a short summary of the call and a to-do list of what was promised.
 - Delete calls shorter than 5, 15 or 30 seconds automatically (Settings, off by default).
@@ -259,7 +261,8 @@ First public release. MVP scaffold.
 - A Bluetooth headset during a call may break recording on some HALs.
 - Samsung One UI 5.1+ needs a fallback to MIC-only strategies: VOICE_* from the shell UID returns silence.
 
-[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/LyoSU/cally/compare/v0.7.0-beta.1...HEAD
+[0.7.0-beta.1]: https://github.com/LyoSU/cally/compare/v0.6.0...v0.7.0-beta.1
 [0.6.0]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.4...v0.6.0
 [0.6.0-beta.4]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.3...v0.6.0-beta.4
 [0.6.0-beta.3]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.2...v0.6.0-beta.3
