@@ -23,6 +23,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [0.6.0-beta.3] — 2026-12-15
 
+> **Warning:** can crash at launch with Shizuku Next; use 0.6.0-beta.4.
+
 ### Added
 - Model picker for transcription: lists the audio models your server offers, Google's first, with prices and search.
 - Live timer while recording.
