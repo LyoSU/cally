@@ -109,7 +109,6 @@
 
     <!-- Recording without a call -->
     <string name="voice_memo_title">Голосова нотатка</string>
-    <string name="voice_memo_subtitle_with_date">Голосова нотатка · %1$s</string>
     <string name="rec_quality_excellent">Найкраща якість</string>
     <string name="rec_quality_good">Добра якість</string>
     <string name="rec_quality_partial">Обмежена якість</string>
@@ -242,4 +241,11 @@
     <string name="onboarding_progress">Крок %1$d з %2$d</string>
     <string name="onboarding_step_install_desc">Безкоштовна програма, через яку cally записує дзвінки.</string>
     <string name="onboarding_all_set">Готово</string>
+    <string name="settings_test_connection">Перевірити з\'єднання</string>
+    <string name="settings_test_ok">Працює · %1$s с</string>
+    <string name="settings_test_rejected">Сервер не прийняв ключ</string>
+    <string name="settings_test_failed">Не пройшло: %1$s</string>
+    <string name="settings_show_key">Показати ключ</string>
+    <string name="settings_hide_key">Сховати ключ</string>
+    <string name="transcript_no_speech">У записі немає мовлення</string>
 </resources>

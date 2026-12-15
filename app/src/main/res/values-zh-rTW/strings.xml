@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">設定 cally</string>
+    <string name="onboarding_step_install">安裝 Shizuku</string>
+    <string name="onboarding_step_activate">啟動 Shizuku</string>
+    <string name="onboarding_step_activate_desc">透過無線偵錯啟動。</string>
+    <string name="onboarding_step_grant">允許存取</string>
+    <string name="onboarding_open_shizuku">開啟 Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku 未執行</string>
+    <string name="home_recordings_empty">尚無錄音</string>
+    <string name="home_action_settings">設定</string>
+    <string name="primary_search_placeholder">搜尋姓名或號碼</string>
+    <string name="primary_select">選取</string>
+    <string name="primary_selection_count">已選取 %1$d 項</string>
+    <string name="primary_filter_all">全部</string>
+    <string name="primary_filter_today">今天</string>
+    <string name="primary_filter_week">本週</string>
+    <string name="primary_filter_favorites">最愛</string>
+    <string name="primary_fab_record">錄音</string>
+    <string name="primary_empty_search">找不到「%1$s」</string>
+    <string name="primary_empty_filter_title">這裡沒有內容</string>
+    <string name="primary_bucket_today">今天</string>
+    <string name="primary_bucket_yesterday">昨天</string>
+    <string name="primary_bucket_week">本週</string>
+    <string name="primary_bucket_month">本月</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">我</string>
+    <string name="recording_downlink">對方</string>
+    <string name="recording_stop">停止</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">錄音</string>
+    <string name="notif_channel_recording_desc">通話錄音時顯示</string>
+    <string name="notif_channel_status">Shizuku 狀態</string>
+    <string name="notif_channel_status_desc">當 Shizuku 停止運作時</string>
+    <string name="notif_recording_title">正在錄製通話</string>
+    <string name="notif_recording_text_dual">你和對方</string>
+    <string name="notif_recording_text_single">單音軌</string>
+    <string name="notif_recording_action_stop">停止</string>
+
+    <string name="notif_channel_completed">已完成的錄音</string>
+    <string name="notif_channel_completed_desc">每次通話錄音結束後</string>
+    <string name="notif_completed_title">通話已錄製</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · 點按開啟</string>
+
+    <string name="notif_channel_playback">播放器</string>
+    <string name="notif_channel_playback_desc">播放控制</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">分享</string>
+    <string name="library_delete">刪除</string>
+    <string name="library_deleted">已刪除錄音</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="other">永久刪除 %1$d 筆錄音？</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">播放</string>
+    <string name="playback_pause">暫停</string>
+    <string name="playback_skip_back">倒轉 10 秒</string>
+    <string name="playback_skip_forward">快轉 10 秒</string>
+    <string name="playback_speed_label">速度</string>
+    <string name="playback_share">分享</string>
+    <string name="playback_share_title">分享方式</string>
+    <string name="playback_share_stereo">單一立體聲檔案</string>
+    <string name="playback_share_separate">兩個檔案</string>
+    <string name="playback_share_preparing">準備中…</string>
+    <string name="playback_delete">刪除</string>
+    <string name="playback_delete_title">刪除這筆錄音？</string>
+    <string name="playback_delete_message">刪除後無法復原。</string>
+    <string name="playback_delete_confirm">刪除</string>
+    <string name="playback_delete_cancel">取消</string>
+    <string name="playback_back">返回</string>
+    <string name="playback_meta_dual">雙音軌</string>
+    <string name="playback_meta_single">單音軌</string>
+    <string name="playback_notes_placeholder">備註</string>
+    <string name="playback_favorite_on">從最愛移除</string>
+    <string name="playback_favorite_off">加入最愛</string>
+    <string name="playback_transcribe">轉成文字</string>
+    <string name="playback_transcribe_running">轉錄中…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">準備錄音</string>
+    <string name="rec_status_active_dual">正在錄製雙方聲音</string>
+    <string name="rec_status_active_single_full">正在錄製雙方聲音</string>
+    <string name="rec_status_active_mic_only">僅錄製你的聲音</string>
+    <string name="rec_status_active_voice_memo">錄音中</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">啟動中…</string>
+    <string name="rec_reason_probing">正在偵測適合這支手機的方式…</string>
+    <string name="rec_reason_daemon_unavailable">無法連線至錄音服務，請檢查 Shizuku。</string>
+    <string name="rec_reason_bypass_broken">此 Android 版本封鎖了通話錄音</string>
+    <string name="rec_reason_signature_mismatch">無法驗證這個 cally 安裝檔，請重新安裝。</string>
+    <string name="rec_reason_init_failed">無法在這支手機上開始錄音</string>
+    <string name="rec_reason_all_silent">通話音訊完全無聲</string>
+    <string name="rec_reason_messenger_unsupported">這支手機不允許錄製通訊軟體通話</string>
+    <string name="rec_reason_unknown">錄音失敗</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">語音備忘錄</string>
+    <string name="rec_quality_excellent">最佳音質</string>
+    <string name="rec_quality_good">良好音質</string>
+    <string name="rec_quality_partial">音質受限</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">通話開始時自動開始錄音</string>
+    <string name="accessibility_service_description">允許 cally 在通話開始時於背景啟動錄音，不會讀取螢幕上的任何內容。</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">顯示在其他應用程式上層</string>
+    <string name="onboarding_step_overlay_desc">允許在背景開始錄音。</string>
+    <string name="onboarding_step_overlay_action">允許</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">電池</string>
+    <string name="onboarding_step_battery_desc">避免 Android 讓 cally 進入休眠。</string>
+    <string name="onboarding_step_battery_action">允許</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_recording">錄音</string>
+    <string name="settings_auto_record">自動錄製通話</string>
+    <string name="settings_record_messengers">通訊軟體通話</string>
+    <string name="settings_format">格式</string>
+    <string name="settings_format_wav">WAV，無損</string>
+    <string name="settings_format_aac">AAC，檔案小 5 倍</string>
+    <string name="settings_calibration_status">錄音方式</string>
+    <string name="settings_calibration_unknown">將在首次通話時設定</string>
+    <string name="settings_calibration_reset">重新校準</string>
+    <string name="settings_section_about">關於</string>
+    <string name="settings_version">版本</string>
+    <string name="settings_storage_path">錄音資料夾</string>
+    <string name="settings_storage_internal">內部儲存空間</string>
+    <string name="settings_folder_reset_title">使用預設資料夾</string>
+    <string name="settings_folder_migrate_title">移動舊錄音？</string>
+    <string name="settings_folder_migrate_message">其他應用程式可以看到這個資料夾。</string>
+    <string name="settings_folder_migrate_confirm">移動</string>
+    <string name="settings_folder_migrate_skip">暫時不要</string>
+    <string name="settings_folder_migrating_title">移動中…</string>
+    <string name="settings_folder_migration_done">已移動：%1$d</string>
+    <string name="settings_folder_migration_done_with_failures">已移動：%1$d，失敗：%2$d</string>
+    <string name="settings_folder_grant_failed">無法存取此資料夾，請選擇其他資料夾。</string>
+    <string name="settings_legal_title">法律資訊</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">錄音前須知</string>
+    <string name="legal_intro">各地法規不同，請確認當地法律。本內容並非法律建議。</string>
+    <string name="legal_tier1_title">無須告知</string>
+    <string name="legal_tier1_summary">烏克蘭、英國、加拿大、澳洲、波蘭及大多數美國州</string>
+    <string name="legal_tier2_title">告知對方</string>
+    <string name="legal_tier2_summary">加州、佛州、伊利諾州及約 8 個其他美國州。請於開頭說明：cally 不會發出提示音。</string>
+    <string name="legal_tier3_title">先徵求同意</string>
+    <string name="legal_tier3_summary">德國、奧地利、比利時。錄音前請取得明確的同意。</string>
+    <string name="legal_share">你須自行承擔使用及分享錄音的責任。</string>
+    <string name="legal_footer">資料來源位於專案 README。</string>
+    <string name="legal_action_accept">知道了</string>
+    <string name="legal_action_close">關閉</string>
+    <string name="settings_calibration_done">將在下次通話時重新校準</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">語音轉文字</string>
+    <string name="settings_transcribe_desc">音訊會傳送至你在這裡設定的服務。</string>
+    <string name="settings_transcribe_base_url">伺服器網址</string>
+    <string name="settings_transcribe_api_key">API 金鑰</string>
+    <string name="settings_transcribe_model">模型</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">自動清理</string>
+    <string name="settings_cleanup_age_title">保留天數</string>
+    <string name="settings_cleanup_size_title">空間上限</string>
+    <string name="settings_cleanup_keeps_favorites">最愛的錄音永遠不會被刪除。</string>
+    <string name="settings_cleanup_off">關閉</string>
+    <string name="settings_cleanup_days_short">%1$d 天</string>
+    <string name="settings_cleanup_year_short">1 年</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">每次開啟應用程式時執行</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">存取遭拒</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">尚未安裝 Shizuku</string>
+    <string name="daemon_notinstalled_body">點按進行設定</string>
+    <string name="daemon_notrunning_title">Shizuku 已停止</string>
+    <string name="daemon_notrunning_body">點按開啟並啟動 Shizuku</string>
+    <string name="daemon_nopermission_title">cally 需要 Shizuku 權限</string>
+    <string name="daemon_nopermission_body">點按允許</string>
+    <string name="daemon_stale_title">錄音服務需要重新啟動</string>
+    <string name="daemon_stale_body">點按重新啟動</string>
+    <string name="daemon_unhealthy_title">錄音服務沒有回應</string>
+    <string name="daemon_unhealthy_body">點按重新啟動</string>
+    <string name="overlay_perm_missing_title">允許顯示在其他應用程式上層</string>
+    <string name="overlay_perm_missing_body">缺少此權限時 cally 無法錄音</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">通知</string>
+    <string name="onboarding_notif_perm_body">讓 cally 在 Shizuku 停止時提醒你。</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">權限</string>
+    <string name="onboarding_step_perms_desc">麥克風、電話、通話紀錄和聯絡人。</string>
+    <string name="err_shizuku_denied_manual">%1$s。請在 Shizuku 中允許 cally。</string>
+    <string name="waveform_progress">播放位置</string>
+    <string name="duration_seconds_short">%1$d 秒</string>
+    <string name="speaker_me">我</string>
+    <string name="speaker_other">對方</string>
+    <string name="speaker_numbered">講者 %1$d</string>
+    <string name="transcribe_error_no_api_key">請在設定中新增 API 金鑰</string>
+    <string name="tone_friendly">溫和</string>
+    <string name="tone_tense">緊張</string>
+    <string name="tone_excited">興奮</string>
+    <string name="tone_sad">難過</string>
+    <string name="tone_angry">生氣</string>
+    <string name="tone_questioning">疑問</string>
+    <string name="tone_neutral">中性</string>
+    <string name="nonspeech_laugh">笑聲</string>
+    <string name="nonspeech_sigh">嘆氣</string>
+    <string name="nonspeech_pause">停頓</string>
+    <string name="nonspeech_cough">咳嗽</string>
+    <string name="nonspeech_music">音樂</string>
+    <string name="nonspeech_background_voice">背景人聲</string>
+    <string name="model_picker_search">搜尋模型</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">全部</string>
+    <string name="model_picker_failed">無法載入清單，請輸入模型 ID。</string>
+    <string name="model_picker_use">使用「%1$s」</string>
+    <string name="model_picker_free">免費</string>
+    <string name="onboarding_progress">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_step_install_desc">讓 cally 能夠錄製通話的免費應用程式。</string>
+    <string name="onboarding_all_set">設定完成</string>
+    <string name="settings_test_connection">測試連線</string>
+    <string name="settings_test_ok">正常 · %1$s 秒</string>
+    <string name="settings_test_rejected">伺服器拒絕了金鑰</string>
+    <string name="settings_test_failed">未成功：%1$s</string>
+    <string name="settings_show_key">顯示金鑰</string>
+    <string name="settings_hide_key">隱藏金鑰</string>
+    <string name="transcript_no_speech">此錄音中沒有語音</string>
+</resources>

@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Configurează cally</string>
+    <string name="onboarding_step_install">Instalează Shizuku</string>
+    <string name="onboarding_step_activate">Pornește Shizuku</string>
+    <string name="onboarding_step_activate_desc">Pornește-l prin Depanare wireless.</string>
+    <string name="onboarding_step_grant">Permite accesul</string>
+    <string name="onboarding_open_shizuku">Deschide Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku nu rulează</string>
+    <string name="home_recordings_empty">Nicio înregistrare încă</string>
+    <string name="home_action_settings">Setări</string>
+    <string name="primary_search_placeholder">Caută nume sau număr</string>
+    <string name="primary_select">Selectează</string>
+    <string name="primary_selection_count">%1$d selectate</string>
+    <string name="primary_filter_all">Toate</string>
+    <string name="primary_filter_today">Azi</string>
+    <string name="primary_filter_week">Săptămâna aceasta</string>
+    <string name="primary_filter_favorites">Favorite</string>
+    <string name="primary_fab_record">Înregistrează</string>
+    <string name="primary_empty_search">Nimic pentru „%1$s”</string>
+    <string name="primary_empty_filter_title">Nimic aici</string>
+    <string name="primary_bucket_today">Azi</string>
+    <string name="primary_bucket_yesterday">Ieri</string>
+    <string name="primary_bucket_week">Săptămâna aceasta</string>
+    <string name="primary_bucket_month">Luna aceasta</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Tu</string>
+    <string name="recording_downlink">Cealaltă persoană</string>
+    <string name="recording_stop">Oprește</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Înregistrare</string>
+    <string name="notif_channel_recording_desc">Afișată în timpul înregistrării unui apel</string>
+    <string name="notif_channel_status">Stare Shizuku</string>
+    <string name="notif_channel_status_desc">Când Shizuku nu mai funcționează</string>
+    <string name="notif_recording_title">Se înregistrează apelul</string>
+    <string name="notif_recording_text_dual">Tu și cealaltă persoană</string>
+    <string name="notif_recording_text_single">O pistă</string>
+    <string name="notif_recording_action_stop">Oprește</string>
+
+    <string name="notif_channel_completed">Înregistrări finalizate</string>
+    <string name="notif_channel_completed_desc">După fiecare apel înregistrat</string>
+    <string name="notif_completed_title">Apel înregistrat</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Atinge pentru a deschide</string>
+
+    <string name="notif_channel_playback">Player</string>
+    <string name="notif_channel_playback_desc">Comenzi de redare</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Partajează</string>
+    <string name="library_delete">Șterge</string>
+    <string name="library_deleted">Înregistrare ștearsă</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">Ștergi definitiv %1$d înregistrare?</item>
+        <item quantity="few">Ștergi definitiv %1$d înregistrări?</item>
+        <item quantity="other">Ștergi definitiv %1$d de înregistrări?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Redă</string>
+    <string name="playback_pause">Pauză</string>
+    <string name="playback_skip_back">Înapoi 10 secunde</string>
+    <string name="playback_skip_forward">Înainte 10 secunde</string>
+    <string name="playback_speed_label">Viteză</string>
+    <string name="playback_share">Partajează</string>
+    <string name="playback_share_title">Partajează ca</string>
+    <string name="playback_share_stereo">Un fișier stereo</string>
+    <string name="playback_share_separate">Două fișiere</string>
+    <string name="playback_share_preparing">Se pregătește…</string>
+    <string name="playback_delete">Șterge</string>
+    <string name="playback_delete_title">Ștergi înregistrarea?</string>
+    <string name="playback_delete_message">Acțiunea nu poate fi anulată.</string>
+    <string name="playback_delete_confirm">Șterge</string>
+    <string name="playback_delete_cancel">Anulează</string>
+    <string name="playback_back">Înapoi</string>
+    <string name="playback_meta_dual">Două piste</string>
+    <string name="playback_meta_single">O pistă</string>
+    <string name="playback_notes_placeholder">Notițe</string>
+    <string name="playback_favorite_on">Elimină din favorite</string>
+    <string name="playback_favorite_off">Adaugă la favorite</string>
+    <string name="playback_transcribe">Transcrie</string>
+    <string name="playback_transcribe_running">Se transcrie…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Pregătit de înregistrare</string>
+    <string name="rec_status_active_dual">Se înregistrează ambele părți</string>
+    <string name="rec_status_active_single_full">Se înregistrează ambele părți</string>
+    <string name="rec_status_active_mic_only">Se înregistrează doar vocea ta</string>
+    <string name="rec_status_active_voice_memo">Se înregistrează</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Se pornește…</string>
+    <string name="rec_reason_probing">Se caută ce funcționează pe acest telefon…</string>
+    <string name="rec_reason_daemon_unavailable">Nu se poate accesa înregistratorul. Verifică Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Această versiune Android blochează înregistrarea apelurilor</string>
+    <string name="rec_reason_signature_mismatch">Această copie cally nu poate fi verificată. Reinstaleaz-o.</string>
+    <string name="rec_reason_init_failed">Nu s-a putut porni înregistrarea pe acest telefon</string>
+    <string name="rec_reason_all_silent">Sunetul apelului a fost mut</string>
+    <string name="rec_reason_messenger_unsupported">Acest telefon nu permite înregistrarea apelurilor din aplicații de mesagerie</string>
+    <string name="rec_reason_unknown">Înregistrare eșuată</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Notă vocală</string>
+    <string name="rec_quality_excellent">Cea mai bună calitate</string>
+    <string name="rec_quality_good">Calitate bună</string>
+    <string name="rec_quality_partial">Calitate limitată</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Pornește înregistrarea când începe un apel</string>
+    <string name="accessibility_service_description">Permite aplicației cally să înceapă înregistrarea în fundal când începe un apel. Nu citește nimic de pe ecran.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Afișare peste alte aplicații</string>
+    <string name="onboarding_step_overlay_desc">Permite pornirea înregistrării în fundal.</string>
+    <string name="onboarding_step_overlay_action">Permite</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Baterie</string>
+    <string name="onboarding_step_battery_desc">Împiedică Android să pună cally în repaus.</string>
+    <string name="onboarding_step_battery_action">Permite</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Setări</string>
+    <string name="settings_section_recording">Înregistrare</string>
+    <string name="settings_auto_record">Înregistrează apelurile automat</string>
+    <string name="settings_record_messengers">Apeluri de mesagerie</string>
+    <string name="settings_format">Format</string>
+    <string name="settings_format_wav">WAV, fără pierderi</string>
+    <string name="settings_format_aac">AAC, de 5× mai mic</string>
+    <string name="settings_calibration_status">Metodă de înregistrare</string>
+    <string name="settings_calibration_unknown">Setată la primul apel</string>
+    <string name="settings_calibration_reset">Recalibrează</string>
+    <string name="settings_section_about">Despre</string>
+    <string name="settings_version">Versiune</string>
+    <string name="settings_storage_path">Dosar înregistrări</string>
+    <string name="settings_storage_internal">Stocare internă</string>
+    <string name="settings_folder_reset_title">Folosește dosarul implicit</string>
+    <string name="settings_folder_migrate_title">Muți înregistrările vechi?</string>
+    <string name="settings_folder_migrate_message">Alte aplicații pot vedea acest dosar.</string>
+    <string name="settings_folder_migrate_confirm">Mută</string>
+    <string name="settings_folder_migrate_skip">Nu acum</string>
+    <string name="settings_folder_migrating_title">Se mută…</string>
+    <string name="settings_folder_migration_done">Mutate: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Mutate: %1$d. Eșuate: %2$d</string>
+    <string name="settings_folder_grant_failed">Nu se poate accesa acest dosar. Alege altul.</string>
+    <string name="settings_legal_title">Informații legale</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Înainte să înregistrezi</string>
+    <string name="legal_intro">Legile diferă în funcție de loc. Verifică-le pe ale tale. Aceasta nu este consultanță juridică.</string>
+    <string name="legal_tier1_title">Nu trebuie să anunți</string>
+    <string name="legal_tier1_summary">Ucraina, Marea Britanie, Canada, Australia, Polonia, majoritatea statelor SUA</string>
+    <string name="legal_tier2_title">Anunță cealaltă persoană</string>
+    <string name="legal_tier2_summary">California, Florida, Illinois și încă aproximativ 8 state SUA. Spune la început: cally nu emite semnale sonore.</string>
+    <string name="legal_tier3_title">Întreabă mai întâi</string>
+    <string name="legal_tier3_summary">Germania, Austria, Belgia. Obține un „da” clar înainte de a înregistra.</string>
+    <string name="legal_share">Ești responsabil pentru modul în care folosești și partajezi înregistrările.</string>
+    <string name="legal_footer">Sursele sunt în fișierul README al proiectului.</string>
+    <string name="legal_action_accept">Am înțeles</string>
+    <string name="legal_action_close">Închide</string>
+    <string name="settings_calibration_done">Se va recalibra la următorul apel</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Transcriere</string>
+    <string name="settings_transcribe_desc">Sunetul este trimis către serviciul setat aici.</string>
+    <string name="settings_transcribe_base_url">URL server</string>
+    <string name="settings_transcribe_api_key">Cheie API</string>
+    <string name="settings_transcribe_model">Model</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Curățare</string>
+    <string name="settings_cleanup_age_title">Șterge după</string>
+    <string name="settings_cleanup_size_title">Limită de spațiu</string>
+    <string name="settings_cleanup_keeps_favorites">Favoritele nu sunt șterse niciodată.</string>
+    <string name="settings_cleanup_off">Oprit</string>
+    <string name="settings_cleanup_days_short">%1$d z</string>
+    <string name="settings_cleanup_year_short">1 an</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Rulează la fiecare pornire a aplicației</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Acces refuzat</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku nu este instalat</string>
+    <string name="daemon_notinstalled_body">Atinge pentru a configura</string>
+    <string name="daemon_notrunning_title">Shizuku s-a oprit</string>
+    <string name="daemon_notrunning_body">Atinge pentru a deschide și porni Shizuku</string>
+    <string name="daemon_nopermission_title">cally are nevoie de acces la Shizuku</string>
+    <string name="daemon_nopermission_body">Atinge pentru a permite</string>
+    <string name="daemon_stale_title">Înregistratorul trebuie repornit</string>
+    <string name="daemon_stale_body">Atinge pentru a reporni</string>
+    <string name="daemon_unhealthy_title">Înregistratorul nu răspunde</string>
+    <string name="daemon_unhealthy_body">Atinge pentru a reporni</string>
+    <string name="overlay_perm_missing_title">Permite afișarea peste aplicații</string>
+    <string name="overlay_perm_missing_body">cally nu poate înregistra fără aceasta</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Notificări</string>
+    <string name="onboarding_notif_perm_body">Ca cally să te avertizeze dacă Shizuku se oprește.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Permisiuni</string>
+    <string name="onboarding_step_perms_desc">Microfon, telefon, jurnal de apeluri și contacte.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Permite cally în Shizuku.</string>
+    <string name="waveform_progress">Poziție redare</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <string name="speaker_me">Eu</string>
+    <string name="speaker_other">Cealaltă persoană</string>
+    <string name="speaker_numbered">Vorbitor %1$d</string>
+    <string name="transcribe_error_no_api_key">Adaugă o cheie API în Setări</string>
+    <string name="tone_friendly">cald</string>
+    <string name="tone_tense">tensionat</string>
+    <string name="tone_excited">entuziasmat</string>
+    <string name="tone_sad">trist</string>
+    <string name="tone_angry">supărat</string>
+    <string name="tone_questioning">întrebător</string>
+    <string name="tone_neutral">neutru</string>
+    <string name="nonspeech_laugh">râs</string>
+    <string name="nonspeech_sigh">oftat</string>
+    <string name="nonspeech_pause">pauză</string>
+    <string name="nonspeech_cough">tuse</string>
+    <string name="nonspeech_music">muzică</string>
+    <string name="nonspeech_background_voice">voce pe fundal</string>
+    <string name="model_picker_search">Caută modele</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Toate</string>
+    <string name="model_picker_failed">Lista nu a putut fi încărcată. Introdu un ID de model.</string>
+    <string name="model_picker_use">Folosește „%1$s”</string>
+    <string name="model_picker_free">gratuit</string>
+    <string name="onboarding_progress">Pasul %1$d din %2$d</string>
+    <string name="onboarding_step_install_desc">Aplicația gratuită care permite cally să înregistreze apeluri.</string>
+    <string name="onboarding_all_set">Gata de start</string>
+    <string name="settings_test_connection">Testează conexiunea</string>
+    <string name="settings_test_ok">Funcționează · %1$s s</string>
+    <string name="settings_test_rejected">Serverul a respins cheia</string>
+    <string name="settings_test_failed">Nu a mers: %1$s</string>
+    <string name="settings_show_key">Arată cheia</string>
+    <string name="settings_hide_key">Ascunde cheia</string>
+    <string name="transcript_no_speech">Nu există vorbire în această înregistrare</string>
+</resources>

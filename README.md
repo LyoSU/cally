@@ -23,7 +23,7 @@ cally records both sides as separate, clean tracks on an unmodified phone.
 - Playback with waveform, seek, MediaSession and Bluetooth media keys
 - Stereo export for sharing
 - Optional cloud transcription with speaker separation — bring your own key for any OpenAI-compatible endpoint, including a self-hosted one
-- Material 3 Expressive UI, English and Ukrainian
+- Material 3 Expressive UI in 20 languages
 
 ## Install
 

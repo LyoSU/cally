@@ -47,12 +47,11 @@ fun WaveformView(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    // surfaceContainerHighest rather than surfaceVariant for the unplayed
-    // bars: on dynamic schemes surfaceVariant nearly melts into the card.
+    // Unplayed bars from onSurfaceVariant: container tones melt into the card.
     val played = cs.primary
     val playedAlt = cs.tertiary
-    val unplayed = cs.surfaceContainerHighest
-    val unplayedAlt = cs.surfaceContainerHigh
+    val unplayed = cs.onSurfaceVariant.copy(alpha = 0.40f)
+    val unplayedAlt = cs.onSurfaceVariant.copy(alpha = 0.28f)
     val playhead = cs.primary
     val playheadGlow = cs.primary.copy(alpha = 0.18f)
 
@@ -65,7 +64,7 @@ fun WaveformView(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(84.dp)
+            .height(104.dp)
             // Without this the Canvas is silent to TalkBack.
             .semantics {
                 contentDescription = progressDescription

@@ -20,19 +20,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -42,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -86,13 +93,15 @@ internal fun RecordsList(
             top = contentPadding.calculateTopPadding(),
             bottom = contentPadding.calculateBottomPadding(),
         ),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        grouped.forEach { (label, bucketItems) ->
+        grouped.forEach { (label, showDate, bucketItems) ->
             item(key = "h_$label") { Box(Modifier.animateItem()) { BucketHeader(label) } }
-            items(bucketItems, key = { it.callId }) { rec ->
+            itemsIndexed(bucketItems, key = { _, it -> it.callId }) { index, rec ->
                 RowSwipeable(
                     rec = rec,
+                    shape = segmentShape(index, bucketItems.size),
+                    showDate = showDate,
                     isSelected = selected.containsKey(rec.callId),
                     inSelectionMode = inSelectionMode,
                     avatarCache = avatarCache,
@@ -111,12 +120,12 @@ private fun BucketHeader(label: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, bottom = 6.dp, start = 8.dp, end = 8.dp),
+            .padding(top = 20.dp, bottom = 8.dp, start = 12.dp, end = 12.dp),
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -125,6 +134,8 @@ private fun BucketHeader(label: String) {
 @Composable
 private fun RowSwipeable(
     rec: CallRecord,
+    shape: Shape,
+    showDate: Boolean,
     isSelected: Boolean,
     inSelectionMode: Boolean,
     avatarCache: SnapshotStateMap<String, String?>,
@@ -148,11 +159,17 @@ private fun RowSwipeable(
         state = dismissState,
         enableDismissFromStartToEnd = false,
         enableDismissFromEndToStart = !inSelectionMode,
-        backgroundContent = { SwipeBackground() },
+        // Only while swiping: the rows are translucent, so an always-drawn
+        // backplate would show through them.
+        backgroundContent = {
+            if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) SwipeBackground(shape)
+        },
         modifier = modifier.animateContentSize(),
     ) {
         RecordingRow(
             rec = rec,
+            shape = shape,
+            showDate = showDate,
             isSelected = isSelected,
             avatarCache = avatarCache,
             onTap = onTap,
@@ -162,14 +179,12 @@ private fun RowSwipeable(
 }
 
 @Composable
-private fun SwipeBackground() {
-    // Same shape role as RecordingRow's Card, or the backplate's corners
-    // peek out from behind the row.
+private fun SwipeBackground(shape: Shape) {
+    // Same shape as the row, or the backplate's corners peek out from behind it.
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(vertical = 2.dp)
-            .clip(MaterialTheme.shapes.extraLarge)
+            .clip(shape)
             .background(MaterialTheme.colorScheme.errorContainer)
             .padding(horizontal = 24.dp),
         contentAlignment = Alignment.CenterEnd,
@@ -186,6 +201,8 @@ private fun SwipeBackground() {
 @Composable
 private fun RecordingRow(
     rec: CallRecord,
+    shape: Shape,
+    showDate: Boolean,
     isSelected: Boolean,
     avatarCache: SnapshotStateMap<String, String?>,
     onTap: () -> Unit,
@@ -199,11 +216,12 @@ private fun RecordingRow(
         if (isSelected) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerHigh
+            // Translucent so the ambient background shows through.
+            MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.78f)
         }
 
     Card(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = shape,
         colors = CardDefaults.cardColors(containerColor = containerColor),
         modifier = Modifier
             .fillMaxWidth()
@@ -217,71 +235,71 @@ private fun RecordingRow(
             ),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ContactAvatar(rec = rec, avatarCache = avatarCache, isSelected = isSelected)
-            Spacer(Modifier.size(14.dp))
+            Spacer(Modifier.size(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = displayTitle(ctx, rec, aiTitle),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (rec.favorite) {
-                        Spacer(Modifier.size(6.dp))
-                        Icon(
-                            Icons.Outlined.Star,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
-                }
+                Text(
+                    text = displayTitle(ctx, rec, aiTitle),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Spacer(Modifier.size(2.dp))
                 Text(
-                    text = subtitle(rec),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = subtitle(rec, showDate),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                text = formatTime(rec.startedAt),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Medium,
-            )
+            if (rec.favorite) {
+                Spacer(Modifier.size(12.dp))
+                Icon(
+                    Icons.Rounded.Star,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun subtitle(rec: CallRecord): String {
+private fun subtitle(rec: CallRecord, showDate: Boolean): String {
     val secs = (((rec.endedAt ?: rec.startedAt) - rec.startedAt) / 1000).coerceAtLeast(0)
     val dur = if (secs >= 60) {
         "%d:%02d".format(secs / 60, secs % 60)
     } else {
         stringResource(R.string.duration_seconds_short, secs)
     }
+    val instant = Instant.ofEpochMilli(rec.startedAt)
+    val time = (if (showDate) DATE_TIME_FMT else TIME_FMT).format(instant)
     val number = rec.contactNumber?.takeIf { it.isNotBlank() && rec.contactName != null }
-    return if (number != null) "$dur  •  $number" else dur
+    return listOfNotNull(time, dur, number).joinToString(" · ")
+}
+
+/** One rounded group per day bucket: big outer corners, tight inner ones. */
+private fun segmentShape(index: Int, count: Int): Shape {
+    val outer = 24.dp
+    val inner = 6.dp
+    return RoundedCornerShape(
+        topStart = if (index == 0) outer else inner,
+        topEnd = if (index == 0) outer else inner,
+        bottomStart = if (index == count - 1) outer else inner,
+        bottomEnd = if (index == count - 1) outer else inner,
+    )
 }
 
 /** A transcript-derived title wins for voice memos and for calls with no contact info. */
-private fun displayTitle(ctx: Context, rec: CallRecord, aiTitle: String?): String {
+internal fun displayTitle(ctx: Context, rec: CallRecord, aiTitle: String?): String {
     if (rec.mode == MODE_VOICE_MEMO) {
-        if (!aiTitle.isNullOrBlank()) return aiTitle
-        val stamp = DateTimeFormatter
-            .ofPattern("d MMM, HH:mm", ctx.resources.configuration.locales[0])
-            .withZone(ZoneId.systemDefault())
-            .format(Instant.ofEpochMilli(rec.startedAt))
-        return ctx.getString(R.string.voice_memo_subtitle_with_date, stamp)
+        // The date lives in the subtitle and the bucket header.
+        return aiTitle?.takeIf { it.isNotBlank() } ?: ctx.getString(R.string.voice_memo_title)
     }
     if (rec.contactName == null && rec.contactNumber == null && !aiTitle.isNullOrBlank()) {
         return aiTitle
@@ -289,6 +307,7 @@ private fun displayTitle(ctx: Context, rec: CallRecord, aiTitle: String?): Strin
     return rec.contactName ?: rec.contactNumber ?: ctx.getString(R.string.voice_memo_title)
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ContactAvatar(
     rec: CallRecord,
@@ -313,11 +332,19 @@ private fun ContactAvatar(
     }
 
     val seed = rec.contactName ?: rec.contactNumber
-    val (bg, fg) = avatarColors(seed, isSelected)
+    val isMemo = rec.mode == MODE_VOICE_MEMO
+    val cs = MaterialTheme.colorScheme
+    val (bg, fg) = when {
+        isSelected -> cs.primary to cs.onPrimary
+        isMemo -> cs.tertiaryContainer to cs.onTertiaryContainer
+        else -> avatarColors(seed, isSelected = false)
+    }
+    // Memos get the brand's cookie shape, calls a circle.
+    val shape = if (isMemo) MaterialShapes.Cookie9Sided.toShape() else CircleShape
     Box(
         modifier = Modifier
-            .size(44.dp)
-            .clip(CircleShape)
+            .size(48.dp)
+            .clip(shape)
             .background(bg),
         contentAlignment = Alignment.Center,
     ) {
@@ -329,12 +356,19 @@ private fun ContactAvatar(
                 modifier = Modifier.fillMaxSize().clip(CircleShape),
             )
         } else {
-            Text(
-                text = initials(seed),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = fg,
-            )
+            val letter = rec.contactName?.let(::initials)
+            when {
+                isMemo -> Icon(Icons.Rounded.Mic, null, tint = fg, modifier = Modifier.size(24.dp))
+
+                letter != null -> Text(
+                    text = letter,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = fg,
+                )
+
+                else -> Icon(Icons.Rounded.Call, null, tint = fg, modifier = Modifier.size(22.dp))
+            }
         }
     }
 }
@@ -356,25 +390,15 @@ private fun avatarColors(seed: String?, isSelected: Boolean): Pair<Color, Color>
     return palette[key.hashCode().absoluteValue % palette.size]
 }
 
-private fun initials(src: String?): String {
-    if (src.isNullOrBlank()) return "?"
-    val cleaned = src.trim()
-    return (cleaned.firstOrNull { it.isLetter() } ?: cleaned.first()).uppercase()
-}
+private fun initials(src: String): String? = src.trim().firstOrNull { it.isLetter() }?.uppercase()
 
 private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
-private val DATE_FMT = DateTimeFormatter.ofPattern("d MMM").withZone(ZoneId.systemDefault())
-
-private fun formatTime(ts: Long): String {
-    val instant = Instant.ofEpochMilli(ts)
-    val date = instant.atZone(ZoneId.systemDefault()).toLocalDate()
-    return if (date == LocalDate.now()) TIME_FMT.format(instant) else DATE_FMT.format(instant)
-}
+private val DATE_TIME_FMT = DateTimeFormatter.ofPattern("d MMM, HH:mm").withZone(ZoneId.systemDefault())
 
 private fun groupByBucket(
     ctx: Context,
     items: List<CallRecord>,
-): List<Pair<String, List<CallRecord>>> {
+): List<Bucket> {
     if (items.isEmpty()) return emptyList()
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
@@ -386,6 +410,7 @@ private fun groupByBucket(
     val monthFmt = DateTimeFormatter.ofPattern("LLLL yyyy", locale)
 
     val buckets = LinkedHashMap<String, MutableList<CallRecord>>()
+    val recent = HashSet<String>()
     for (rec in items) {
         val date = Instant.ofEpochMilli(rec.startedAt).atZone(zone).toLocalDate()
         val label = when {
@@ -395,7 +420,11 @@ private fun groupByBucket(
             !date.isBefore(monthStart) -> ctx.getString(R.string.primary_bucket_month)
             else -> monthFmt.format(date).replaceFirstChar { it.titlecase(locale) }
         }
+        if (date == today || date == yesterday) recent += label
         buckets.getOrPut(label) { mutableListOf() }.add(rec)
     }
-    return buckets.map { it.key to it.value }
+    return buckets.map { Bucket(it.key, showDate = it.key !in recent, items = it.value) }
 }
+
+/** [showDate]: the bucket's header doesn't name the day, so rows show it. */
+private data class Bucket(val label: String, val showDate: Boolean, val items: List<CallRecord>)

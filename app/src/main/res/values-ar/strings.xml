@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">إعداد cally</string>
+    <string name="onboarding_step_install">تثبيت Shizuku</string>
+    <string name="onboarding_step_activate">تشغيل Shizuku</string>
+    <string name="onboarding_step_activate_desc">شغّله عبر تصحيح الأخطاء اللاسلكي.</string>
+    <string name="onboarding_step_grant">السماح بالوصول</string>
+    <string name="onboarding_open_shizuku">فتح Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku لا يعمل</string>
+    <string name="home_recordings_empty">لا توجد تسجيلات بعد</string>
+    <string name="home_action_settings">الإعدادات</string>
+    <string name="primary_search_placeholder">ابحث بالاسم أو الرقم</string>
+    <string name="primary_select">تحديد</string>
+    <string name="primary_selection_count">تم تحديد %1$d</string>
+    <string name="primary_filter_all">الكل</string>
+    <string name="primary_filter_today">اليوم</string>
+    <string name="primary_filter_week">هذا الأسبوع</string>
+    <string name="primary_filter_favorites">المفضلة</string>
+    <string name="primary_fab_record">تسجيل</string>
+    <string name="primary_empty_search">لا توجد نتائج لـ «%1$s»</string>
+    <string name="primary_empty_filter_title">لا يوجد شيء هنا</string>
+    <string name="primary_bucket_today">اليوم</string>
+    <string name="primary_bucket_yesterday">أمس</string>
+    <string name="primary_bucket_week">هذا الأسبوع</string>
+    <string name="primary_bucket_month">هذا الشهر</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">أنت</string>
+    <string name="recording_downlink">الطرف الآخر</string>
+    <string name="recording_stop">إيقاف</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">التسجيل</string>
+    <string name="notif_channel_recording_desc">يظهر أثناء تسجيل المكالمة</string>
+    <string name="notif_channel_status">حالة Shizuku</string>
+    <string name="notif_channel_status_desc">عندما يتوقف Shizuku عن العمل</string>
+    <string name="notif_recording_title">جارٍ تسجيل المكالمة</string>
+    <string name="notif_recording_text_dual">أنت والطرف الآخر</string>
+    <string name="notif_recording_text_single">مسار واحد</string>
+    <string name="notif_recording_action_stop">إيقاف</string>
+
+    <string name="notif_channel_completed">التسجيلات المكتملة</string>
+    <string name="notif_channel_completed_desc">بعد كل مكالمة مسجّلة</string>
+    <string name="notif_completed_title">تم تسجيل المكالمة</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · اضغط للفتح</string>
+
+    <string name="notif_channel_playback">المشغّل</string>
+    <string name="notif_channel_playback_desc">عناصر التحكم بالتشغيل</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">مشاركة</string>
+    <string name="library_delete">حذف</string>
+    <string name="library_deleted">تم حذف التسجيل</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="zero">حذف %1$d تسجيل نهائيًا؟</item>
+        <item quantity="one">حذف تسجيل واحد (%1$d) نهائيًا؟</item>
+        <item quantity="two">حذف تسجيلين (%1$d) نهائيًا؟</item>
+        <item quantity="few">حذف %1$d تسجيلات نهائيًا؟</item>
+        <item quantity="many">حذف %1$d تسجيلاً نهائيًا؟</item>
+        <item quantity="other">حذف %1$d تسجيل نهائيًا؟</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">تشغيل</string>
+    <string name="playback_pause">إيقاف مؤقت</string>
+    <string name="playback_skip_back">رجوع 10 ثوانٍ</string>
+    <string name="playback_skip_forward">تقديم 10 ثوانٍ</string>
+    <string name="playback_speed_label">السرعة</string>
+    <string name="playback_share">مشاركة</string>
+    <string name="playback_share_title">مشاركة كـ</string>
+    <string name="playback_share_stereo">ملف ستيريو واحد</string>
+    <string name="playback_share_separate">ملفان منفصلان</string>
+    <string name="playback_share_preparing">جارٍ التحضير…</string>
+    <string name="playback_delete">حذف</string>
+    <string name="playback_delete_title">حذف التسجيل؟</string>
+    <string name="playback_delete_message">لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="playback_delete_confirm">حذف</string>
+    <string name="playback_delete_cancel">إلغاء</string>
+    <string name="playback_back">رجوع</string>
+    <string name="playback_meta_dual">مساران</string>
+    <string name="playback_meta_single">مسار واحد</string>
+    <string name="playback_notes_placeholder">ملاحظات</string>
+    <string name="playback_favorite_on">إزالة من المفضلة</string>
+    <string name="playback_favorite_off">إضافة إلى المفضلة</string>
+    <string name="playback_transcribe">تحويل إلى نص</string>
+    <string name="playback_transcribe_running">جارٍ التحويل إلى نص…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">جاهز للتسجيل</string>
+    <string name="rec_status_active_dual">تسجيل الطرفين</string>
+    <string name="rec_status_active_single_full">تسجيل الطرفين</string>
+    <string name="rec_status_active_mic_only">تسجيل صوتك فقط</string>
+    <string name="rec_status_active_voice_memo">جارٍ التسجيل</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">جارٍ البدء…</string>
+    <string name="rec_reason_probing">جارٍ البحث عن الطريقة المناسبة لهذا الهاتف…</string>
+    <string name="rec_reason_daemon_unavailable">تعذّر الوصول إلى المسجّل. تحقّق من Shizuku.</string>
+    <string name="rec_reason_bypass_broken">إصدار Android هذا يمنع تسجيل المكالمات</string>
+    <string name="rec_reason_signature_mismatch">تعذّر التحقّق من نسخة cally هذه. أعد تثبيتها.</string>
+    <string name="rec_reason_init_failed">تعذّر بدء التسجيل على هذا الهاتف</string>
+    <string name="rec_reason_all_silent">جاء صوت المكالمة صامتًا</string>
+    <string name="rec_reason_messenger_unsupported">هذا الهاتف لا يسمح بتسجيل مكالمات تطبيقات المراسلة</string>
+    <string name="rec_reason_unknown">فشل التسجيل</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">مذكرة صوتية</string>
+    <string name="rec_quality_excellent">أفضل جودة</string>
+    <string name="rec_quality_good">جودة جيدة</string>
+    <string name="rec_quality_partial">جودة محدودة</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">يبدأ التسجيل عند بدء المكالمة</string>
+    <string name="accessibility_service_description">يتيح لتطبيق cally بدء التسجيل في الخلفية عند بدء المكالمة. لا يقرأ أي شيء من شاشتك.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">الظهور فوق التطبيقات</string>
+    <string name="onboarding_step_overlay_desc">يتيح بدء التسجيل في الخلفية.</string>
+    <string name="onboarding_step_overlay_action">السماح</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">البطارية</string>
+    <string name="onboarding_step_battery_desc">يمنع Android من وضع cally في وضع السكون.</string>
+    <string name="onboarding_step_battery_action">السماح</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_recording">التسجيل</string>
+    <string name="settings_auto_record">تسجيل المكالمات تلقائيًا</string>
+    <string name="settings_record_messengers">مكالمات تطبيقات المراسلة</string>
+    <string name="settings_format">التنسيق</string>
+    <string name="settings_format_wav">WAV، بدون فقدان جودة</string>
+    <string name="settings_format_aac">AAC، أصغر 5 مرات</string>
+    <string name="settings_calibration_status">طريقة التسجيل</string>
+    <string name="settings_calibration_unknown">تُضبط عند أول مكالمة</string>
+    <string name="settings_calibration_reset">إعادة المعايرة</string>
+    <string name="settings_section_about">حول</string>
+    <string name="settings_version">الإصدار</string>
+    <string name="settings_storage_path">مجلد التسجيلات</string>
+    <string name="settings_storage_internal">التخزين الداخلي</string>
+    <string name="settings_folder_reset_title">استخدام المجلد الافتراضي</string>
+    <string name="settings_folder_migrate_title">نقل التسجيلات القديمة؟</string>
+    <string name="settings_folder_migrate_message">يمكن للتطبيقات الأخرى رؤية هذا المجلد.</string>
+    <string name="settings_folder_migrate_confirm">نقل</string>
+    <string name="settings_folder_migrate_skip">ليس الآن</string>
+    <string name="settings_folder_migrating_title">جارٍ النقل…</string>
+    <string name="settings_folder_migration_done">تم نقل: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">تم نقل: %1$d. فشل: %2$d</string>
+    <string name="settings_folder_grant_failed">تعذّر الوصول إلى هذا المجلد. اختر غيره.</string>
+    <string name="settings_legal_title">قانوني</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">قبل التسجيل</string>
+    <string name="legal_intro">تختلف القوانين حسب البلد. تحقّق من قوانين بلدك. هذه ليست استشارة قانونية.</string>
+    <string name="legal_tier1_title">لا حاجة للإبلاغ</string>
+    <string name="legal_tier1_summary">أوكرانيا والمملكة المتحدة وكندا وأستراليا وبولندا ومعظم الولايات الأمريكية</string>
+    <string name="legal_tier2_title">أبلغ الطرف الآخر</string>
+    <string name="legal_tier2_summary">كاليفورنيا وفلوريدا وإلينوي ونحو 8 ولايات أمريكية أخرى. أخبره في البداية: تطبيق cally لا يصدر نغمة تنبيه.</string>
+    <string name="legal_tier3_title">استأذن أولاً</string>
+    <string name="legal_tier3_summary">ألمانيا والنمسا وبلجيكا. احصل على موافقة صريحة قبل التسجيل.</string>
+    <string name="legal_share">أنت مسؤول عن كيفية استخدام التسجيلات ومشاركتها.</string>
+    <string name="legal_footer">المصادر موجودة في ملف README الخاص بالمشروع.</string>
+    <string name="legal_action_accept">فهمت</string>
+    <string name="legal_action_close">إغلاق</string>
+    <string name="settings_calibration_done">ستتم إعادة المعايرة في المكالمة التالية</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">النسخ النصي</string>
+    <string name="settings_transcribe_desc">يُرسل الصوت إلى الخدمة التي تحددها هنا.</string>
+    <string name="settings_transcribe_base_url">رابط الخادم</string>
+    <string name="settings_transcribe_api_key">مفتاح API</string>
+    <string name="settings_transcribe_model">النموذج</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">التنظيف</string>
+    <string name="settings_cleanup_age_title">الحذف بعد</string>
+    <string name="settings_cleanup_size_title">حد المساحة</string>
+    <string name="settings_cleanup_keeps_favorites">لا تُحذف المفضلة أبدًا.</string>
+    <string name="settings_cleanup_off">متوقف</string>
+    <string name="settings_cleanup_days_short">%1$d يوم</string>
+    <string name="settings_cleanup_year_short">سنة</string>
+    <string name="settings_cleanup_gb_short">%1$d غ.ب</string>
+    <string name="settings_cleanup_applied">يعمل عند كل فتح للتطبيق</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">تم رفض الوصول</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku غير مثبّت</string>
+    <string name="daemon_notinstalled_body">اضغط للإعداد</string>
+    <string name="daemon_notrunning_title">توقف Shizuku</string>
+    <string name="daemon_notrunning_body">اضغط لفتح Shizuku وتشغيله</string>
+    <string name="daemon_nopermission_title">يحتاج cally للوصول إلى Shizuku</string>
+    <string name="daemon_nopermission_body">اضغط للسماح</string>
+    <string name="daemon_stale_title">يحتاج المسجّل لإعادة التشغيل</string>
+    <string name="daemon_stale_body">اضغط لإعادة التشغيل</string>
+    <string name="daemon_unhealthy_title">المسجّل لا يستجيب</string>
+    <string name="daemon_unhealthy_body">اضغط لإعادة التشغيل</string>
+    <string name="overlay_perm_missing_title">اسمح بالظهور فوق التطبيقات</string>
+    <string name="overlay_perm_missing_body">لا يمكن لـ cally التسجيل بدون ذلك</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">الإشعارات</string>
+    <string name="onboarding_notif_perm_body">ليتمكّن cally من تنبيهك إذا توقف Shizuku.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">الأذونات</string>
+    <string name="onboarding_step_perms_desc">الميكروفون، الهاتف، سجل المكالمات، وجهات الاتصال.</string>
+    <string name="err_shizuku_denied_manual">%1$s. اسمح لـ cally داخل Shizuku.</string>
+    <string name="waveform_progress">موضع التشغيل</string>
+    <string name="duration_seconds_short">%1$d ث</string>
+    <string name="speaker_me">أنا</string>
+    <string name="speaker_other">الطرف الآخر</string>
+    <string name="speaker_numbered">المتحدث %1$d</string>
+    <string name="transcribe_error_no_api_key">أضف مفتاح API في الإعدادات</string>
+    <string name="tone_friendly">دافئ</string>
+    <string name="tone_tense">متوتر</string>
+    <string name="tone_excited">متحمس</string>
+    <string name="tone_sad">حزين</string>
+    <string name="tone_angry">غاضب</string>
+    <string name="tone_questioning">متسائل</string>
+    <string name="tone_neutral">محايد</string>
+    <string name="nonspeech_laugh">ضحك</string>
+    <string name="nonspeech_sigh">تنهيدة</string>
+    <string name="nonspeech_pause">توقف</string>
+    <string name="nonspeech_cough">سعال</string>
+    <string name="nonspeech_music">موسيقى</string>
+    <string name="nonspeech_background_voice">صوت في الخلفية</string>
+    <string name="model_picker_search">البحث في النماذج</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">الكل</string>
+    <string name="model_picker_failed">تعذّر تحميل القائمة. اكتب معرّف النموذج.</string>
+    <string name="model_picker_use">استخدام «%1$s»</string>
+    <string name="model_picker_free">مجاني</string>
+    <string name="onboarding_progress">الخطوة %1$d من %2$d</string>
+    <string name="onboarding_step_install_desc">التطبيق المجاني الذي يتيح لـ cally تسجيل المكالمات.</string>
+    <string name="onboarding_all_set">كل شيء جاهز</string>
+    <string name="settings_test_connection">اختبار الاتصال</string>
+    <string name="settings_test_ok">يعمل · %1$s ث</string>
+    <string name="settings_test_rejected">رفض الخادم المفتاح</string>
+    <string name="settings_test_failed">لم ينجح: %1$s</string>
+    <string name="settings_show_key">إظهار المفتاح</string>
+    <string name="settings_hide_key">إخفاء المفتاح</string>
+    <string name="transcript_no_speech">لا يوجد كلام في هذا التسجيل</string>
+</resources>

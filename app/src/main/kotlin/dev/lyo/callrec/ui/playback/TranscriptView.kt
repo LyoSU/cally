@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -59,17 +60,28 @@ internal fun TranscriptionSection(
     // No surrounding Card: each bubble carries its own surface, and an extra
     // tonal container would only eat padding.
     Column(modifier = Modifier.fillMaxWidth()) {
-        FilledTonalButton(
-            onClick = { job.start(callId, audioPath) },
-            enabled = state !is TranscribeState.Running,
-        ) {
+        // The headline action until there is a transcript; after that a
+        // quiet re-run button.
+        val label: @Composable () -> Unit = {
             Icon(
                 Icons.AutoMirrored.Outlined.Article,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.size(8.dp))
-            Text(stringResource(R.string.playback_transcribe))
+            Text(stringResource(R.string.playback_transcribe), style = MaterialTheme.typography.titleSmall)
+        }
+        if (parsed == null) {
+            Button(
+                onClick = { job.start(callId, audioPath) },
+                enabled = state !is TranscribeState.Running,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) { label() }
+        } else {
+            FilledTonalButton(
+                onClick = { job.start(callId, audioPath) },
+                enabled = state !is TranscribeState.Running,
+            ) { label() }
         }
 
         when (val s = state) {
@@ -112,6 +124,16 @@ internal fun TranscriptionSection(
                 }
                 Spacer(Modifier.height(12.dp))
                 TranscriptView(parsed, onSeek)
+            }
+
+            // A valid answer with nothing said: say so instead of dumping JSON.
+            parsed != null -> {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    stringResource(R.string.transcript_no_speech),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             !rawJson.isNullOrBlank() -> {

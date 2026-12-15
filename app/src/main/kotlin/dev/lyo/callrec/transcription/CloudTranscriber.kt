@@ -91,6 +91,76 @@ class CloudTranscriber(
         }
     }
 
+    /** The server answered with 401 or 403: the address works, the key doesn't. */
+    class KeyRejected : Exception()
+
+    /**
+     * Sends a real request the way [transcribe] does (same endpoint, model
+     * and `input_audio` part), with half a second of silence instead of a
+     * recording. Proves address, key, model and audio support in one go.
+     * Returns the round trip in milliseconds; throws with a short reason.
+     */
+    suspend fun probe(): Long = withContext(Dispatchers.IO) {
+        val baseUrl = settings.sttBaseUrl.first().trimEnd('/')
+        val key = settings.sttApiKey.first()
+        val model = settings.sttModel.first()
+        require(key.isNotBlank()) { appContext.getString(R.string.transcribe_error_no_api_key) }
+
+        val audio = JSONObject()
+            .put("type", "input_audio")
+            .put("input_audio", JSONObject().put("data", silentWavBase64()).put("format", "wav"))
+        val text = JSONObject().put("type", "text").put("text", "This is a connection test. Reply with: OK")
+        val root = JSONObject()
+            .put("model", model)
+            .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", JSONArray().put(audio).put(text))))
+
+        val url = URL("$baseUrl/chat/completions")
+        val started = System.nanoTime()
+        val conn = (url.openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 15_000
+            readTimeout = 60_000
+            setRequestProperty("Authorization", "Bearer $key")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        try {
+            conn.outputStream.use { it.write(root.toString().toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
+                ?.bufferedReader()?.use { it.readText() } ?: ""
+            L.i("STT", "probe host=${url.host} model=$model code=$code")
+            if (code == 401 || code == 403) throw KeyRejected()
+            if (code !in 200..299) {
+                val reason = runCatching { JSONObject(body).optJSONObject("error")?.optString("message") }
+                    .getOrNull()?.take(120)?.ifBlank { null }
+                error(reason?.let { "HTTP $code: $it" } ?: "HTTP $code")
+            }
+            // A 200 with choices is enough: thinking models may spend the
+            // whole answer on reasoning and return no text for a test.
+            val root = runCatching { JSONObject(body) }.getOrNull() ?: error("Response is not JSON")
+            root.optJSONObject("error")?.let { err ->
+                error(err.optString("message").take(120).ifBlank { "Provider returned an error" })
+            }
+            if (root.optJSONArray("choices")?.length() ?: 0 == 0) error("Response has no choices")
+            (System.nanoTime() - started) / 1_000_000
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /** 0.5 s of 16 kHz mono 16-bit silence as a base64 WAV (about 21 KB). */
+    private fun silentWavBase64(): String {
+        val samples = 8_000
+        val dataLen = samples * 2
+        val buf = java.nio.ByteBuffer.allocate(44 + dataLen).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        buf.put("RIFF".toByteArray()).putInt(36 + dataLen).put("WAVE".toByteArray())
+        buf.put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1).putInt(16_000).putInt(32_000)
+            .putShort(2).putShort(16)
+        buf.put("data".toByteArray()).putInt(dataLen)
+        return Base64.encodeToString(buf.array(), Base64.NO_WRAP)
+    }
+
     /** Writes the chat-completions JSON with the audio base64-streamed into it. */
     private fun writeStreamingPayload(
         out: OutputStream,

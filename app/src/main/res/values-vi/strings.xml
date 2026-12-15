@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Thiết lập cally</string>
+    <string name="onboarding_step_install">Cài đặt Shizuku</string>
+    <string name="onboarding_step_activate">Khởi động Shizuku</string>
+    <string name="onboarding_step_activate_desc">Khởi động bằng Gỡ lỗi không dây.</string>
+    <string name="onboarding_step_grant">Cấp quyền truy cập</string>
+    <string name="onboarding_open_shizuku">Mở Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku chưa chạy</string>
+    <string name="home_recordings_empty">Chưa có bản ghi nào</string>
+    <string name="home_action_settings">Cài đặt</string>
+    <string name="primary_search_placeholder">Tìm tên hoặc số</string>
+    <string name="primary_select">Chọn</string>
+    <string name="primary_selection_count">Đã chọn %1$d</string>
+    <string name="primary_filter_all">Tất cả</string>
+    <string name="primary_filter_today">Hôm nay</string>
+    <string name="primary_filter_week">Tuần này</string>
+    <string name="primary_filter_favorites">Yêu thích</string>
+    <string name="primary_fab_record">Ghi âm</string>
+    <string name="primary_empty_search">Không có kết quả cho “%1$s”</string>
+    <string name="primary_empty_filter_title">Không có gì ở đây</string>
+    <string name="primary_bucket_today">Hôm nay</string>
+    <string name="primary_bucket_yesterday">Hôm qua</string>
+    <string name="primary_bucket_week">Tuần này</string>
+    <string name="primary_bucket_month">Tháng này</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Bạn</string>
+    <string name="recording_downlink">Đầu dây bên kia</string>
+    <string name="recording_stop">Dừng</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Ghi âm</string>
+    <string name="notif_channel_recording_desc">Hiển thị khi đang ghi âm cuộc gọi</string>
+    <string name="notif_channel_status">Trạng thái Shizuku</string>
+    <string name="notif_channel_status_desc">Khi Shizuku ngừng hoạt động</string>
+    <string name="notif_recording_title">Đang ghi âm cuộc gọi</string>
+    <string name="notif_recording_text_dual">Bạn và đầu dây bên kia</string>
+    <string name="notif_recording_text_single">Một rãnh âm</string>
+    <string name="notif_recording_action_stop">Dừng</string>
+
+    <string name="notif_channel_completed">Bản ghi đã xong</string>
+    <string name="notif_channel_completed_desc">Sau mỗi cuộc gọi được ghi âm</string>
+    <string name="notif_completed_title">Đã ghi âm cuộc gọi</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Chạm để mở</string>
+
+    <string name="notif_channel_playback">Trình phát</string>
+    <string name="notif_channel_playback_desc">Điều khiển phát lại</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Chia sẻ</string>
+    <string name="library_delete">Xóa</string>
+    <string name="library_deleted">Đã xóa bản ghi</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="other">Xóa vĩnh viễn %1$d bản ghi?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Phát</string>
+    <string name="playback_pause">Tạm dừng</string>
+    <string name="playback_skip_back">Lùi 10 giây</string>
+    <string name="playback_skip_forward">Tua 10 giây</string>
+    <string name="playback_speed_label">Tốc độ</string>
+    <string name="playback_share">Chia sẻ</string>
+    <string name="playback_share_title">Chia sẻ dưới dạng</string>
+    <string name="playback_share_stereo">Một tệp stereo</string>
+    <string name="playback_share_separate">Hai tệp riêng</string>
+    <string name="playback_share_preparing">Đang chuẩn bị…</string>
+    <string name="playback_delete">Xóa</string>
+    <string name="playback_delete_title">Xóa bản ghi?</string>
+    <string name="playback_delete_message">Bạn không thể hoàn tác thao tác này.</string>
+    <string name="playback_delete_confirm">Xóa</string>
+    <string name="playback_delete_cancel">Hủy</string>
+    <string name="playback_back">Quay lại</string>
+    <string name="playback_meta_dual">Hai rãnh âm</string>
+    <string name="playback_meta_single">Một rãnh âm</string>
+    <string name="playback_notes_placeholder">Ghi chú</string>
+    <string name="playback_favorite_on">Bỏ yêu thích</string>
+    <string name="playback_favorite_off">Thêm vào yêu thích</string>
+    <string name="playback_transcribe">Chép lời</string>
+    <string name="playback_transcribe_running">Đang chép lời…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Sẵn sàng ghi âm</string>
+    <string name="rec_status_active_dual">Đang ghi âm cả hai bên</string>
+    <string name="rec_status_active_single_full">Đang ghi âm cả hai bên</string>
+    <string name="rec_status_active_mic_only">Chỉ ghi âm phía bạn</string>
+    <string name="rec_status_active_voice_memo">Đang ghi âm</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Đang khởi động…</string>
+    <string name="rec_reason_probing">Đang tìm cách hoạt động trên điện thoại này…</string>
+    <string name="rec_reason_daemon_unavailable">Không kết nối được trình ghi âm. Hãy kiểm tra Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Phiên bản Android này chặn ghi âm cuộc gọi</string>
+    <string name="rec_reason_signature_mismatch">Không thể xác minh bản cally này. Hãy cài đặt lại.</string>
+    <string name="rec_reason_init_failed">Không thể bắt đầu ghi âm trên điện thoại này</string>
+    <string name="rec_reason_all_silent">Âm thanh cuộc gọi bị im lặng</string>
+    <string name="rec_reason_messenger_unsupported">Điện thoại này không cho phép ghi âm cuộc gọi từ ứng dụng nhắn tin</string>
+    <string name="rec_reason_unknown">Ghi âm thất bại</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Ghi chú giọng nói</string>
+    <string name="rec_quality_excellent">Chất lượng tốt nhất</string>
+    <string name="rec_quality_good">Chất lượng tốt</string>
+    <string name="rec_quality_partial">Chất lượng hạn chế</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Bắt đầu ghi âm khi cuộc gọi bắt đầu</string>
+    <string name="accessibility_service_description">Cho phép cally bắt đầu ghi âm nền khi có cuộc gọi. Không đọc bất kỳ nội dung nào trên màn hình.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Hiển thị trên ứng dụng khác</string>
+    <string name="onboarding_step_overlay_desc">Cho phép bắt đầu ghi âm trong nền.</string>
+    <string name="onboarding_step_overlay_action">Cho phép</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Pin</string>
+    <string name="onboarding_step_battery_desc">Ngăn Android đưa cally vào chế độ ngủ.</string>
+    <string name="onboarding_step_battery_action">Cho phép</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_recording">Ghi âm</string>
+    <string name="settings_auto_record">Tự động ghi âm cuộc gọi</string>
+    <string name="settings_record_messengers">Cuộc gọi ứng dụng nhắn tin</string>
+    <string name="settings_format">Định dạng</string>
+    <string name="settings_format_wav">WAV, không nén</string>
+    <string name="settings_format_aac">AAC, nhỏ hơn 5×</string>
+    <string name="settings_calibration_status">Phương thức ghi âm</string>
+    <string name="settings_calibration_unknown">Đặt trong cuộc gọi đầu tiên</string>
+    <string name="settings_calibration_reset">Hiệu chỉnh lại</string>
+    <string name="settings_section_about">Giới thiệu</string>
+    <string name="settings_version">Phiên bản</string>
+    <string name="settings_storage_path">Thư mục bản ghi</string>
+    <string name="settings_storage_internal">Bộ nhớ trong</string>
+    <string name="settings_folder_reset_title">Dùng thư mục mặc định</string>
+    <string name="settings_folder_migrate_title">Chuyển bản ghi cũ?</string>
+    <string name="settings_folder_migrate_message">Ứng dụng khác có thể thấy thư mục này.</string>
+    <string name="settings_folder_migrate_confirm">Chuyển</string>
+    <string name="settings_folder_migrate_skip">Để sau</string>
+    <string name="settings_folder_migrating_title">Đang chuyển…</string>
+    <string name="settings_folder_migration_done">Đã chuyển: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Đã chuyển: %1$d. Thất bại: %2$d</string>
+    <string name="settings_folder_grant_failed">Không thể truy cập thư mục này. Hãy chọn thư mục khác.</string>
+    <string name="settings_legal_title">Pháp lý</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Trước khi ghi âm</string>
+    <string name="legal_intro">Luật pháp khác nhau tùy nơi. Hãy kiểm tra quy định địa phương. Đây không phải tư vấn pháp lý.</string>
+    <string name="legal_tier1_title">Không cần báo trước</string>
+    <string name="legal_tier1_summary">Ukraine, Vương quốc Anh, Canada, Úc, Ba Lan, hầu hết các bang Hoa Kỳ</string>
+    <string name="legal_tier2_title">Báo cho đầu dây bên kia</string>
+    <string name="legal_tier2_summary">California, Florida, Illinois và khoảng 8 bang Hoa Kỳ khác. Hãy nói ngay từ đầu: cally không phát tiếng bíp.</string>
+    <string name="legal_tier3_title">Hỏi ý kiến trước</string>
+    <string name="legal_tier3_summary">Đức, Áo, Bỉ. Hãy nhận được sự đồng ý rõ ràng trước khi ghi âm.</string>
+    <string name="legal_share">Bạn chịu trách nhiệm về cách sử dụng và chia sẻ bản ghi.</string>
+    <string name="legal_footer">Nguồn tham khảo nằm trong tệp README của dự án.</string>
+    <string name="legal_action_accept">Đã hiểu</string>
+    <string name="legal_action_close">Đóng</string>
+    <string name="settings_calibration_done">Sẽ hiệu chỉnh lại ở cuộc gọi tiếp theo</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Chép lời</string>
+    <string name="settings_transcribe_desc">Âm thanh được gửi đến dịch vụ bạn đặt ở đây.</string>
+    <string name="settings_transcribe_base_url">URL máy chủ</string>
+    <string name="settings_transcribe_api_key">Khóa API</string>
+    <string name="settings_transcribe_model">Mô hình</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Dọn dẹp</string>
+    <string name="settings_cleanup_age_title">Xóa sau</string>
+    <string name="settings_cleanup_size_title">Giới hạn dung lượng</string>
+    <string name="settings_cleanup_keeps_favorites">Bản ghi yêu thích không bao giờ bị xóa.</string>
+    <string name="settings_cleanup_off">Tắt</string>
+    <string name="settings_cleanup_days_short">%1$d ngày</string>
+    <string name="settings_cleanup_year_short">1 năm</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Chạy mỗi khi mở ứng dụng</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Quyền truy cập bị từ chối</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Chưa cài Shizuku</string>
+    <string name="daemon_notinstalled_body">Chạm để thiết lập</string>
+    <string name="daemon_notrunning_title">Shizuku đã dừng</string>
+    <string name="daemon_notrunning_body">Chạm để mở và khởi động Shizuku</string>
+    <string name="daemon_nopermission_title">cally cần quyền truy cập Shizuku</string>
+    <string name="daemon_nopermission_body">Chạm để cho phép</string>
+    <string name="daemon_stale_title">Cần khởi động lại trình ghi âm</string>
+    <string name="daemon_stale_body">Chạm để khởi động lại</string>
+    <string name="daemon_unhealthy_title">Trình ghi âm không phản hồi</string>
+    <string name="daemon_unhealthy_body">Chạm để khởi động lại</string>
+    <string name="overlay_perm_missing_title">Cho phép hiển thị trên ứng dụng khác</string>
+    <string name="overlay_perm_missing_body">cally không thể ghi âm nếu thiếu quyền này</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Thông báo</string>
+    <string name="onboarding_notif_perm_body">Để cally báo cho bạn nếu Shizuku dừng lại.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Quyền</string>
+    <string name="onboarding_step_perms_desc">Micrô, điện thoại, nhật ký cuộc gọi và danh bạ.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Hãy cho phép cally trong Shizuku.</string>
+    <string name="waveform_progress">Vị trí phát</string>
+    <string name="duration_seconds_short">%1$d giây</string>
+    <string name="speaker_me">Tôi</string>
+    <string name="speaker_other">Đầu dây bên kia</string>
+    <string name="speaker_numbered">Người nói %1$d</string>
+    <string name="transcribe_error_no_api_key">Thêm khóa API trong Cài đặt</string>
+    <string name="tone_friendly">ấm áp</string>
+    <string name="tone_tense">căng thẳng</string>
+    <string name="tone_excited">hào hứng</string>
+    <string name="tone_sad">buồn</string>
+    <string name="tone_angry">tức giận</string>
+    <string name="tone_questioning">nghi vấn</string>
+    <string name="tone_neutral">trung tính</string>
+    <string name="nonspeech_laugh">tiếng cười</string>
+    <string name="nonspeech_sigh">tiếng thở dài</string>
+    <string name="nonspeech_pause">ngừng lời</string>
+    <string name="nonspeech_cough">tiếng ho</string>
+    <string name="nonspeech_music">nhạc</string>
+    <string name="nonspeech_background_voice">giọng nền</string>
+    <string name="model_picker_search">Tìm mô hình</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Tất cả</string>
+    <string name="model_picker_failed">Không tải được danh sách. Hãy nhập ID mô hình.</string>
+    <string name="model_picker_use">Dùng “%1$s”</string>
+    <string name="model_picker_free">miễn phí</string>
+    <string name="onboarding_progress">Bước %1$d / %2$d</string>
+    <string name="onboarding_step_install_desc">Ứng dụng miễn phí giúp cally ghi âm cuộc gọi.</string>
+    <string name="onboarding_all_set">Đã xong</string>
+    <string name="settings_test_connection">Kiểm tra kết nối</string>
+    <string name="settings_test_ok">Hoạt động · %1$s giây</string>
+    <string name="settings_test_rejected">Máy chủ từ chối khóa</string>
+    <string name="settings_test_failed">Không thành công: %1$s</string>
+    <string name="settings_show_key">Hiện khóa</string>
+    <string name="settings_hide_key">Ẩn khóa</string>
+    <string name="transcript_no_speech">Bản ghi này không có lời nói</string>
+</resources>

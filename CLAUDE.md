@@ -52,7 +52,7 @@ cally is a clean-room implementation.
 
 ## Localization
 
-English is the default (`app/src/main/res/values/`), Ukrainian is in `values-uk/`. Every new user-visible string goes into both.
+English is the default (`app/src/main/res/values/`), Ukrainian is in `values-uk/`. Every new user-visible string goes into both. The 18 other `values-*` locales are machine-translated; a missing string falls back to English (lint's MissingTranslation is off). When a locale is added, list it in `res/xml/locale_config.xml`.
 
 ## Build
 
@@ -69,4 +69,4 @@ AGP 9 has Kotlin built in: never apply `org.jetbrains.kotlin.android` (the build
 
 ## Versions
 
-Current: `versionCode = 10`, `versionName = "0.6.0-beta.3"`, `userServiceVersion = 14`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).
+Current: `versionCode = 11`, `versionName = "0.6.0-beta.4"`, `userServiceVersion = 14`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).

@@ -13,6 +13,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,8 +42,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -59,6 +61,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -221,6 +225,18 @@ fun PrimaryScreen(
                     onSwipeDelete = { rec -> pendingDeletion = rec },
                 )
             }
+            // Rows fade out under the record button instead of colliding with it.
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, MaterialTheme.colorScheme.background.copy(alpha = 0.92f)),
+                        ),
+                    ),
+            )
         }
 
         // Glass header: title, live status, search.
@@ -360,6 +376,7 @@ private fun TitleBar(onSettings: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RecordButton(hazeState: HazeState, onClick: () -> Unit) {
     val haptics = LocalHapticFeedback.current
@@ -368,9 +385,9 @@ private fun RecordButton(hazeState: HazeState, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .glass(hazeState, CircleShape)
-            .padding(8.dp),
+            .padding(6.dp),
     ) {
-        LargeFloatingActionButton(
+        MediumFloatingActionButton(
             onClick = {
                 haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 onClick()
@@ -383,7 +400,7 @@ private fun RecordButton(hazeState: HazeState, onClick: () -> Unit) {
             Icon(
                 Icons.Rounded.Mic,
                 contentDescription = stringResource(R.string.primary_fab_record),
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(32.dp),
             )
         }
     }

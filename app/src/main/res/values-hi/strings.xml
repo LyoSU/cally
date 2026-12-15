@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">cally सेटअप करें</string>
+    <string name="onboarding_step_install">Shizuku इंस्टॉल करें</string>
+    <string name="onboarding_step_activate">Shizuku शुरू करें</string>
+    <string name="onboarding_step_activate_desc">वायरलेस डीबगिंग से शुरू करें।</string>
+    <string name="onboarding_step_grant">एक्सेस दें</string>
+    <string name="onboarding_open_shizuku">Shizuku खोलें</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku नहीं चल रहा है</string>
+    <string name="home_recordings_empty">अभी कोई रिकॉर्डिंग नहीं</string>
+    <string name="home_action_settings">सेटिंग्स</string>
+    <string name="primary_search_placeholder">नाम या नंबर खोजें</string>
+    <string name="primary_select">चुनें</string>
+    <string name="primary_selection_count">%1$d चुने गए</string>
+    <string name="primary_filter_all">सभी</string>
+    <string name="primary_filter_today">आज</string>
+    <string name="primary_filter_week">इस सप्ताह</string>
+    <string name="primary_filter_favorites">पसंदीदा</string>
+    <string name="primary_fab_record">रिकॉर्ड</string>
+    <string name="primary_empty_search">“%1$s” के लिए कुछ नहीं मिला</string>
+    <string name="primary_empty_filter_title">यहाँ कुछ नहीं है</string>
+    <string name="primary_bucket_today">आज</string>
+    <string name="primary_bucket_yesterday">कल</string>
+    <string name="primary_bucket_week">इस सप्ताह</string>
+    <string name="primary_bucket_month">इस महीने</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">आप</string>
+    <string name="recording_downlink">दूसरा व्यक्ति</string>
+    <string name="recording_stop">रोकें</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">रिकॉर्डिंग</string>
+    <string name="notif_channel_recording_desc">कॉल रिकॉर्ड होते समय दिखता है</string>
+    <string name="notif_channel_status">Shizuku स्थिति</string>
+    <string name="notif_channel_status_desc">जब Shizuku काम करना बंद कर दे</string>
+    <string name="notif_recording_title">कॉल रिकॉर्ड हो रही है</string>
+    <string name="notif_recording_text_dual">आप और दूसरा व्यक्ति</string>
+    <string name="notif_recording_text_single">एक ट्रैक</string>
+    <string name="notif_recording_action_stop">रोकें</string>
+
+    <string name="notif_channel_completed">पूरी हुई रिकॉर्डिंग</string>
+    <string name="notif_channel_completed_desc">हर रिकॉर्ड की गई कॉल के बाद</string>
+    <string name="notif_completed_title">कॉल रिकॉर्ड हुई</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · खोलने के लिए टैप करें</string>
+
+    <string name="notif_channel_playback">प्लेयर</string>
+    <string name="notif_channel_playback_desc">प्लेबैक नियंत्रण</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">शेयर करें</string>
+    <string name="library_delete">हटाएं</string>
+    <string name="library_deleted">रिकॉर्डिंग हटाई गई</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">%1$d रिकॉर्डिंग हमेशा के लिए हटाएं?</item>
+        <item quantity="other">%1$d रिकॉर्डिंग हमेशा के लिए हटाएं?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">चलाएं</string>
+    <string name="playback_pause">रोकें</string>
+    <string name="playback_skip_back">10 सेकंड पीछे</string>
+    <string name="playback_skip_forward">10 सेकंड आगे</string>
+    <string name="playback_speed_label">गति</string>
+    <string name="playback_share">शेयर करें</string>
+    <string name="playback_share_title">ऐसे शेयर करें</string>
+    <string name="playback_share_stereo">एक स्टीरियो फ़ाइल</string>
+    <string name="playback_share_separate">दो फ़ाइलें</string>
+    <string name="playback_share_preparing">तैयार हो रहा है…</string>
+    <string name="playback_delete">हटाएं</string>
+    <string name="playback_delete_title">रिकॉर्डिंग हटाएं?</string>
+    <string name="playback_delete_message">इसे वापस नहीं लाया जा सकता।</string>
+    <string name="playback_delete_confirm">हटाएं</string>
+    <string name="playback_delete_cancel">रद्द करें</string>
+    <string name="playback_back">वापस</string>
+    <string name="playback_meta_dual">दो ट्रैक</string>
+    <string name="playback_meta_single">एक ट्रैक</string>
+    <string name="playback_notes_placeholder">नोट्स</string>
+    <string name="playback_favorite_on">पसंदीदा से हटाएं</string>
+    <string name="playback_favorite_off">पसंदीदा में जोड़ें</string>
+    <string name="playback_transcribe">टेक्स्ट में बदलें</string>
+    <string name="playback_transcribe_running">टेक्स्ट में बदला जा रहा है…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">रिकॉर्डिंग के लिए तैयार</string>
+    <string name="rec_status_active_dual">दोनों तरफ़ की रिकॉर्डिंग</string>
+    <string name="rec_status_active_single_full">दोनों तरफ़ की रिकॉर्डिंग</string>
+    <string name="rec_status_active_mic_only">केवल आपकी आवाज़ रिकॉर्ड हो रही है</string>
+    <string name="rec_status_active_voice_memo">रिकॉर्ड हो रहा है</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">शुरू हो रहा है…</string>
+    <string name="rec_reason_probing">इस फ़ोन के लिए सही तरीका खोजा जा रहा है…</string>
+    <string name="rec_reason_daemon_unavailable">रिकॉर्डर से संपर्क नहीं हो पा रहा। Shizuku जांचें।</string>
+    <string name="rec_reason_bypass_broken">यह Android संस्करण कॉल रिकॉर्डिंग को ब्लॉक करता है</string>
+    <string name="rec_reason_signature_mismatch">cally की यह कॉपी सत्यापित नहीं हो सकी। इसे फिर से इंस्टॉल करें।</string>
+    <string name="rec_reason_init_failed">इस फ़ोन पर रिकॉर्डिंग शुरू नहीं हो सकी</string>
+    <string name="rec_reason_all_silent">कॉल का ऑडियो बिल्कुल शांत था</string>
+    <string name="rec_reason_messenger_unsupported">यह फ़ोन मैसेंजर कॉल रिकॉर्ड करने की अनुमति नहीं देता</string>
+    <string name="rec_reason_unknown">रिकॉर्डिंग विफल</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">वॉइस मेमो</string>
+    <string name="rec_quality_excellent">सर्वश्रेष्ठ गुणवत्ता</string>
+    <string name="rec_quality_good">अच्छी गुणवत्ता</string>
+    <string name="rec_quality_partial">सीमित गुणवत्ता</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">कॉल शुरू होने पर रिकॉर्डिंग शुरू करता है</string>
+    <string name="accessibility_service_description">कॉल शुरू होने पर cally को बैकग्राउंड में रिकॉर्डिंग शुरू करने देता है। यह आपकी स्क्रीन से कुछ नहीं पढ़ता।</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">अन्य ऐप्स के ऊपर दिखाएं</string>
+    <string name="onboarding_step_overlay_desc">बैकग्राउंड में रिकॉर्डिंग शुरू करने देता है।</string>
+    <string name="onboarding_step_overlay_action">अनुमति दें</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">बैटरी</string>
+    <string name="onboarding_step_battery_desc">Android को cally को स्लीप मोड में डालने से रोकता है।</string>
+    <string name="onboarding_step_battery_action">अनुमति दें</string>
+
+    <!-- Settings -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_section_recording">रिकॉर्डिंग</string>
+    <string name="settings_auto_record">कॉल अपने आप रिकॉर्ड करें</string>
+    <string name="settings_record_messengers">मैसेंजर कॉल</string>
+    <string name="settings_format">फ़ॉर्मैट</string>
+    <string name="settings_format_wav">WAV, लॉसलेस</string>
+    <string name="settings_format_aac">AAC, 5× छोटा</string>
+    <string name="settings_calibration_status">रिकॉर्डिंग तरीका</string>
+    <string name="settings_calibration_unknown">पहली कॉल पर सेट होगा</string>
+    <string name="settings_calibration_reset">फिर से कैलिब्रेट करें</string>
+    <string name="settings_section_about">ऐप के बारे में</string>
+    <string name="settings_version">संस्करण</string>
+    <string name="settings_storage_path">रिकॉर्डिंग फ़ोल्डर</string>
+    <string name="settings_storage_internal">इंटरनल स्टोरेज</string>
+    <string name="settings_folder_reset_title">डिफ़ॉल्ट फ़ोल्डर चुनें</string>
+    <string name="settings_folder_migrate_title">पुरानी रिकॉर्डिंग ले जाएं?</string>
+    <string name="settings_folder_migrate_message">अन्य ऐप्स इस फ़ोल्डर को देख सकते हैं।</string>
+    <string name="settings_folder_migrate_confirm">ले जाएं</string>
+    <string name="settings_folder_migrate_skip">अभी नहीं</string>
+    <string name="settings_folder_migrating_title">ले जाया जा रहा है…</string>
+    <string name="settings_folder_migration_done">ले जाए गए: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">ले जाए गए: %1$d. विफल: %2$d</string>
+    <string name="settings_folder_grant_failed">इस फ़ोल्डर तक पहुंच नहीं है। कोई और चुनें।</string>
+    <string name="settings_legal_title">कानूनी</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">रिकॉर्ड करने से पहले</string>
+    <string name="legal_intro">कानून हर जगह अलग होते हैं। अपने क्षेत्र के नियम जांचें। यह कानूनी सलाह नहीं है।</string>
+    <string name="legal_tier1_title">बताने की ज़रूरत नहीं</string>
+    <string name="legal_tier1_summary">यूक्रेन, यूके, कनाडा, ऑस्ट्रेलिया, पोलैंड, अधिकांश अमेरिकी राज्य</string>
+    <string name="legal_tier2_title">दूसरे व्यक्ति को बताएं</string>
+    <string name="legal_tier2_summary">कैलिफ़ोर्निया, फ़्लोरिडा, इलिनोइस और लगभग 8 अन्य अमेरिकी राज्य। शुरुआत में बता दें: cally बीप नहीं बजाता।</string>
+    <string name="legal_tier3_title">पहले अनुमति लें</string>
+    <string name="legal_tier3_summary">जर्मनी, ऑस्ट्रिया, बेल्जियम। रिकॉर्ड करने से पहले स्पष्ट “हाँ” लें।</string>
+    <string name="legal_share">रिकॉर्डिंग का उपयोग और शेयर करने की ज़िम्मेदारी आपकी है।</string>
+    <string name="legal_footer">स्रोत प्रोजेक्ट के README में हैं।</string>
+    <string name="legal_action_accept">समझ गया</string>
+    <string name="legal_action_close">बंद करें</string>
+    <string name="settings_calibration_done">अगली कॉल पर फिर से कैलिब्रेट होगा</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">ट्रांसक्रिप्शन</string>
+    <string name="settings_transcribe_desc">ऑडियो यहाँ सेट की गई सेवा को भेजा जाता है।</string>
+    <string name="settings_transcribe_base_url">सर्वर URL</string>
+    <string name="settings_transcribe_api_key">API कुंजी</string>
+    <string name="settings_transcribe_model">मॉडल</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">सफ़ाई</string>
+    <string name="settings_cleanup_age_title">इसके बाद हटाएं</string>
+    <string name="settings_cleanup_size_title">स्टोरेज सीमा</string>
+    <string name="settings_cleanup_keeps_favorites">पसंदीदा रिकॉर्डिंग कभी नहीं हटाई जातीं।</string>
+    <string name="settings_cleanup_off">बंद</string>
+    <string name="settings_cleanup_days_short">%1$d दिन</string>
+    <string name="settings_cleanup_year_short">1 साल</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">हर बार ऐप खुलने पर चलता है</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">एक्सेस अस्वीकार</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku इंस्टॉल नहीं है</string>
+    <string name="daemon_notinstalled_body">सेटअप के लिए टैप करें</string>
+    <string name="daemon_notrunning_title">Shizuku रुक गया</string>
+    <string name="daemon_notrunning_body">Shizuku खोलने और शुरू करने के लिए टैप करें</string>
+    <string name="daemon_nopermission_title">cally को Shizuku एक्सेस चाहिए</string>
+    <string name="daemon_nopermission_body">अनुमति देने के लिए टैप करें</string>
+    <string name="daemon_stale_title">रिकॉर्डर को फिर से शुरू करना होगा</string>
+    <string name="daemon_stale_body">फिर से शुरू करने के लिए टैप करें</string>
+    <string name="daemon_unhealthy_title">रिकॉर्डर जवाब नहीं दे रहा</string>
+    <string name="daemon_unhealthy_body">फिर से शुरू करने के लिए टैप करें</string>
+    <string name="overlay_perm_missing_title">ऐप्स के ऊपर दिखाने की अनुमति दें</string>
+    <string name="overlay_perm_missing_body">इसके बिना cally रिकॉर्ड नहीं कर सकता</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">सूचनाएं</string>
+    <string name="onboarding_notif_perm_body">ताकि Shizuku रुकने पर cally आपको बता सके।</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">अनुमतियाँ</string>
+    <string name="onboarding_step_perms_desc">माइक, फ़ोन, कॉल लॉग और संपर्क।</string>
+    <string name="err_shizuku_denied_manual">%1$s. Shizuku में cally को अनुमति दें।</string>
+    <string name="waveform_progress">प्लेबैक स्थिति</string>
+    <string name="duration_seconds_short">%1$d से.</string>
+    <string name="speaker_me">मैं</string>
+    <string name="speaker_other">दूसरा व्यक्ति</string>
+    <string name="speaker_numbered">वक्ता %1$d</string>
+    <string name="transcribe_error_no_api_key">सेटिंग्स में API कुंजी जोड़ें</string>
+    <string name="tone_friendly">मिलनसार</string>
+    <string name="tone_tense">तनावपूर्ण</string>
+    <string name="tone_excited">उत्साहित</string>
+    <string name="tone_sad">उदास</string>
+    <string name="tone_angry">नाराज़</string>
+    <string name="tone_questioning">पूछताछ</string>
+    <string name="tone_neutral">सामान्य</string>
+    <string name="nonspeech_laugh">हंसी</string>
+    <string name="nonspeech_sigh">आह</string>
+    <string name="nonspeech_pause">विराम</string>
+    <string name="nonspeech_cough">खांसी</string>
+    <string name="nonspeech_music">संगीत</string>
+    <string name="nonspeech_background_voice">पृष्ठभूमि आवाज़</string>
+    <string name="model_picker_search">मॉडल खोजें</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">सभी</string>
+    <string name="model_picker_failed">सूची लोड नहीं हो सकी। मॉडल ID टाइप करें।</string>
+    <string name="model_picker_use">“%1$s” चुनें</string>
+    <string name="model_picker_free">मुफ़्त</string>
+    <string name="onboarding_progress">चरण %1$d / %2$d</string>
+    <string name="onboarding_step_install_desc">मुफ़्त ऐप जो cally को कॉल रिकॉर्ड करने देता है।</string>
+    <string name="onboarding_all_set">सब तैयार है</string>
+    <string name="settings_test_connection">कनेक्शन जाँचें</string>
+    <string name="settings_test_ok">काम कर रहा है · %1$s से.</string>
+    <string name="settings_test_rejected">सर्वर ने कुंजी अस्वीकार की</string>
+    <string name="settings_test_failed">नहीं हुआ: %1$s</string>
+    <string name="settings_show_key">कुंजी दिखाएँ</string>
+    <string name="settings_hide_key">कुंजी छिपाएँ</string>
+    <string name="transcript_no_speech">इस रिकॉर्डिंग में कोई बोली नहीं है</string>
+</resources>

@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Siapkan cally</string>
+    <string name="onboarding_step_install">Pasang Shizuku</string>
+    <string name="onboarding_step_activate">Mulai Shizuku</string>
+    <string name="onboarding_step_activate_desc">Mulai dengan Debugging nirkabel.</string>
+    <string name="onboarding_step_grant">Izinkan akses</string>
+    <string name="onboarding_open_shizuku">Buka Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku tidak berjalan</string>
+    <string name="home_recordings_empty">Belum ada rekaman</string>
+    <string name="home_action_settings">Setelan</string>
+    <string name="primary_search_placeholder">Cari nama atau nomor</string>
+    <string name="primary_select">Pilih</string>
+    <string name="primary_selection_count">%1$d dipilih</string>
+    <string name="primary_filter_all">Semua</string>
+    <string name="primary_filter_today">Hari ini</string>
+    <string name="primary_filter_week">Minggu ini</string>
+    <string name="primary_filter_favorites">Favorit</string>
+    <string name="primary_fab_record">Rekam</string>
+    <string name="primary_empty_search">Tidak ada hasil untuk “%1$s”</string>
+    <string name="primary_empty_filter_title">Kosong</string>
+    <string name="primary_bucket_today">Hari ini</string>
+    <string name="primary_bucket_yesterday">Kemarin</string>
+    <string name="primary_bucket_week">Minggu ini</string>
+    <string name="primary_bucket_month">Bulan ini</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Anda</string>
+    <string name="recording_downlink">Lawan bicara</string>
+    <string name="recording_stop">Berhenti</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Rekaman</string>
+    <string name="notif_channel_recording_desc">Ditampilkan saat panggilan direkam</string>
+    <string name="notif_channel_status">Status Shizuku</string>
+    <string name="notif_channel_status_desc">Saat Shizuku berhenti bekerja</string>
+    <string name="notif_recording_title">Merekam panggilan</string>
+    <string name="notif_recording_text_dual">Anda dan lawan bicara</string>
+    <string name="notif_recording_text_single">Satu trek</string>
+    <string name="notif_recording_action_stop">Berhenti</string>
+
+    <string name="notif_channel_completed">Rekaman selesai</string>
+    <string name="notif_channel_completed_desc">Setelah setiap panggilan direkam</string>
+    <string name="notif_completed_title">Panggilan direkam</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Ketuk untuk membuka</string>
+
+    <string name="notif_channel_playback">Pemutar</string>
+    <string name="notif_channel_playback_desc">Kontrol pemutaran</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Bagikan</string>
+    <string name="library_delete">Hapus</string>
+    <string name="library_deleted">Rekaman dihapus</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="other">Hapus %1$d rekaman secara permanen?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Putar</string>
+    <string name="playback_pause">Jeda</string>
+    <string name="playback_skip_back">Mundur 10 detik</string>
+    <string name="playback_skip_forward">Maju 10 detik</string>
+    <string name="playback_speed_label">Kecepatan</string>
+    <string name="playback_share">Bagikan</string>
+    <string name="playback_share_title">Bagikan sebagai</string>
+    <string name="playback_share_stereo">Satu file stereo</string>
+    <string name="playback_share_separate">Dua file</string>
+    <string name="playback_share_preparing">Menyiapkan…</string>
+    <string name="playback_delete">Hapus</string>
+    <string name="playback_delete_title">Hapus rekaman?</string>
+    <string name="playback_delete_message">Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="playback_delete_confirm">Hapus</string>
+    <string name="playback_delete_cancel">Batal</string>
+    <string name="playback_back">Kembali</string>
+    <string name="playback_meta_dual">Dua trek</string>
+    <string name="playback_meta_single">Satu trek</string>
+    <string name="playback_notes_placeholder">Catatan</string>
+    <string name="playback_favorite_on">Hapus dari favorit</string>
+    <string name="playback_favorite_off">Tambah ke favorit</string>
+    <string name="playback_transcribe">Transkripsikan</string>
+    <string name="playback_transcribe_running">Mentranskripsikan…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Siap merekam</string>
+    <string name="rec_status_active_dual">Merekam kedua sisi</string>
+    <string name="rec_status_active_single_full">Merekam kedua sisi</string>
+    <string name="rec_status_active_mic_only">Hanya merekam suara Anda</string>
+    <string name="rec_status_active_voice_memo">Merekam</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Memulai…</string>
+    <string name="rec_reason_probing">Mencari cara yang cocok di ponsel ini…</string>
+    <string name="rec_reason_daemon_unavailable">Perekam tidak terjangkau. Periksa Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Versi Android ini memblokir perekaman panggilan</string>
+    <string name="rec_reason_signature_mismatch">Salinan cally ini tidak dapat diverifikasi. Pasang ulang.</string>
+    <string name="rec_reason_init_failed">Tidak dapat memulai perekaman di ponsel ini</string>
+    <string name="rec_reason_all_silent">Audio panggilan tidak bersuara</string>
+    <string name="rec_reason_messenger_unsupported">Ponsel ini tidak mengizinkan perekaman panggilan aplikasi pesan</string>
+    <string name="rec_reason_unknown">Perekaman gagal</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Memo suara</string>
+    <string name="rec_quality_excellent">Kualitas terbaik</string>
+    <string name="rec_quality_good">Kualitas baik</string>
+    <string name="rec_quality_partial">Kualitas terbatas</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Mulai merekam saat panggilan dimulai</string>
+    <string name="accessibility_service_description">Memungkinkan cally mulai merekam di latar belakang saat panggilan dimulai. Tidak membaca apa pun di layar Anda.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Tampilkan di atas aplikasi lain</string>
+    <string name="onboarding_step_overlay_desc">Memungkinkan perekaman dimulai di latar belakang.</string>
+    <string name="onboarding_step_overlay_action">Izinkan</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Baterai</string>
+    <string name="onboarding_step_battery_desc">Mencegah Android menidurkan cally.</string>
+    <string name="onboarding_step_battery_action">Izinkan</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Setelan</string>
+    <string name="settings_section_recording">Perekaman</string>
+    <string name="settings_auto_record">Rekam panggilan otomatis</string>
+    <string name="settings_record_messengers">Panggilan aplikasi pesan</string>
+    <string name="settings_format">Format</string>
+    <string name="settings_format_wav">WAV, tanpa kompresi</string>
+    <string name="settings_format_aac">AAC, 5× lebih kecil</string>
+    <string name="settings_calibration_status">Metode perekaman</string>
+    <string name="settings_calibration_unknown">Diatur pada panggilan pertama Anda</string>
+    <string name="settings_calibration_reset">Kalibrasi ulang</string>
+    <string name="settings_section_about">Tentang</string>
+    <string name="settings_version">Versi</string>
+    <string name="settings_storage_path">Folder rekaman</string>
+    <string name="settings_storage_internal">Penyimpanan internal</string>
+    <string name="settings_folder_reset_title">Gunakan folder bawaan</string>
+    <string name="settings_folder_migrate_title">Pindahkan rekaman lama?</string>
+    <string name="settings_folder_migrate_message">Aplikasi lain dapat melihat folder ini.</string>
+    <string name="settings_folder_migrate_confirm">Pindahkan</string>
+    <string name="settings_folder_migrate_skip">Nanti saja</string>
+    <string name="settings_folder_migrating_title">Memindahkan…</string>
+    <string name="settings_folder_migration_done">Dipindahkan: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Dipindahkan: %1$d. Gagal: %2$d</string>
+    <string name="settings_folder_grant_failed">Tidak dapat mengakses folder ini. Pilih yang lain.</string>
+    <string name="settings_legal_title">Hukum</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Sebelum merekam</string>
+    <string name="legal_intro">Hukum berbeda di setiap tempat. Periksa aturan setempat. Ini bukan nasihat hukum.</string>
+    <string name="legal_tier1_title">Tidak perlu memberi tahu</string>
+    <string name="legal_tier1_summary">Ukraina, Inggris, Kanada, Australia, Polandia, sebagian besar negara bagian AS</string>
+    <string name="legal_tier2_title">Beri tahu lawan bicara</string>
+    <string name="legal_tier2_summary">California, Florida, Illinois, dan sekitar 8 negara bagian AS lainnya. Sampaikan di awal: cally tidak membunyikan nada bip.</string>
+    <string name="legal_tier3_title">Minta izin dulu</string>
+    <string name="legal_tier3_summary">Jerman, Austria, Belgia. Dapatkan jawaban “ya” yang jelas sebelum merekam.</string>
+    <string name="legal_share">Anda bertanggung jawab atas cara menggunakan dan membagikan rekaman.</string>
+    <string name="legal_footer">Sumber tersedia di README proyek.</string>
+    <string name="legal_action_accept">Mengerti</string>
+    <string name="legal_action_close">Tutup</string>
+    <string name="settings_calibration_done">Akan dikalibrasi ulang pada panggilan berikutnya</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Transkripsi</string>
+    <string name="settings_transcribe_desc">Audio dikirim ke layanan yang Anda atur di sini.</string>
+    <string name="settings_transcribe_base_url">URL server</string>
+    <string name="settings_transcribe_api_key">Kunci API</string>
+    <string name="settings_transcribe_model">Model</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Pembersihan</string>
+    <string name="settings_cleanup_age_title">Hapus setelah</string>
+    <string name="settings_cleanup_size_title">Batas ruang</string>
+    <string name="settings_cleanup_keeps_favorites">Favorit tidak pernah dihapus.</string>
+    <string name="settings_cleanup_off">Nonaktif</string>
+    <string name="settings_cleanup_days_short">%1$d hr</string>
+    <string name="settings_cleanup_year_short">1 thn</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Berjalan setiap kali aplikasi dibuka</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Akses ditolak</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku belum terpasang</string>
+    <string name="daemon_notinstalled_body">Ketuk untuk menyiapkan</string>
+    <string name="daemon_notrunning_title">Shizuku berhenti</string>
+    <string name="daemon_notrunning_body">Ketuk untuk membuka dan memulai Shizuku</string>
+    <string name="daemon_nopermission_title">cally perlu akses Shizuku</string>
+    <string name="daemon_nopermission_body">Ketuk untuk mengizinkan</string>
+    <string name="daemon_stale_title">Perekam perlu dimulai ulang</string>
+    <string name="daemon_stale_body">Ketuk untuk memulai ulang</string>
+    <string name="daemon_unhealthy_title">Perekam tidak merespons</string>
+    <string name="daemon_unhealthy_body">Ketuk untuk memulai ulang</string>
+    <string name="overlay_perm_missing_title">Izinkan tampilan di atas aplikasi</string>
+    <string name="overlay_perm_missing_body">cally tidak dapat merekam tanpa ini</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Notifikasi</string>
+    <string name="onboarding_notif_perm_body">Agar cally dapat memberi tahu jika Shizuku berhenti.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Izin</string>
+    <string name="onboarding_step_perms_desc">Mikrofon, telepon, log panggilan, dan kontak.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Izinkan cally di Shizuku.</string>
+    <string name="waveform_progress">Posisi pemutaran</string>
+    <string name="duration_seconds_short">%1$d dtk</string>
+    <string name="speaker_me">Saya</string>
+    <string name="speaker_other">Lawan bicara</string>
+    <string name="speaker_numbered">Pembicara %1$d</string>
+    <string name="transcribe_error_no_api_key">Tambahkan kunci API di Setelan</string>
+    <string name="tone_friendly">hangat</string>
+    <string name="tone_tense">tegang</string>
+    <string name="tone_excited">antusias</string>
+    <string name="tone_sad">sedih</string>
+    <string name="tone_angry">marah</string>
+    <string name="tone_questioning">bertanya</string>
+    <string name="tone_neutral">netral</string>
+    <string name="nonspeech_laugh">tawa</string>
+    <string name="nonspeech_sigh">hela napas</string>
+    <string name="nonspeech_pause">jeda</string>
+    <string name="nonspeech_cough">batuk</string>
+    <string name="nonspeech_music">musik</string>
+    <string name="nonspeech_background_voice">suara latar</string>
+    <string name="model_picker_search">Cari model</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Semua</string>
+    <string name="model_picker_failed">Tidak dapat memuat daftar. Ketik ID model.</string>
+    <string name="model_picker_use">Gunakan “%1$s”</string>
+    <string name="model_picker_free">gratis</string>
+    <string name="onboarding_progress">Langkah %1$d dari %2$d</string>
+    <string name="onboarding_step_install_desc">Aplikasi gratis agar cally dapat merekam panggilan.</string>
+    <string name="onboarding_all_set">Semua siap</string>
+    <string name="settings_test_connection">Uji koneksi</string>
+    <string name="settings_test_ok">Berhasil · %1$s dtk</string>
+    <string name="settings_test_rejected">Server menolak kunci</string>
+    <string name="settings_test_failed">Gagal: %1$s</string>
+    <string name="settings_show_key">Tampilkan kunci</string>
+    <string name="settings_hide_key">Sembunyikan kunci</string>
+    <string name="transcript_no_speech">Tidak ada suara bicara di rekaman ini</string>
+</resources>

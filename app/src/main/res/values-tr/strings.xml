@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">cally\'yi kur</string>
+    <string name="onboarding_step_install">Shizuku\'yu yükle</string>
+    <string name="onboarding_step_activate">Shizuku\'yu başlat</string>
+    <string name="onboarding_step_activate_desc">Kablosuz hata ayıklama ile başlatın.</string>
+    <string name="onboarding_step_grant">Erişime izin ver</string>
+    <string name="onboarding_open_shizuku">Shizuku\'yu aç</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku çalışmıyor</string>
+    <string name="home_recordings_empty">Henüz kayıt yok</string>
+    <string name="home_action_settings">Ayarlar</string>
+    <string name="primary_search_placeholder">Ad veya numara ara</string>
+    <string name="primary_select">Seç</string>
+    <string name="primary_selection_count">%1$d seçildi</string>
+    <string name="primary_filter_all">Tümü</string>
+    <string name="primary_filter_today">Bugün</string>
+    <string name="primary_filter_week">Bu hafta</string>
+    <string name="primary_filter_favorites">Favoriler</string>
+    <string name="primary_fab_record">Kaydet</string>
+    <string name="primary_empty_search">“%1$s” için sonuç yok</string>
+    <string name="primary_empty_filter_title">Burada bir şey yok</string>
+    <string name="primary_bucket_today">Bugün</string>
+    <string name="primary_bucket_yesterday">Dün</string>
+    <string name="primary_bucket_week">Bu hafta</string>
+    <string name="primary_bucket_month">Bu ay</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Sen</string>
+    <string name="recording_downlink">Karşı taraf</string>
+    <string name="recording_stop">Durdur</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Kayıt</string>
+    <string name="notif_channel_recording_desc">Arama kaydedilirken gösterilir</string>
+    <string name="notif_channel_status">Shizuku durumu</string>
+    <string name="notif_channel_status_desc">Shizuku çalışmayı durdurduğunda</string>
+    <string name="notif_recording_title">Arama kaydediliyor</string>
+    <string name="notif_recording_text_dual">Sen ve karşı taraf</string>
+    <string name="notif_recording_text_single">Tek parça</string>
+    <string name="notif_recording_action_stop">Durdur</string>
+
+    <string name="notif_channel_completed">Tamamlanan kayıtlar</string>
+    <string name="notif_channel_completed_desc">Kaydedilen her aramadan sonra</string>
+    <string name="notif_completed_title">Arama kaydedildi</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Açmak için dokunun</string>
+
+    <string name="notif_channel_playback">Oynatıcı</string>
+    <string name="notif_channel_playback_desc">Oynatma kontrolleri</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Paylaş</string>
+    <string name="library_delete">Sil</string>
+    <string name="library_deleted">Kayıt silindi</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">%1$d kayıt kalıcı olarak silinsin mi?</item>
+        <item quantity="other">%1$d kayıt kalıcı olarak silinsin mi?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Oynat</string>
+    <string name="playback_pause">Duraklat</string>
+    <string name="playback_skip_back">10 saniye geri</string>
+    <string name="playback_skip_forward">10 saniye ileri</string>
+    <string name="playback_speed_label">Hız</string>
+    <string name="playback_share">Paylaş</string>
+    <string name="playback_share_title">Paylaşma biçimi</string>
+    <string name="playback_share_stereo">Tek stereo dosya</string>
+    <string name="playback_share_separate">İki dosya</string>
+    <string name="playback_share_preparing">Hazırlanıyor…</string>
+    <string name="playback_delete">Sil</string>
+    <string name="playback_delete_title">Kayıt silinsin mi?</string>
+    <string name="playback_delete_message">Bu işlem geri alınamaz.</string>
+    <string name="playback_delete_confirm">Sil</string>
+    <string name="playback_delete_cancel">İptal</string>
+    <string name="playback_back">Geri</string>
+    <string name="playback_meta_dual">İki parça</string>
+    <string name="playback_meta_single">Tek parça</string>
+    <string name="playback_notes_placeholder">Notlar</string>
+    <string name="playback_favorite_on">Favorilerden çıkar</string>
+    <string name="playback_favorite_off">Favorilere ekle</string>
+    <string name="playback_transcribe">Metne dök</string>
+    <string name="playback_transcribe_running">Metne dökülüyor…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Kayda hazır</string>
+    <string name="rec_status_active_dual">Her iki taraf kaydediliyor</string>
+    <string name="rec_status_active_single_full">Her iki taraf kaydediliyor</string>
+    <string name="rec_status_active_mic_only">Yalnızca senin sesin kaydediliyor</string>
+    <string name="rec_status_active_voice_memo">Kaydediliyor</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Başlatılıyor…</string>
+    <string name="rec_reason_probing">Bu telefonda neyin çalıştığı aranıyor…</string>
+    <string name="rec_reason_daemon_unavailable">Kaydediciye ulaşılamıyor. Shizuku\'yu kontrol edin.</string>
+    <string name="rec_reason_bypass_broken">Bu Android sürümü arama kaydını engelliyor</string>
+    <string name="rec_reason_signature_mismatch">Bu cally kopyası doğrulanamıyor. Yeniden yükleyin.</string>
+    <string name="rec_reason_init_failed">Bu telefonda kayıt başlatılamadı</string>
+    <string name="rec_reason_all_silent">Arama sesi sessiz geldi</string>
+    <string name="rec_reason_messenger_unsupported">Bu telefon mesajlaşma aramalarını kaydetmeye izin vermiyor</string>
+    <string name="rec_reason_unknown">Kayıt başarısız</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Sesli not</string>
+    <string name="rec_quality_excellent">En iyi kalite</string>
+    <string name="rec_quality_good">İyi kalite</string>
+    <string name="rec_quality_partial">Sınırlı kalite</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Arama başladığında kaydı başlatır</string>
+    <string name="accessibility_service_description">Bir arama başladığında cally\'nin arka planda kayıt başlatmasını sağlar. Ekrandan hiçbir şey okumaz.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Diğer uygulamaların üzerinde göster</string>
+    <string name="onboarding_step_overlay_desc">Arka planda kaydın başlamasını sağlar.</string>
+    <string name="onboarding_step_overlay_action">İzin ver</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Pil</string>
+    <string name="onboarding_step_battery_desc">Android\'in cally\'yi uyutmasını önler.</string>
+    <string name="onboarding_step_battery_action">İzin ver</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_recording">Kayıt</string>
+    <string name="settings_auto_record">Aramaları otomatik kaydet</string>
+    <string name="settings_record_messengers">Mesajlaşma aramaları</string>
+    <string name="settings_format">Biçim</string>
+    <string name="settings_format_wav">WAV, kayıpsız</string>
+    <string name="settings_format_aac">AAC, 5× daha küçük</string>
+    <string name="settings_calibration_status">Kayıt yöntemi</string>
+    <string name="settings_calibration_unknown">İlk aramanızda ayarlanır</string>
+    <string name="settings_calibration_reset">Yeniden kalibre et</string>
+    <string name="settings_section_about">Hakkında</string>
+    <string name="settings_version">Sürüm</string>
+    <string name="settings_storage_path">Kayıt klasörü</string>
+    <string name="settings_storage_internal">Dahili depolama</string>
+    <string name="settings_folder_reset_title">Varsayılan klasörü kullan</string>
+    <string name="settings_folder_migrate_title">Eski kayıtlar taşınsın mı?</string>
+    <string name="settings_folder_migrate_message">Diğer uygulamalar bu klasörü görebilir.</string>
+    <string name="settings_folder_migrate_confirm">Taşı</string>
+    <string name="settings_folder_migrate_skip">Şimdi değil</string>
+    <string name="settings_folder_migrating_title">Taşınıyor…</string>
+    <string name="settings_folder_migration_done">Taşınan: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Taşınan: %1$d. Başarısız: %2$d</string>
+    <string name="settings_folder_grant_failed">Bu klasöre erişilemiyor. Başka bir klasör seçin.</string>
+    <string name="settings_legal_title">Yasal bilgiler</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Kaydetmeden önce</string>
+    <string name="legal_intro">Yasalar bölgeye göre değişir. Kendi yasalarınızı kontrol edin. Bu bir hukuki tavsiye değildir.</string>
+    <string name="legal_tier1_title">Bildirmeye gerek yok</string>
+    <string name="legal_tier1_summary">Ukrayna, Birleşik Krallık, Kanada, Avustralya, Polonya ve çoğu ABD eyaleti</string>
+    <string name="legal_tier2_title">Karşı tarafı bilgilendirin</string>
+    <string name="legal_tier2_summary">Kaliforniya, Florida, Illinois ve yaklaşık 8 ABD eyaleti daha. Başta söyleyin: cally uyarı sesi çalmaz.</string>
+    <string name="legal_tier3_title">Önce izin alın</string>
+    <string name="legal_tier3_summary">Almanya, Avusturya, Belçika. Kaydetmeden önce net bir “evet” alın.</string>
+    <string name="legal_share">Kayıtları nasıl kullandığınızdan ve paylaştığınızdan siz sorumlusunuz.</string>
+    <string name="legal_footer">Kaynaklar projenin README dosyasında yer alır.</string>
+    <string name="legal_action_accept">Anladım</string>
+    <string name="legal_action_close">Kapat</string>
+    <string name="settings_calibration_done">Sonraki aramada yeniden kalibre edilecek</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Metne dökme</string>
+    <string name="settings_transcribe_desc">Ses, burada ayarladığınız hizmete gönderilir.</string>
+    <string name="settings_transcribe_base_url">Sunucu URL\'si</string>
+    <string name="settings_transcribe_api_key">API anahtarı</string>
+    <string name="settings_transcribe_model">Model</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Temizleme</string>
+    <string name="settings_cleanup_age_title">Şu süreden sonra sil</string>
+    <string name="settings_cleanup_size_title">Alan sınırı</string>
+    <string name="settings_cleanup_keeps_favorites">Favoriler hiçbir zaman silinmez.</string>
+    <string name="settings_cleanup_off">Kapalı</string>
+    <string name="settings_cleanup_days_short">%1$d g</string>
+    <string name="settings_cleanup_year_short">1 yıl</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Uygulama her açıldığında çalışır</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Erişim reddedildi</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku yüklü değil</string>
+    <string name="daemon_notinstalled_body">Kurmak için dokunun</string>
+    <string name="daemon_notrunning_title">Shizuku durdu</string>
+    <string name="daemon_notrunning_body">Shizuku\'yu açıp başlatmak için dokunun</string>
+    <string name="daemon_nopermission_title">cally için Shizuku erişimi gerekiyor</string>
+    <string name="daemon_nopermission_body">İzin vermek için dokunun</string>
+    <string name="daemon_stale_title">Kaydedicinin yeniden başlaması gerekiyor</string>
+    <string name="daemon_stale_body">Yeniden başlatmak için dokunun</string>
+    <string name="daemon_unhealthy_title">Kaydedici yanıt vermiyor</string>
+    <string name="daemon_unhealthy_body">Yeniden başlatmak için dokunun</string>
+    <string name="overlay_perm_missing_title">Uygulamaların üzerinde göstermeye izin verin</string>
+    <string name="overlay_perm_missing_body">cally bu olmadan kayıt yapamaz</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Bildirimler</string>
+    <string name="onboarding_notif_perm_body">Shizuku durduğunda cally sizi uyarabilsin diye.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">İzinler</string>
+    <string name="onboarding_step_perms_desc">Mikrofon, telefon, arama kaydı ve kişiler.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Shizuku\'da cally\'ye izin verin.</string>
+    <string name="waveform_progress">Oynatma konumu</string>
+    <string name="duration_seconds_short">%1$d sn</string>
+    <string name="speaker_me">Ben</string>
+    <string name="speaker_other">Karşı taraf</string>
+    <string name="speaker_numbered">Konuşmacı %1$d</string>
+    <string name="transcribe_error_no_api_key">Ayarlar\'dan bir API anahtarı ekleyin</string>
+    <string name="tone_friendly">samimi</string>
+    <string name="tone_tense">gergin</string>
+    <string name="tone_excited">heyecanlı</string>
+    <string name="tone_sad">üzgün</string>
+    <string name="tone_angry">öfkeli</string>
+    <string name="tone_questioning">sorgulayıcı</string>
+    <string name="tone_neutral">nötr</string>
+    <string name="nonspeech_laugh">gülme</string>
+    <string name="nonspeech_sigh">iç çekme</string>
+    <string name="nonspeech_pause">duraklama</string>
+    <string name="nonspeech_cough">öksürük</string>
+    <string name="nonspeech_music">müzik</string>
+    <string name="nonspeech_background_voice">arka plan sesi</string>
+    <string name="model_picker_search">Model ara</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Tümü</string>
+    <string name="model_picker_failed">Liste yüklenemedi. Bir model kimliği yazın.</string>
+    <string name="model_picker_use">“%1$s” kullan</string>
+    <string name="model_picker_free">ücretsiz</string>
+    <string name="onboarding_progress">Adım %1$d / %2$d</string>
+    <string name="onboarding_step_install_desc">cally\'nin aramaları kaydetmesini sağlayan ücretsiz uygulama.</string>
+    <string name="onboarding_all_set">Her şey hazır</string>
+    <string name="settings_test_connection">Bağlantıyı test et</string>
+    <string name="settings_test_ok">Çalışıyor · %1$s sn</string>
+    <string name="settings_test_rejected">Sunucu anahtarı reddetti</string>
+    <string name="settings_test_failed">Başarısız: %1$s</string>
+    <string name="settings_show_key">Anahtarı göster</string>
+    <string name="settings_hide_key">Anahtarı gizle</string>
+    <string name="transcript_no_speech">Bu kayıtta konuşma yok</string>
+</resources>

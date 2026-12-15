@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">cally instellen</string>
+    <string name="onboarding_step_install">Shizuku installeren</string>
+    <string name="onboarding_step_activate">Shizuku starten</string>
+    <string name="onboarding_step_activate_desc">Start via Draadloze foutopsporing.</string>
+    <string name="onboarding_step_grant">Toegang geven</string>
+    <string name="onboarding_open_shizuku">Shizuku openen</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku is niet actief</string>
+    <string name="home_recordings_empty">Nog geen opnamen</string>
+    <string name="home_action_settings">Instellingen</string>
+    <string name="primary_search_placeholder">Zoek naam of nummer</string>
+    <string name="primary_select">Selecteren</string>
+    <string name="primary_selection_count">%1$d geselecteerd</string>
+    <string name="primary_filter_all">Alle</string>
+    <string name="primary_filter_today">Vandaag</string>
+    <string name="primary_filter_week">Deze week</string>
+    <string name="primary_filter_favorites">Favorieten</string>
+    <string name="primary_fab_record">Opnemen</string>
+    <string name="primary_empty_search">Niets voor “%1$s”</string>
+    <string name="primary_empty_filter_title">Niets hier</string>
+    <string name="primary_bucket_today">Vandaag</string>
+    <string name="primary_bucket_yesterday">Gisteren</string>
+    <string name="primary_bucket_week">Deze week</string>
+    <string name="primary_bucket_month">Deze maand</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Jij</string>
+    <string name="recording_downlink">Ander persoon</string>
+    <string name="recording_stop">Stop</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Opname</string>
+    <string name="notif_channel_recording_desc">Getoond tijdens een gespreksopname</string>
+    <string name="notif_channel_status">Shizuku-status</string>
+    <string name="notif_channel_status_desc">Wanneer Shizuku stopt met werken</string>
+    <string name="notif_recording_title">Gesprek opnemen</string>
+    <string name="notif_recording_text_dual">Jij en de ander</string>
+    <string name="notif_recording_text_single">Eén spoor</string>
+    <string name="notif_recording_action_stop">Stop</string>
+
+    <string name="notif_channel_completed">Voltooide opnamen</string>
+    <string name="notif_channel_completed_desc">Na elk opgenomen gesprek</string>
+    <string name="notif_completed_title">Gesprek opgenomen</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Tik om te openen</string>
+
+    <string name="notif_channel_playback">Speler</string>
+    <string name="notif_channel_playback_desc">Afspeelbediening</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Delen</string>
+    <string name="library_delete">Verwijderen</string>
+    <string name="library_deleted">Opname verwijderd</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">%1$d opname definitief verwijderen?</item>
+        <item quantity="other">%1$d opnamen definitief verwijderen?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Afspelen</string>
+    <string name="playback_pause">Pauzeren</string>
+    <string name="playback_skip_back">10 seconden terug</string>
+    <string name="playback_skip_forward">10 seconden vooruit</string>
+    <string name="playback_speed_label">Snelheid</string>
+    <string name="playback_share">Delen</string>
+    <string name="playback_share_title">Delen als</string>
+    <string name="playback_share_stereo">Eén stereobestand</string>
+    <string name="playback_share_separate">Twee bestanden</string>
+    <string name="playback_share_preparing">Voorbereiden…</string>
+    <string name="playback_delete">Verwijderen</string>
+    <string name="playback_delete_title">Opname verwijderen?</string>
+    <string name="playback_delete_message">Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="playback_delete_confirm">Verwijderen</string>
+    <string name="playback_delete_cancel">Annuleren</string>
+    <string name="playback_back">Terug</string>
+    <string name="playback_meta_dual">Twee sporen</string>
+    <string name="playback_meta_single">Eén spoor</string>
+    <string name="playback_notes_placeholder">Notities</string>
+    <string name="playback_favorite_on">Uit favorieten verwijderen</string>
+    <string name="playback_favorite_off">Aan favorieten toevoegen</string>
+    <string name="playback_transcribe">Transcriberen</string>
+    <string name="playback_transcribe_running">Transcriberen…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Klaar om op te nemen</string>
+    <string name="rec_status_active_dual">Beide kanten opnemen</string>
+    <string name="rec_status_active_single_full">Beide kanten opnemen</string>
+    <string name="rec_status_active_mic_only">Alleen jouw kant opnemen</string>
+    <string name="rec_status_active_voice_memo">Opnemen</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Starten…</string>
+    <string name="rec_reason_probing">Zoeken wat werkt op deze telefoon…</string>
+    <string name="rec_reason_daemon_unavailable">Recorder niet bereikbaar. Controleer Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Deze Android-versie blokkeert gespreksopnamen</string>
+    <string name="rec_reason_signature_mismatch">Deze kopie van cally kan niet worden geverifieerd. Installeer opnieuw.</string>
+    <string name="rec_reason_init_failed">Kan opname op deze telefoon niet starten</string>
+    <string name="rec_reason_all_silent">Het gespreksgeluid was stil</string>
+    <string name="rec_reason_messenger_unsupported">Deze telefoon staat geen opnamen van messenger-gesprekken toe</string>
+    <string name="rec_reason_unknown">Opname mislukt</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Spraakmemo</string>
+    <string name="rec_quality_excellent">Beste kwaliteit</string>
+    <string name="rec_quality_good">Goede kwaliteit</string>
+    <string name="rec_quality_partial">Beperkte kwaliteit</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Start opname zodra een gesprek begint</string>
+    <string name="accessibility_service_description">Laat cally op de achtergrond opnemen zodra een gesprek begint. Leest niets van je scherm.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Weergeven over andere apps</string>
+    <string name="onboarding_step_overlay_desc">Laat opnamen op de achtergrond starten.</string>
+    <string name="onboarding_step_overlay_action">Toestaan</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Batterij</string>
+    <string name="onboarding_step_battery_desc">Voorkomt dat Android cally in slaapstand zet.</string>
+    <string name="onboarding_step_battery_action">Toestaan</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_section_recording">Opname</string>
+    <string name="settings_auto_record">Gesprekken automatisch opnemen</string>
+    <string name="settings_record_messengers">Messenger-gesprekken</string>
+    <string name="settings_format">Formaat</string>
+    <string name="settings_format_wav">WAV, verliesvrij</string>
+    <string name="settings_format_aac">AAC, 5× kleiner</string>
+    <string name="settings_calibration_status">Opnamemethode</string>
+    <string name="settings_calibration_unknown">Ingesteld bij je eerste gesprek</string>
+    <string name="settings_calibration_reset">Opnieuw kalibreren</string>
+    <string name="settings_section_about">Over</string>
+    <string name="settings_version">Versie</string>
+    <string name="settings_storage_path">Opnamemap</string>
+    <string name="settings_storage_internal">Interne opslag</string>
+    <string name="settings_folder_reset_title">Standaardmap gebruiken</string>
+    <string name="settings_folder_migrate_title">Oude opnamen verplaatsen?</string>
+    <string name="settings_folder_migrate_message">Andere apps kunnen deze map zien.</string>
+    <string name="settings_folder_migrate_confirm">Verplaatsen</string>
+    <string name="settings_folder_migrate_skip">Niet nu</string>
+    <string name="settings_folder_migrating_title">Verplaatsen…</string>
+    <string name="settings_folder_migration_done">Verplaatst: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Verplaatst: %1$d. Mislukt: %2$d</string>
+    <string name="settings_folder_grant_failed">Geen toegang tot deze map. Kies een andere.</string>
+    <string name="settings_legal_title">Juridisch</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Voordat je opneemt</string>
+    <string name="legal_intro">Wetten verschillen per land. Controleer die van jou. Dit is geen juridisch advies.</string>
+    <string name="legal_tier1_title">Geen melding nodig</string>
+    <string name="legal_tier1_summary">Oekraïne, VK, Canada, Australië, Polen, meeste Amerikaanse staten</string>
+    <string name="legal_tier2_title">Informeer de ander</string>
+    <string name="legal_tier2_summary">Californië, Florida, Illinois en ongeveer 8 andere Amerikaanse staten. Zeg het vooraf: cally geeft geen pieptoon.</string>
+    <string name="legal_tier3_title">Vraag het eerst</string>
+    <string name="legal_tier3_summary">Duitsland, Oostenrijk, België. Vraag om een duidelijke “ja” voordat je opneemt.</string>
+    <string name="legal_share">Je bent zelf verantwoordelijk voor hoe je opnamen gebruikt en deelt.</string>
+    <string name="legal_footer">Bronnen staan in de README van het project.</string>
+    <string name="legal_action_accept">Begrepen</string>
+    <string name="legal_action_close">Sluiten</string>
+    <string name="settings_calibration_done">Wordt bij het volgende gesprek opnieuw gekalibreerd</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Transcriptie</string>
+    <string name="settings_transcribe_desc">Audio wordt gestuurd naar de dienst die je hier instelt.</string>
+    <string name="settings_transcribe_base_url">Server-URL</string>
+    <string name="settings_transcribe_api_key">API-sleutel</string>
+    <string name="settings_transcribe_model">Model</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Opschonen</string>
+    <string name="settings_cleanup_age_title">Verwijderen na</string>
+    <string name="settings_cleanup_size_title">Opslaglimiet</string>
+    <string name="settings_cleanup_keeps_favorites">Favorieten worden nooit verwijderd.</string>
+    <string name="settings_cleanup_off">Uit</string>
+    <string name="settings_cleanup_days_short">%1$d d</string>
+    <string name="settings_cleanup_year_short">1 jr</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Draait elke keer als de app start</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Toegang geweigerd</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku is niet geïnstalleerd</string>
+    <string name="daemon_notinstalled_body">Tik om in te stellen</string>
+    <string name="daemon_notrunning_title">Shizuku is gestopt</string>
+    <string name="daemon_notrunning_body">Tik om Shizuku te openen en te starten</string>
+    <string name="daemon_nopermission_title">cally heeft toegang tot Shizuku nodig</string>
+    <string name="daemon_nopermission_body">Tik om toe te staan</string>
+    <string name="daemon_stale_title">Recorder moet opnieuw starten</string>
+    <string name="daemon_stale_body">Tik om opnieuw te starten</string>
+    <string name="daemon_unhealthy_title">Recorder reageert niet</string>
+    <string name="daemon_unhealthy_body">Tik om opnieuw te starten</string>
+    <string name="overlay_perm_missing_title">Weergeven over apps toestaan</string>
+    <string name="overlay_perm_missing_body">cally kan zonder dit niet opnemen</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Meldingen</string>
+    <string name="onboarding_notif_perm_body">Zodat cally je kan waarschuwen als Shizuku stopt.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Machtigingen</string>
+    <string name="onboarding_step_perms_desc">Microfoon, telefoon, gesprekslog en contacten.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Sta cally toe in Shizuku.</string>
+    <string name="waveform_progress">Afspeelpositie</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <string name="speaker_me">Ik</string>
+    <string name="speaker_other">Ander persoon</string>
+    <string name="speaker_numbered">Spreker %1$d</string>
+    <string name="transcribe_error_no_api_key">Voeg een API-sleutel toe in Instellingen</string>
+    <string name="tone_friendly">warm</string>
+    <string name="tone_tense">gespannen</string>
+    <string name="tone_excited">enthousiast</string>
+    <string name="tone_sad">verdrietig</string>
+    <string name="tone_angry">boos</string>
+    <string name="tone_questioning">vragend</string>
+    <string name="tone_neutral">neutraal</string>
+    <string name="nonspeech_laugh">gelach</string>
+    <string name="nonspeech_sigh">zucht</string>
+    <string name="nonspeech_pause">pauze</string>
+    <string name="nonspeech_cough">hoest</string>
+    <string name="nonspeech_music">muziek</string>
+    <string name="nonspeech_background_voice">achtergrondstem</string>
+    <string name="model_picker_search">Modellen zoeken</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Alle</string>
+    <string name="model_picker_failed">Kan lijst niet laden. Typ een model-ID.</string>
+    <string name="model_picker_use">“%1$s” gebruiken</string>
+    <string name="model_picker_free">gratis</string>
+    <string name="onboarding_progress">Stap %1$d van %2$d</string>
+    <string name="onboarding_step_install_desc">De gratis app waarmee cally gesprekken opneemt.</string>
+    <string name="onboarding_all_set">Klaar voor gebruik</string>
+    <string name="settings_test_connection">Verbinding testen</string>
+    <string name="settings_test_ok">Werkt · %1$s s</string>
+    <string name="settings_test_rejected">De server heeft de sleutel geweigerd</string>
+    <string name="settings_test_failed">Mislukt: %1$s</string>
+    <string name="settings_show_key">Sleutel tonen</string>
+    <string name="settings_hide_key">Sleutel verbergen</string>
+    <string name="transcript_no_speech">Geen spraak in deze opname</string>
+</resources>

@@ -107,7 +107,6 @@
 
     <!-- Recording without a call -->
     <string name="voice_memo_title">Voice memo</string>
-    <string name="voice_memo_subtitle_with_date">Voice memo · %1$s</string>
     <string name="rec_quality_excellent">Best quality</string>
     <string name="rec_quality_good">Good quality</string>
     <string name="rec_quality_partial">Limited quality</string>
@@ -240,4 +239,11 @@
     <string name="onboarding_progress">Step %1$d of %2$d</string>
     <string name="onboarding_step_install_desc">The free app that lets cally record calls.</string>
     <string name="onboarding_all_set">All set</string>
+    <string name="settings_test_connection">Test connection</string>
+    <string name="settings_test_ok">Works · %1$s s</string>
+    <string name="settings_test_rejected">The server rejected the key</string>
+    <string name="settings_test_failed">Didn\'t go through: %1$s</string>
+    <string name="settings_show_key">Show key</string>
+    <string name="settings_hide_key">Hide key</string>
+    <string name="transcript_no_speech">No speech in this recording</string>
 </resources>

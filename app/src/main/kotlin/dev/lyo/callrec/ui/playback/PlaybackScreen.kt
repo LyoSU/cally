@@ -47,6 +47,8 @@ import dev.lyo.callrec.di.AppContainer
 import dev.lyo.callrec.playback.ScreenPlaybackController
 import dev.lyo.callrec.storage.CallRecord
 import dev.lyo.callrec.storage.RecordingPaths
+import dev.lyo.callrec.transcription.TranscriptCodec
+import dev.lyo.callrec.ui.primary.displayTitle
 import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToLong
@@ -198,7 +200,7 @@ fun PlaybackScreen(
     // callbacks route back to the same functions the on-screen buttons use.
     val playbackController = remember { ScreenPlaybackController() }
     SideEffect {
-        playbackController.title = rec?.contactName ?: rec?.contactNumber ?: callId
+        playbackController.title = rec?.let { displayTitle(ctx, it, TranscriptCodec.extractTitle(it.transcript)) } ?: ""
         playbackController.subtitle = rec?.contactNumber.orEmpty()
         playbackController.durationMs = totalMs.toLong()
         playbackController.positionMs = positionMs.toLong()
@@ -321,7 +323,7 @@ fun PlaybackScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             TopBar(
-                title = rec?.contactName ?: rec?.contactNumber ?: callId,
+                title = rec?.let { displayTitle(ctx, it, TranscriptCodec.extractTitle(it.transcript)) } ?: "",
                 favorite = favorite,
                 onBack = onBack,
                 onToggleFavorite = {
@@ -384,21 +386,6 @@ fun PlaybackScreen(
                 onSelect = { speedIdx = it },
             )
 
-            // Zero-height item: adds one extra spacedBy gap above the notes.
-            Spacer(Modifier.height(0.dp))
-
-            NotesField(
-                value = notes.orEmpty(),
-                onChange = { notes = it },
-                onCommit = {
-                    scope.launch {
-                        runCatching {
-                            container.db.calls().setNotes(callId, notes?.takeIf { it.isNotEmpty() })
-                        }.onFailure { L.w("Playback", "notes commit failed", it) }
-                    }
-                },
-            )
-
             rec?.let { r ->
                 val sttFile by produceState<File?>(
                     primaryPath?.takeUnless { RecordingPaths.isSaf(it) }?.let { File(it) },
@@ -426,6 +413,21 @@ fun PlaybackScreen(
                     },
                 )
             }
+
+            // Zero-height item: adds one extra spacedBy gap above the notes.
+            Spacer(Modifier.height(0.dp))
+
+            NotesField(
+                value = notes.orEmpty(),
+                onChange = { notes = it },
+                onCommit = {
+                    scope.launch {
+                        runCatching {
+                            container.db.calls().setNotes(callId, notes?.takeIf { it.isNotEmpty() })
+                        }.onFailure { L.w("Playback", "notes commit failed", it) }
+                    }
+                },
+            )
 
             rec?.let { MetaCard(it, isDual) }
         }

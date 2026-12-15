@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Configurer cally</string>
+    <string name="onboarding_step_install">Installer Shizuku</string>
+    <string name="onboarding_step_activate">Démarrer Shizuku</string>
+    <string name="onboarding_step_activate_desc">Démarrez-le via le débogage sans fil.</string>
+    <string name="onboarding_step_grant">Autoriser l\'accès</string>
+    <string name="onboarding_open_shizuku">Ouvrir Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku ne fonctionne pas</string>
+    <string name="home_recordings_empty">Aucun enregistrement</string>
+    <string name="home_action_settings">Paramètres</string>
+    <string name="primary_search_placeholder">Nom ou numéro</string>
+    <string name="primary_select">Sélectionner</string>
+    <string name="primary_selection_count">%1$d sélectionné(s)</string>
+    <string name="primary_filter_all">Tous</string>
+    <string name="primary_filter_today">Aujourd\'hui</string>
+    <string name="primary_filter_week">Cette semaine</string>
+    <string name="primary_filter_favorites">Favoris</string>
+    <string name="primary_fab_record">Enregistrer</string>
+    <string name="primary_empty_search">Rien pour « %1$s »</string>
+    <string name="primary_empty_filter_title">Rien ici</string>
+    <string name="primary_bucket_today">Aujourd\'hui</string>
+    <string name="primary_bucket_yesterday">Hier</string>
+    <string name="primary_bucket_week">Cette semaine</string>
+    <string name="primary_bucket_month">Ce mois-ci</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Vous</string>
+    <string name="recording_downlink">Interlocuteur</string>
+    <string name="recording_stop">Arrêter</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Enregistrement</string>
+    <string name="notif_channel_recording_desc">Affichée pendant l\'enregistrement d\'un appel</string>
+    <string name="notif_channel_status">État de Shizuku</string>
+    <string name="notif_channel_status_desc">Quand Shizuku cesse de fonctionner</string>
+    <string name="notif_recording_title">Enregistrement en cours</string>
+    <string name="notif_recording_text_dual">Vous et votre interlocuteur</string>
+    <string name="notif_recording_text_single">Une piste</string>
+    <string name="notif_recording_action_stop">Arrêter</string>
+
+    <string name="notif_channel_completed">Enregistrements terminés</string>
+    <string name="notif_channel_completed_desc">Après chaque appel enregistré</string>
+    <string name="notif_completed_title">Appel enregistré</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Appuyez pour ouvrir</string>
+
+    <string name="notif_channel_playback">Lecteur</string>
+    <string name="notif_channel_playback_desc">Commandes de lecture</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Partager</string>
+    <string name="library_delete">Supprimer</string>
+    <string name="library_deleted">Enregistrement supprimé</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">Supprimer définitivement %1$d enregistrement ?</item>
+        <item quantity="other">Supprimer définitivement %1$d enregistrements ?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Lire</string>
+    <string name="playback_pause">Pause</string>
+    <string name="playback_skip_back">Reculer de 10 secondes</string>
+    <string name="playback_skip_forward">Avancer de 10 secondes</string>
+    <string name="playback_speed_label">Vitesse</string>
+    <string name="playback_share">Partager</string>
+    <string name="playback_share_title">Partager en</string>
+    <string name="playback_share_stereo">Un fichier stéréo</string>
+    <string name="playback_share_separate">Deux fichiers</string>
+    <string name="playback_share_preparing">Préparation…</string>
+    <string name="playback_delete">Supprimer</string>
+    <string name="playback_delete_title">Supprimer l\'enregistrement ?</string>
+    <string name="playback_delete_message">Cette action est irréversible.</string>
+    <string name="playback_delete_confirm">Supprimer</string>
+    <string name="playback_delete_cancel">Annuler</string>
+    <string name="playback_back">Retour</string>
+    <string name="playback_meta_dual">Deux pistes</string>
+    <string name="playback_meta_single">Une piste</string>
+    <string name="playback_notes_placeholder">Notes</string>
+    <string name="playback_favorite_on">Retirer des favoris</string>
+    <string name="playback_favorite_off">Ajouter aux favoris</string>
+    <string name="playback_transcribe">Transcrire</string>
+    <string name="playback_transcribe_running">Transcription…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Prêt à enregistrer</string>
+    <string name="rec_status_active_dual">Enregistrement des deux côtés</string>
+    <string name="rec_status_active_single_full">Enregistrement des deux côtés</string>
+    <string name="rec_status_active_mic_only">Enregistrement de votre voix uniquement</string>
+    <string name="rec_status_active_voice_memo">Enregistrement</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Démarrage…</string>
+    <string name="rec_reason_probing">Recherche de la méthode adaptée à ce téléphone…</string>
+    <string name="rec_reason_daemon_unavailable">Enregistreur inaccessible. Vérifiez Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Cette version d\'Android bloque l\'enregistrement d\'appels</string>
+    <string name="rec_reason_signature_mismatch">Impossible de vérifier cette copie de cally. Réinstallez-la.</string>
+    <string name="rec_reason_init_failed">Impossible de démarrer l\'enregistrement sur ce téléphone</string>
+    <string name="rec_reason_all_silent">L\'audio de l\'appel était muet</string>
+    <string name="rec_reason_messenger_unsupported">Ce téléphone n\'autorise pas l\'enregistrement des appels de messagerie</string>
+    <string name="rec_reason_unknown">Échec de l\'enregistrement</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Mémo vocal</string>
+    <string name="rec_quality_excellent">Meilleure qualité</string>
+    <string name="rec_quality_good">Bonne qualité</string>
+    <string name="rec_quality_partial">Qualité limitée</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Lance l\'enregistrement dès le début d\'un appel</string>
+    <string name="accessibility_service_description">Permet à cally de démarrer l\'enregistrement en arrière-plan lors d\'un appel. Ne lit rien à l\'écran.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Afficher sur d\'autres apps</string>
+    <string name="onboarding_step_overlay_desc">Permet de lancer l\'enregistrement en arrière-plan.</string>
+    <string name="onboarding_step_overlay_action">Autoriser</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Batterie</string>
+    <string name="onboarding_step_battery_desc">Empêche Android de mettre cally en veille.</string>
+    <string name="onboarding_step_battery_action">Autoriser</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_section_recording">Enregistrement</string>
+    <string name="settings_auto_record">Enregistrement automatique</string>
+    <string name="settings_record_messengers">Appels de messagerie</string>
+    <string name="settings_format">Format</string>
+    <string name="settings_format_wav">WAV, sans perte</string>
+    <string name="settings_format_aac">AAC, 5× plus léger</string>
+    <string name="settings_calibration_status">Méthode d\'enregistrement</string>
+    <string name="settings_calibration_unknown">Définie lors de votre premier appel</string>
+    <string name="settings_calibration_reset">Recalibrer</string>
+    <string name="settings_section_about">À propos</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_storage_path">Dossier d\'enregistrement</string>
+    <string name="settings_storage_internal">Stockage interne</string>
+    <string name="settings_folder_reset_title">Dossier par défaut</string>
+    <string name="settings_folder_migrate_title">Déplacer les anciens fichiers ?</string>
+    <string name="settings_folder_migrate_message">D\'autres apps peuvent voir ce dossier.</string>
+    <string name="settings_folder_migrate_confirm">Déplacer</string>
+    <string name="settings_folder_migrate_skip">Plus tard</string>
+    <string name="settings_folder_migrating_title">Déplacement…</string>
+    <string name="settings_folder_migration_done">Déplacés : %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Déplacés : %1$d. Échecs : %2$d</string>
+    <string name="settings_folder_grant_failed">Accès impossible à ce dossier. Choisissez-en un autre.</string>
+    <string name="settings_legal_title">Mentions légales</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Avant d\'enregistrer</string>
+    <string name="legal_intro">La loi varie selon le pays. Vérifiez la vôtre. Ceci n\'est pas un avis juridique.</string>
+    <string name="legal_tier1_title">Pas besoin de prévenir</string>
+    <string name="legal_tier1_summary">Ukraine, Royaume-Uni, Canada, Australie, Pologne, plupart des États américains</string>
+    <string name="legal_tier2_title">Prévenez votre interlocuteur</string>
+    <string name="legal_tier2_summary">Californie, Floride, Illinois et environ 8 autres États américains. Dites-le au début : cally n\'émet pas de bip.</string>
+    <string name="legal_tier3_title">Demandez d\'abord</string>
+    <string name="legal_tier3_summary">Allemagne, Autriche, Belgique. Obtenez un « oui » clair avant d\'enregistrer.</string>
+    <string name="legal_share">Vous êtes responsable de l\'usage et du partage de vos enregistrements.</string>
+    <string name="legal_footer">Les sources sont dans le README du projet.</string>
+    <string name="legal_action_accept">Compris</string>
+    <string name="legal_action_close">Fermer</string>
+    <string name="settings_calibration_done">Recalibrage au prochain appel</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Transcription</string>
+    <string name="settings_transcribe_desc">L\'audio est envoyé au service défini ici.</string>
+    <string name="settings_transcribe_base_url">URL du serveur</string>
+    <string name="settings_transcribe_api_key">Clé API</string>
+    <string name="settings_transcribe_model">Modèle</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Nettoyage</string>
+    <string name="settings_cleanup_age_title">Supprimer après</string>
+    <string name="settings_cleanup_size_title">Limite d\'espace</string>
+    <string name="settings_cleanup_keeps_favorites">Les favoris ne sont jamais supprimés.</string>
+    <string name="settings_cleanup_off">Non</string>
+    <string name="settings_cleanup_days_short">%1$d j</string>
+    <string name="settings_cleanup_year_short">1 an</string>
+    <string name="settings_cleanup_gb_short">%1$d Go</string>
+    <string name="settings_cleanup_applied">S\'exécute à chaque ouverture de l\'app</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Accès refusé</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku n\'est pas installé</string>
+    <string name="daemon_notinstalled_body">Appuyez pour configurer</string>
+    <string name="daemon_notrunning_title">Shizuku s\'est arrêté</string>
+    <string name="daemon_notrunning_body">Appuyez pour ouvrir Shizuku et le démarrer</string>
+    <string name="daemon_nopermission_title">cally a besoin d\'accéder à Shizuku</string>
+    <string name="daemon_nopermission_body">Appuyez pour autoriser</string>
+    <string name="daemon_stale_title">L\'enregistreur doit redémarrer</string>
+    <string name="daemon_stale_body">Appuyez pour redémarrer</string>
+    <string name="daemon_unhealthy_title">L\'enregistreur ne répond plus</string>
+    <string name="daemon_unhealthy_body">Appuyez pour redémarrer</string>
+    <string name="overlay_perm_missing_title">Autorisez l\'affichage sur d\'autres apps</string>
+    <string name="overlay_perm_missing_body">cally ne peut pas enregistrer sans cela</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Notifications</string>
+    <string name="onboarding_notif_perm_body">Pour que cally vous prévienne si Shizuku s\'arrête.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Autorisations</string>
+    <string name="onboarding_step_perms_desc">Micro, téléphone, journal d\'appels et contacts.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Autorisez cally dans Shizuku.</string>
+    <string name="waveform_progress">Position de lecture</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <string name="speaker_me">Moi</string>
+    <string name="speaker_other">Interlocuteur</string>
+    <string name="speaker_numbered">Locuteur %1$d</string>
+    <string name="transcribe_error_no_api_key">Ajoutez une clé API dans les Paramètres</string>
+    <string name="tone_friendly">chaleureux</string>
+    <string name="tone_tense">tendu</string>
+    <string name="tone_excited">enthousiaste</string>
+    <string name="tone_sad">triste</string>
+    <string name="tone_angry">en colère</string>
+    <string name="tone_questioning">interrogatif</string>
+    <string name="tone_neutral">neutre</string>
+    <string name="nonspeech_laugh">rire</string>
+    <string name="nonspeech_sigh">soupir</string>
+    <string name="nonspeech_pause">pause</string>
+    <string name="nonspeech_cough">toux</string>
+    <string name="nonspeech_music">musique</string>
+    <string name="nonspeech_background_voice">voix en arrière-plan</string>
+    <string name="model_picker_search">Rechercher un modèle</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Tous</string>
+    <string name="model_picker_failed">Impossible de charger la liste. Saisissez un ID de modèle.</string>
+    <string name="model_picker_use">Utiliser « %1$s »</string>
+    <string name="model_picker_free">gratuit</string>
+    <string name="onboarding_progress">Étape %1$d sur %2$d</string>
+    <string name="onboarding_step_install_desc">L\'app gratuite qui permet à cally d\'enregistrer les appels.</string>
+    <string name="onboarding_all_set">Tout est prêt</string>
+    <string name="settings_test_connection">Tester la connexion</string>
+    <string name="settings_test_ok">Ça marche · %1$s s</string>
+    <string name="settings_test_rejected">Le serveur a refusé la clé</string>
+    <string name="settings_test_failed">Échec : %1$s</string>
+    <string name="settings_show_key">Afficher la clé</string>
+    <string name="settings_hide_key">Masquer la clé</string>
+    <string name="transcript_no_speech">Aucune parole dans cet enregistrement</string>
+</resources>

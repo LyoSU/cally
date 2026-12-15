@@ -116,8 +116,8 @@ class ShizukuClient(private val ctx: Context) {
             // Binder died without onServiceDisconnected (Shizuku server death,
             // daemon killed) — drop the stale Bound and fall through to re-derive.
             L.w("Shizuku", "Bound binder is dead — leaving Bound")
+            if (!_health.compareAndSet(current, DaemonHealth.Idle)) return
             current = DaemonHealth.Idle
-            _health.value = current
         }
 
         val s = when {
@@ -131,17 +131,26 @@ class ShizukuClient(private val ctx: Context) {
             Shizuku.isPreV11()
             -> DaemonHealth.NotRunning
 
-            Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> DaemonHealth.NoPermission
+            else -> when (permissionGranted()) {
+                // Not attached yet: no answer, so keep the current state.
+                // The binder-received listener recomputes after the attach.
+                null -> current
 
-            else -> {
-                runCatching { Shizuku.bindUserService(args, conn) }
-                    .onFailure { L.e("Shizuku", "bindUserService threw", it) }
-                current // keep current until onServiceConnected fires
+                false -> DaemonHealth.NoPermission
+
+                true -> {
+                    runCatching { Shizuku.bindUserService(args, conn) }
+                        .onFailure { L.e("Shizuku", "bindUserService threw", it) }
+                    current // keep current until onServiceConnected fires
+                }
             }
         }
-        if (_health.value != s) {
-            L.i("Shizuku", "health ${_health.value} → $s")
-            _health.value = s
+        // recompute() runs on the main thread, Binder threads and the
+        // warm-up coroutine at once. Write only if nobody changed the state
+        // while we were asking Shizuku; otherwise our answer is older than
+        // theirs (typically a fresh Bound from onServiceConnected).
+        if (s != current && _health.compareAndSet(current, s)) {
+            L.i("Shizuku", "health $current → $s")
         }
     }
 
@@ -158,12 +167,28 @@ class ShizukuClient(private val ctx: Context) {
     }
 
     suspend fun requestPermission(): Boolean = suspendCancellableCoroutine { cont ->
-        if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-            cont.resume(true)
-            return@suspendCancellableCoroutine
+        when (permissionGranted()) {
+            true -> {
+                cont.resume(true)
+                return@suspendCancellableCoroutine
+            }
+
+            // Not attached yet: asking now would throw too. The binder
+            // listener recomputes once attached and the user can tap again.
+            null -> {
+                cont.resume(false)
+                return@suspendCancellableCoroutine
+            }
+
+            false -> Unit
         }
         permissionContinuation = cont
-        Shizuku.requestPermission(REQUEST_CODE)
+        runCatching { Shizuku.requestPermission(REQUEST_CODE) }.onFailure {
+            L.w("Shizuku", "requestPermission threw: ${it.message}")
+            permissionContinuation = null
+            cont.resume(false)
+            return@suspendCancellableCoroutine
+        }
         cont.invokeOnCancellation { permissionContinuation = null }
     }
 
@@ -203,9 +228,25 @@ class ShizukuClient(private val ctx: Context) {
         !Shizuku.pingBinder() ->
             if (isShizukuInstalled()) DaemonHealth.NotRunning else DaemonHealth.NotInstalled
 
-        Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> DaemonHealth.NoPermission
+        else -> when (permissionGranted()) {
+            false -> DaemonHealth.NoPermission
+            null, true -> DaemonHealth.Idle
+        }
+    }
 
-        else -> DaemonHealth.Idle
+    /**
+     * `null` while our client isn't attached to the Shizuku server yet.
+     * The binder arrives on a Binder thread and `attachApplication` runs
+     * there too, so at cold start the main thread can see a live binder
+     * before the attach finishes. Shizuku Next then throws "Not an attached
+     * client" from `checkSelfPermission()`; [binderReceivedListener] fires
+     * after the attach and recomputes.
+     */
+    private fun permissionGranted(): Boolean? = try {
+        Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    } catch (e: IllegalStateException) {
+        L.w("Shizuku", "checkSelfPermission before attach: ${e.message}")
+        null
     }
 
     fun refresh() = recompute()

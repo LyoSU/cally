@@ -6,12 +6,11 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -24,29 +23,42 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
@@ -62,6 +74,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -79,8 +93,10 @@ import dev.lyo.callrec.settings.AppSettings
 import dev.lyo.callrec.settings.RecordingFormat
 import dev.lyo.callrec.storage.FolderMigrationJob
 import dev.lyo.callrec.storage.RecordingPaths
+import dev.lyo.callrec.transcription.CloudTranscriber
 import dev.lyo.callrec.ui.components.strategyQuality
 import dev.lyo.callrec.ui.legal.LegalDisclaimerSheet
+import kotlin.math.roundToInt
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -256,16 +272,23 @@ fun SettingsScreen(
                             stored = sttBaseUrl,
                             persist = { v -> container.appScope.launch { container.settings.setSttBaseUrl(v) } },
                             label = stringResource(R.string.settings_transcribe_base_url),
+                            leadingIcon = Icons.Outlined.Link,
                         )
                         Spacer(Modifier.height(8.dp))
                         PersistedTextField(
                             stored = sttApiKey,
                             persist = { v -> container.appScope.launch { container.settings.setSttApiKey(v) } },
                             label = stringResource(R.string.settings_transcribe_api_key),
-                            visualTransformation = PasswordVisualTransformation(),
+                            leadingIcon = Icons.Outlined.Key,
+                            secret = true,
                         )
                         Spacer(Modifier.height(4.dp))
                         ModelRow(model = sttModel, onClick = { showModelPicker = true })
+                        ConnectionTest(
+                            key = listOf(sttBaseUrl, sttApiKey, sttModel),
+                            enabled = sttBaseUrl.isNotBlank() && sttApiKey.isNotBlank(),
+                            probe = { CloudTranscriber(container.appContext, container.settings).probe() },
+                        )
                     }
                 }
 
@@ -434,9 +457,11 @@ private fun PersistedTextField(
     stored: String,
     persist: (String) -> Unit,
     label: String,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    leadingIcon: ImageVector,
+    secret: Boolean = false,
 ) {
     var text by remember { mutableStateOf(TextFieldValue(stored)) }
+    var revealed by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     var lastPersisted by remember { mutableStateOf(stored) }
     val focusManager = LocalFocusManager.current
@@ -461,12 +486,35 @@ private fun PersistedTextField(
     val latestFlush by rememberUpdatedState(flush)
     DisposableEffect(Unit) { onDispose { latestFlush() } }
 
-    OutlinedTextField(
+    // Filled and borderless, like search: outlined boxes read as a web form.
+    TextField(
         value = text,
         onValueChange = { text = it },
         label = { Text(label) },
         singleLine = true,
-        visualTransformation = visualTransformation,
+        leadingIcon = { Icon(leadingIcon, contentDescription = null) },
+        trailingIcon = if (secret) {
+            {
+                IconButton(onClick = { revealed = !revealed }) {
+                    Icon(
+                        if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = stringResource(
+                            if (revealed) R.string.settings_hide_key else R.string.settings_show_key,
+                        ),
+                    )
+                }
+            }
+        } else {
+            null
+        },
+        visualTransformation = if (secret && !revealed) PasswordVisualTransformation() else VisualTransformation.None,
+        shape = RoundedCornerShape(20.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+        ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
         modifier = Modifier
@@ -476,6 +524,81 @@ private fun PersistedTextField(
                 focused = it.isFocused
             },
     )
+}
+
+private sealed interface TestState {
+    data object Idle : TestState
+    data object Running : TestState
+    data class Ok(val millis: Long) : TestState
+    data object Rejected : TestState
+    data class Failed(val reason: String) : TestState
+}
+
+/** Sends one real, tiny transcription request and says whether it went through. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ConnectionTest(key: Any, enabled: Boolean, probe: suspend () -> Long) {
+    val scope = rememberCoroutineScope()
+    var state by remember(key) { mutableStateOf<TestState>(TestState.Idle) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FilledTonalButton(
+            onClick = {
+                state = TestState.Running
+                scope.launch {
+                    state = runCatching { probe() }.fold(
+                        onSuccess = { TestState.Ok(it) },
+                        onFailure = { e ->
+                            if (e is CloudTranscriber.KeyRejected) {
+                                TestState.Rejected
+                            } else {
+                                TestState.Failed(e.message?.ifBlank { null } ?: e.javaClass.simpleName)
+                            }
+                        },
+                    )
+                }
+            },
+            enabled = state != TestState.Running && enabled,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.settings_test_connection)) }
+        Spacer(Modifier.size(12.dp))
+        AnimatedContent(targetState = state, label = "test") { s ->
+            when (s) {
+                TestState.Idle -> Unit
+
+                TestState.Running -> LoadingIndicator(Modifier.size(32.dp))
+
+                is TestState.Ok -> TestResult(
+                    Icons.Rounded.CheckCircle,
+                    MaterialTheme.colorScheme.primary,
+                    stringResource(R.string.settings_test_ok, "%.1f".format(s.millis / 1000.0)),
+                )
+
+                TestState.Rejected -> TestResult(
+                    Icons.Rounded.Error,
+                    MaterialTheme.colorScheme.error,
+                    stringResource(R.string.settings_test_rejected),
+                )
+
+                is TestState.Failed -> TestResult(
+                    Icons.Rounded.Error,
+                    MaterialTheme.colorScheme.error,
+                    stringResource(R.string.settings_test_failed, s.reason),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TestResult(icon: ImageVector, tint: Color, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.size(6.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = tint, maxLines = 2)
+    }
 }
 
 @Composable
@@ -662,7 +785,6 @@ private fun Divider() {
 private val AGE_CHOICES: List<Int?> = listOf(null, 7, 14, 30, 60, 90, 180, 365)
 private val SIZE_CHOICES: List<Int?> = listOf(null, 1, 2, 5, 10, 20, 50)
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CleanupChooserRow(
     title: String,
@@ -671,25 +793,30 @@ private fun CleanupChooserRow(
     current: Int?,
     onSelect: (Int?) -> Unit,
 ) {
-    Column(modifier = Modifier.padding(20.dp)) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        Spacer(Modifier.height(12.dp))
-        // Too many choices for one ButtonGroup row, so let them wrap.
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            choices.forEach { value ->
-                ToggleButton(
-                    checked = current == value,
-                    onCheckedChange = { onSelect(value) },
-                    shapes = ToggleButtonDefaults.shapes(),
-                ) { Text(labelFor(value)) }
-            }
+    // A slider that snaps to the choices: one line instead of a wall of
+    // pills. The value moves locally while dragging and is saved on release,
+    // so the "applied" snackbar fires once.
+    val savedIndex = choices.indexOf(current).coerceAtLeast(0)
+    var dragIndex by remember(savedIndex) { mutableStateOf(savedIndex) }
+    Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                labelFor(choices[dragIndex]),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
+        Slider(
+            value = dragIndex.toFloat(),
+            onValueChange = { dragIndex = it.roundToInt().coerceIn(0, choices.lastIndex) },
+            onValueChangeFinished = { if (dragIndex != savedIndex) onSelect(choices[dragIndex]) },
+            valueRange = 0f..choices.lastIndex.toFloat(),
+            steps = (choices.size - 2).coerceAtLeast(0),
+        )
     }
 }

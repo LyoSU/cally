@@ -24,7 +24,7 @@ Build details: [README → Build](README.md#build).
 - `// SPDX-License-Identifier: GPL-3.0-or-later` at the top of every Kotlin and AIDL file.
 - Comments explain why, not what. No emoji in code, comments or logs.
 - KDoc on public API in `:userservice`.
-- User-visible text only in string resources, in both `values/` (English) and `values-uk/` (Ukrainian). In Compose use `stringResource(...)`, not `LocalContext.current.getString(...)`.
+- User-visible text only in string resources, in both `values/` (English) and `values-uk/` (Ukrainian). The other `values-*` locales are machine-translated; a string missing there falls back to English, so adding it is welcome but optional. In Compose use `stringResource(...)`, not `LocalContext.current.getString(...)`.
 - No blocking I/O (disk, network, database, blocking Binder calls) on the main thread.
 - Manual DI via `AppContainer`; no Hilt, Dagger or Koin.
 - Dependencies only via `gradle/libs.versions.toml`; no analytics, crash reporting or other network SDKs.

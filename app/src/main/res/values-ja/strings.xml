@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">cally のセットアップ</string>
+    <string name="onboarding_step_install">Shizuku をインストール</string>
+    <string name="onboarding_step_activate">Shizuku を開始</string>
+    <string name="onboarding_step_activate_desc">ワイヤレスデバッグで開始します。</string>
+    <string name="onboarding_step_grant">アクセスを許可</string>
+    <string name="onboarding_open_shizuku">Shizuku を開く</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku が実行されていません</string>
+    <string name="home_recordings_empty">録音はまだありません</string>
+    <string name="home_action_settings">設定</string>
+    <string name="primary_search_placeholder">名前や番号で検索</string>
+    <string name="primary_select">選択</string>
+    <string name="primary_selection_count">%1$d 件選択中</string>
+    <string name="primary_filter_all">すべて</string>
+    <string name="primary_filter_today">今日</string>
+    <string name="primary_filter_week">今週</string>
+    <string name="primary_filter_favorites">お気に入り</string>
+    <string name="primary_fab_record">録音</string>
+    <string name="primary_empty_search">「%1$s」に一致する録音はありません</string>
+    <string name="primary_empty_filter_title">録音はありません</string>
+    <string name="primary_bucket_today">今日</string>
+    <string name="primary_bucket_yesterday">昨日</string>
+    <string name="primary_bucket_week">今週</string>
+    <string name="primary_bucket_month">今月</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">自分</string>
+    <string name="recording_downlink">相手</string>
+    <string name="recording_stop">停止</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">録音</string>
+    <string name="notif_channel_recording_desc">通話の録音中に表示</string>
+    <string name="notif_channel_status">Shizuku の状態</string>
+    <string name="notif_channel_status_desc">Shizuku が停止したとき</string>
+    <string name="notif_recording_title">通話を録音中</string>
+    <string name="notif_recording_text_dual">自分と相手</string>
+    <string name="notif_recording_text_single">1 トラック</string>
+    <string name="notif_recording_action_stop">停止</string>
+
+    <string name="notif_channel_completed">完了した録音</string>
+    <string name="notif_channel_completed_desc">通話の録音完了後</string>
+    <string name="notif_completed_title">通話を録音しました</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · タップして開く</string>
+
+    <string name="notif_channel_playback">プレーヤー</string>
+    <string name="notif_channel_playback_desc">再生コントロール</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">共有</string>
+    <string name="library_delete">削除</string>
+    <string name="library_deleted">録音を削除しました</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="other">%1$d 件の録音を完全に削除しますか？</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">再生</string>
+    <string name="playback_pause">一時停止</string>
+    <string name="playback_skip_back">10 秒戻す</string>
+    <string name="playback_skip_forward">10 秒進める</string>
+    <string name="playback_speed_label">速度</string>
+    <string name="playback_share">共有</string>
+    <string name="playback_share_title">共有形式</string>
+    <string name="playback_share_stereo">1 つのステレオファイル</string>
+    <string name="playback_share_separate">2 つのファイル</string>
+    <string name="playback_share_preparing">準備中…</string>
+    <string name="playback_delete">削除</string>
+    <string name="playback_delete_title">録音を削除しますか？</string>
+    <string name="playback_delete_message">この操作は取り消せません。</string>
+    <string name="playback_delete_confirm">削除</string>
+    <string name="playback_delete_cancel">キャンセル</string>
+    <string name="playback_back">戻る</string>
+    <string name="playback_meta_dual">2 トラック</string>
+    <string name="playback_meta_single">1 トラック</string>
+    <string name="playback_notes_placeholder">メモ</string>
+    <string name="playback_favorite_on">お気に入りから削除</string>
+    <string name="playback_favorite_off">お気に入りに追加</string>
+    <string name="playback_transcribe">文字起こし</string>
+    <string name="playback_transcribe_running">文字起こし中…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">録音準備完了</string>
+    <string name="rec_status_active_dual">双方の音声を録音中</string>
+    <string name="rec_status_active_single_full">双方の音声を録音中</string>
+    <string name="rec_status_active_mic_only">自分の音声のみ録音中</string>
+    <string name="rec_status_active_voice_memo">録音中</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">開始中…</string>
+    <string name="rec_reason_probing">この端末に合う方法を探しています…</string>
+    <string name="rec_reason_daemon_unavailable">レコーダーに接続できません。Shizuku を確認してください。</string>
+    <string name="rec_reason_bypass_broken">この Android バージョンでは通話録音がブロックされます</string>
+    <string name="rec_reason_signature_mismatch">この cally のコピーを検証できません。再インストールしてください。</string>
+    <string name="rec_reason_init_failed">この端末で録音を開始できませんでした</string>
+    <string name="rec_reason_all_silent">通話音声が無音でした</string>
+    <string name="rec_reason_messenger_unsupported">この端末ではメッセンジャー通話の録音ができません</string>
+    <string name="rec_reason_unknown">録音に失敗しました</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">ボイスメモ</string>
+    <string name="rec_quality_excellent">最高音質</string>
+    <string name="rec_quality_good">高音質</string>
+    <string name="rec_quality_partial">制限あり</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">通話開始時に録音を自動で開始</string>
+    <string name="accessibility_service_description">通話が始まると cally がバックグラウンドで録音を開始できるようにします。画面の内容は一切読み取りません。</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">他のアプリの上に重ねて表示</string>
+    <string name="onboarding_step_overlay_desc">バックグラウンドで録音を開始できるようにします。</string>
+    <string name="onboarding_step_overlay_action">許可</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">バッテリー</string>
+    <string name="onboarding_step_battery_desc">Android が cally をスリープさせるのを防ぎます。</string>
+    <string name="onboarding_step_battery_action">許可</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_recording">録音</string>
+    <string name="settings_auto_record">通話を自動で録音</string>
+    <string name="settings_record_messengers">メッセンジャー通話</string>
+    <string name="settings_format">形式</string>
+    <string name="settings_format_wav">WAV（ロスレス）</string>
+    <string name="settings_format_aac">AAC（約 1/5 のサイズ）</string>
+    <string name="settings_calibration_status">録音方式</string>
+    <string name="settings_calibration_unknown">最初の通話で自動設定</string>
+    <string name="settings_calibration_reset">再調整</string>
+    <string name="settings_section_about">アプリ情報</string>
+    <string name="settings_version">バージョン</string>
+    <string name="settings_storage_path">保存先フォルダ</string>
+    <string name="settings_storage_internal">内部ストレージ</string>
+    <string name="settings_folder_reset_title">デフォルトフォルダを使用</string>
+    <string name="settings_folder_migrate_title">古い録音を移動しますか？</string>
+    <string name="settings_folder_migrate_message">他のアプリからもこのフォルダが見える場合があります。</string>
+    <string name="settings_folder_migrate_confirm">移動</string>
+    <string name="settings_folder_migrate_skip">今はしない</string>
+    <string name="settings_folder_migrating_title">移動中…</string>
+    <string name="settings_folder_migration_done">移動完了: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">移動完了: %1$d、失敗: %2$d</string>
+    <string name="settings_folder_grant_failed">このフォルダにアクセスできません。別のフォルダを選んでください。</string>
+    <string name="settings_legal_title">法的情報</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">録音する前に</string>
+    <string name="legal_intro">法律は地域によって異なります。ご自身の地域の規定を確認してください。これは法的助言ではありません。</string>
+    <string name="legal_tier1_title">通知不要</string>
+    <string name="legal_tier1_summary">ウクライナ、イギリス、カナダ、オーストラリア、ポーランド、米国のほとんどの州</string>
+    <string name="legal_tier2_title">相手に伝える</string>
+    <string name="legal_tier2_summary">カリフォルニア、フロリダ、イリノイなど約 11 の米国州。最初に伝えてください。cally はビープ音を鳴らしません。</string>
+    <string name="legal_tier3_title">事前に許可を得る</string>
+    <string name="legal_tier3_summary">ドイツ、オーストリア、ベルギー。録音前に明確な同意を得てください。</string>
+    <string name="legal_share">録音の利用や共有についてはご自身の責任で行ってください。</string>
+    <string name="legal_footer">出典はプロジェクトの README にあります。</string>
+    <string name="legal_action_accept">了解</string>
+    <string name="legal_action_close">閉じる</string>
+    <string name="settings_calibration_done">次の通話で再調整します</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">文字起こし</string>
+    <string name="settings_transcribe_desc">音声はここで設定したサービスに送信されます。</string>
+    <string name="settings_transcribe_base_url">サーバー URL</string>
+    <string name="settings_transcribe_api_key">API キー</string>
+    <string name="settings_transcribe_model">モデル</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">自動削除</string>
+    <string name="settings_cleanup_age_title">保持期間</string>
+    <string name="settings_cleanup_size_title">容量の上限</string>
+    <string name="settings_cleanup_keeps_favorites">お気に入りは削除されません。</string>
+    <string name="settings_cleanup_off">オフ</string>
+    <string name="settings_cleanup_days_short">%1$d 日</string>
+    <string name="settings_cleanup_year_short">1 年</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">アプリ起動時に毎回実行</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">アクセスが拒否されました</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku が未インストールです</string>
+    <string name="daemon_notinstalled_body">タップしてセットアップ</string>
+    <string name="daemon_notrunning_title">Shizuku が停止しました</string>
+    <string name="daemon_notrunning_body">タップして Shizuku を開いて開始</string>
+    <string name="daemon_nopermission_title">cally に Shizuku の権限が必要です</string>
+    <string name="daemon_nopermission_body">タップして許可</string>
+    <string name="daemon_stale_title">レコーダーの再起動が必要です</string>
+    <string name="daemon_stale_body">タップして再起動</string>
+    <string name="daemon_unhealthy_title">レコーダーが応答しません</string>
+    <string name="daemon_unhealthy_body">タップして再起動</string>
+    <string name="overlay_perm_missing_title">他のアプリの上への表示を許可</string>
+    <string name="overlay_perm_missing_body">これがないと cally は録音できません</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">通知</string>
+    <string name="onboarding_notif_perm_body">Shizuku が停止したときに cally がお知らせします。</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">権限</string>
+    <string name="onboarding_step_perms_desc">マイク、電話、通話履歴、連絡先。</string>
+    <string name="err_shizuku_denied_manual">%1$s。Shizuku で cally を許可してください。</string>
+    <string name="waveform_progress">再生位置</string>
+    <string name="duration_seconds_short">%1$d 秒</string>
+    <string name="speaker_me">自分</string>
+    <string name="speaker_other">相手</string>
+    <string name="speaker_numbered">話者 %1$d</string>
+    <string name="transcribe_error_no_api_key">設定で API キーを追加してください</string>
+    <string name="tone_friendly">穏やか</string>
+    <string name="tone_tense">緊張</string>
+    <string name="tone_excited">興奮</string>
+    <string name="tone_sad">悲しみ</string>
+    <string name="tone_angry">怒り</string>
+    <string name="tone_questioning">疑問</string>
+    <string name="tone_neutral">中立</string>
+    <string name="nonspeech_laugh">笑い声</string>
+    <string name="nonspeech_sigh">ため息</string>
+    <string name="nonspeech_pause">間</string>
+    <string name="nonspeech_cough">咳</string>
+    <string name="nonspeech_music">音楽</string>
+    <string name="nonspeech_background_voice">背景の声</string>
+    <string name="model_picker_search">モデルを検索</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">すべて</string>
+    <string name="model_picker_failed">一覧を読み込めませんでした。モデル ID を入力してください。</string>
+    <string name="model_picker_use">「%1$s」を使用</string>
+    <string name="model_picker_free">無料</string>
+    <string name="onboarding_progress">ステップ %1$d / %2$d</string>
+    <string name="onboarding_step_install_desc">cally が通話を録音するための無料アプリです。</string>
+    <string name="onboarding_all_set">準備完了</string>
+    <string name="settings_test_connection">接続をテスト</string>
+    <string name="settings_test_ok">動作中 · %1$s 秒</string>
+    <string name="settings_test_rejected">サーバーがキーを拒否しました</string>
+    <string name="settings_test_failed">失敗しました: %1$s</string>
+    <string name="settings_show_key">キーを表示</string>
+    <string name="settings_hide_key">キーを隠す</string>
+    <string name="transcript_no_speech">この録音に音声はありません</string>
+</resources>

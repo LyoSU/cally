@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Skonfiguruj cally</string>
+    <string name="onboarding_step_install">Zainstaluj Shizuku</string>
+    <string name="onboarding_step_activate">Uruchom Shizuku</string>
+    <string name="onboarding_step_activate_desc">Uruchom przez Debugowanie bezprzewodowe.</string>
+    <string name="onboarding_step_grant">Zezwól na dostęp</string>
+    <string name="onboarding_open_shizuku">Otwórz Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku nie działa</string>
+    <string name="home_recordings_empty">Brak nagrań</string>
+    <string name="home_action_settings">Ustawienia</string>
+    <string name="primary_search_placeholder">Szukaj nazwy lub numeru</string>
+    <string name="primary_select">Zaznacz</string>
+    <string name="primary_selection_count">Zaznaczono: %1$d</string>
+    <string name="primary_filter_all">Wszystkie</string>
+    <string name="primary_filter_today">Dzisiaj</string>
+    <string name="primary_filter_week">Ten tydzień</string>
+    <string name="primary_filter_favorites">Ulubione</string>
+    <string name="primary_fab_record">Nagraj</string>
+    <string name="primary_empty_search">Nic dla „%1$s”</string>
+    <string name="primary_empty_filter_title">Nic tu nie ma</string>
+    <string name="primary_bucket_today">Dzisiaj</string>
+    <string name="primary_bucket_yesterday">Wczoraj</string>
+    <string name="primary_bucket_week">Ten tydzień</string>
+    <string name="primary_bucket_month">Ten miesiąc</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Ty</string>
+    <string name="recording_downlink">Rozmówca</string>
+    <string name="recording_stop">Stop</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Nagrywanie</string>
+    <string name="notif_channel_recording_desc">Podczas nagrywania połączenia</string>
+    <string name="notif_channel_status">Status Shizuku</string>
+    <string name="notif_channel_status_desc">Gdy Shizuku przestaje działać</string>
+    <string name="notif_recording_title">Nagrywanie rozmowy</string>
+    <string name="notif_recording_text_dual">Ty i rozmówca</string>
+    <string name="notif_recording_text_single">Jedna ścieżka</string>
+    <string name="notif_recording_action_stop">Stop</string>
+
+    <string name="notif_channel_completed">Gotowe nagrania</string>
+    <string name="notif_channel_completed_desc">Po każdym nagranym połączeniu</string>
+    <string name="notif_completed_title">Rozmowa nagrana</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Stuknij, aby otworzyć</string>
+
+    <string name="notif_channel_playback">Odtwarzacz</string>
+    <string name="notif_channel_playback_desc">Sterowanie odtwarzaniem</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Udostępnij</string>
+    <string name="library_delete">Usuń</string>
+    <string name="library_deleted">Nagranie usunięte</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">Usunąć %1$d nagranie na stałe?</item>
+        <item quantity="few">Usunąć %1$d nagrania na stałe?</item>
+        <item quantity="many">Usunąć %1$d nagrań na stałe?</item>
+        <item quantity="other">Usunąć %1$d nagrania na stałe?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Odtwórz</string>
+    <string name="playback_pause">Pauza</string>
+    <string name="playback_skip_back">10 sekund wstecz</string>
+    <string name="playback_skip_forward">10 sekund do przodu</string>
+    <string name="playback_speed_label">Prędkość</string>
+    <string name="playback_share">Udostępnij</string>
+    <string name="playback_share_title">Udostępnij jako</string>
+    <string name="playback_share_stereo">Jeden plik stereo</string>
+    <string name="playback_share_separate">Dwa pliki</string>
+    <string name="playback_share_preparing">Przygotowywanie…</string>
+    <string name="playback_delete">Usuń</string>
+    <string name="playback_delete_title">Usunąć nagranie?</string>
+    <string name="playback_delete_message">Tej operacji nie można cofnąć.</string>
+    <string name="playback_delete_confirm">Usuń</string>
+    <string name="playback_delete_cancel">Anuluj</string>
+    <string name="playback_back">Wstecz</string>
+    <string name="playback_meta_dual">Dwie ścieżki</string>
+    <string name="playback_meta_single">Jedna ścieżka</string>
+    <string name="playback_notes_placeholder">Notatki</string>
+    <string name="playback_favorite_on">Usuń z ulubionych</string>
+    <string name="playback_favorite_off">Dodaj do ulubionych</string>
+    <string name="playback_transcribe">Transkrybuj</string>
+    <string name="playback_transcribe_running">Transkrybowanie…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Gotowe do nagrywania</string>
+    <string name="rec_status_active_dual">Nagrywanie obu stron</string>
+    <string name="rec_status_active_single_full">Nagrywanie obu stron</string>
+    <string name="rec_status_active_mic_only">Nagrywanie tylko Ciebie</string>
+    <string name="rec_status_active_voice_memo">Nagrywanie</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Uruchamianie…</string>
+    <string name="rec_reason_probing">Szukanie metody dla tego telefonu…</string>
+    <string name="rec_reason_daemon_unavailable">Brak połączenia z rejestratorem. Sprawdź Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Ta wersja Android blokuje nagrywanie rozmów</string>
+    <string name="rec_reason_signature_mismatch">Nie można zweryfikować tej kopii cally. Zainstaluj ponownie.</string>
+    <string name="rec_reason_init_failed">Nie udało się rozpocząć nagrywania na tym telefonie</string>
+    <string name="rec_reason_all_silent">Dźwięk rozmowy był cichy</string>
+    <string name="rec_reason_messenger_unsupported">Ten telefon nie pozwala nagrywać rozmów w komunikatorach</string>
+    <string name="rec_reason_unknown">Nagrywanie nie powiodło się</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Notatka głosowa</string>
+    <string name="rec_quality_excellent">Najlepsza jakość</string>
+    <string name="rec_quality_good">Dobra jakość</string>
+    <string name="rec_quality_partial">Ograniczona jakość</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Rozpoczyna nagrywanie na początku połączenia</string>
+    <string name="accessibility_service_description">Pozwala cally rozpocząć nagrywanie w tle na początku rozmowy. Niczego nie czyta z ekranu.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Wyświetlanie nad aplikacjami</string>
+    <string name="onboarding_step_overlay_desc">Pozwala uruchamiać nagrywanie w tle.</string>
+    <string name="onboarding_step_overlay_action">Zezwól</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Bateria</string>
+    <string name="onboarding_step_battery_desc">Chroni cally przed usypianiem przez Android.</string>
+    <string name="onboarding_step_battery_action">Zezwól</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_section_recording">Nagrywanie</string>
+    <string name="settings_auto_record">Nagrywaj rozmowy automatycznie</string>
+    <string name="settings_record_messengers">Rozmowy w komunikatorach</string>
+    <string name="settings_format">Format</string>
+    <string name="settings_format_wav">WAV, bezstratny</string>
+    <string name="settings_format_aac">AAC, 5× mniejszy</string>
+    <string name="settings_calibration_status">Metoda nagrywania</string>
+    <string name="settings_calibration_unknown">Ustawiana przy pierwszej rozmowie</string>
+    <string name="settings_calibration_reset">Skalibruj ponownie</string>
+    <string name="settings_section_about">O aplikacji</string>
+    <string name="settings_version">Wersja</string>
+    <string name="settings_storage_path">Folder nagrań</string>
+    <string name="settings_storage_internal">Pamięć wewnętrzna</string>
+    <string name="settings_folder_reset_title">Użyj domyślnego folderu</string>
+    <string name="settings_folder_migrate_title">Przenieść stare nagrania?</string>
+    <string name="settings_folder_migrate_message">Inne aplikacje widzą ten folder.</string>
+    <string name="settings_folder_migrate_confirm">Przenieś</string>
+    <string name="settings_folder_migrate_skip">Nie teraz</string>
+    <string name="settings_folder_migrating_title">Przenoszenie…</string>
+    <string name="settings_folder_migration_done">Przeniesiono: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Przeniesiono: %1$d. Błędy: %2$d</string>
+    <string name="settings_folder_grant_failed">Brak dostępu do tego folderu. Wybierz inny.</string>
+    <string name="settings_legal_title">Kwestie prawne</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Zanim zaczniesz nagrywać</string>
+    <string name="legal_intro">Przepisy różnią się w zależności od miejsca. Sprawdź lokalne prawo. To nie jest porada prawna.</string>
+    <string name="legal_tier1_title">Bez obowiązku informowania</string>
+    <string name="legal_tier1_summary">Ukraina, Wielka Brytania, Kanada, Australia, Polska, większość stanów USA</string>
+    <string name="legal_tier2_title">Poinformuj rozmówcę</string>
+    <string name="legal_tier2_summary">Kalifornia, Floryda, Illinois i ok. 8 innych stanów USA. Powiedz o tym na początku: cally nie emituje sygnału.</string>
+    <string name="legal_tier3_title">Zapytaj najpierw</string>
+    <string name="legal_tier3_summary">Niemcy, Austria, Belgia. Uzyskaj wyraźne „tak” przed nagrywaniem.</string>
+    <string name="legal_share">Odpowiadasz za to, jak używasz i udostępniasz nagrania.</string>
+    <string name="legal_footer">Źródła znajdziesz w pliku README projektu.</string>
+    <string name="legal_action_accept">Rozumiem</string>
+    <string name="legal_action_close">Zamknij</string>
+    <string name="settings_calibration_done">Ponowna kalibracja przy następnej rozmowie</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Transkrypcja</string>
+    <string name="settings_transcribe_desc">Dźwięk jest wysyłany do usługi ustawionej tutaj.</string>
+    <string name="settings_transcribe_base_url">Adres URL serwera</string>
+    <string name="settings_transcribe_api_key">Klucz API</string>
+    <string name="settings_transcribe_model">Model</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Czyszczenie</string>
+    <string name="settings_cleanup_age_title">Usuń po</string>
+    <string name="settings_cleanup_size_title">Limit miejsca</string>
+    <string name="settings_cleanup_keeps_favorites">Ulubione nigdy nie są usuwane.</string>
+    <string name="settings_cleanup_off">Wył.</string>
+    <string name="settings_cleanup_days_short">%1$d dni</string>
+    <string name="settings_cleanup_year_short">1 rok</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Uruchamia się przy każdym starcie aplikacji</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Odmowa dostępu</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku nie jest zainstalowany</string>
+    <string name="daemon_notinstalled_body">Stuknij, aby skonfigurować</string>
+    <string name="daemon_notrunning_title">Shizuku zatrzymał się</string>
+    <string name="daemon_notrunning_body">Stuknij, aby otworzyć Shizuku i uruchomić</string>
+    <string name="daemon_nopermission_title">cally wymaga dostępu do Shizuku</string>
+    <string name="daemon_nopermission_body">Stuknij, aby zezwolić</string>
+    <string name="daemon_stale_title">Rejestrator wymaga restartu</string>
+    <string name="daemon_stale_body">Stuknij, aby uruchomić ponownie</string>
+    <string name="daemon_unhealthy_title">Rejestrator nie odpowiada</string>
+    <string name="daemon_unhealthy_body">Stuknij, aby uruchomić ponownie</string>
+    <string name="overlay_perm_missing_title">Zezwól na wyświetlanie nad aplikacjami</string>
+    <string name="overlay_perm_missing_body">Bez tego cally nie może nagrywać</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Powiadomienia</string>
+    <string name="onboarding_notif_perm_body">Aby cally ostrzegł Cię, gdy Shizuku przestanie działać.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Uprawnienia</string>
+    <string name="onboarding_step_perms_desc">Mikrofon, telefon, historia połączeń i kontakty.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Zezwól cally w Shizuku.</string>
+    <string name="waveform_progress">Pozycja odtwarzania</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <string name="speaker_me">Ja</string>
+    <string name="speaker_other">Rozmówca</string>
+    <string name="speaker_numbered">Mówca %1$d</string>
+    <string name="transcribe_error_no_api_key">Dodaj klucz API w Ustawieniach</string>
+    <string name="tone_friendly">ciepły</string>
+    <string name="tone_tense">napięty</string>
+    <string name="tone_excited">podekscytowany</string>
+    <string name="tone_sad">smutny</string>
+    <string name="tone_angry">zły</string>
+    <string name="tone_questioning">pytający</string>
+    <string name="tone_neutral">neutralny</string>
+    <string name="nonspeech_laugh">śmiech</string>
+    <string name="nonspeech_sigh">westchnienie</string>
+    <string name="nonspeech_pause">pauza</string>
+    <string name="nonspeech_cough">kaszel</string>
+    <string name="nonspeech_music">muzyka</string>
+    <string name="nonspeech_background_voice">głos w tle</string>
+    <string name="model_picker_search">Szukaj modeli</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Wszystkie</string>
+    <string name="model_picker_failed">Nie udało się wczytać listy. Wpisz ID modelu.</string>
+    <string name="model_picker_use">Użyj „%1$s”</string>
+    <string name="model_picker_free">darmowy</string>
+    <string name="onboarding_progress">Krok %1$d z %2$d</string>
+    <string name="onboarding_step_install_desc">Darmowa aplikacja, dzięki której cally nagrywa rozmowy.</string>
+    <string name="onboarding_all_set">Gotowe</string>
+    <string name="settings_test_connection">Sprawdź połączenie</string>
+    <string name="settings_test_ok">Działa · %1$s s</string>
+    <string name="settings_test_rejected">Serwer odrzucił klucz</string>
+    <string name="settings_test_failed">Nie udało się: %1$s</string>
+    <string name="settings_show_key">Pokaż klucz</string>
+    <string name="settings_hide_key">Ukryj klucz</string>
+    <string name="transcript_no_speech">W nagraniu nie ma mowy</string>
+</resources>

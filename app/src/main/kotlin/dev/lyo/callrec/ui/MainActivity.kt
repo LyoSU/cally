@@ -59,7 +59,11 @@ class MainActivity : ComponentActivity() {
                 ) {
                     CallrecApp(
                         container = container,
-                        startWithOnboarding = !initialStatus.allReady,
+                        // Shizuku may not have answered yet at cold start; the
+                        // resume check in CallrecApp waits for it before
+                        // sending the user to setup. Decide the first screen
+                        // on what doesn't depend on Shizuku.
+                        startWithOnboarding = !initialStatus.copy(shizukuReady = true).allReady,
                         initialPlaybackCallId = pendingCallId,
                     )
                 }

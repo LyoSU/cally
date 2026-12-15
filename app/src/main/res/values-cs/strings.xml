@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">cally</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Nastavit cally</string>
+    <string name="onboarding_step_install">Nainstalovat Shizuku</string>
+    <string name="onboarding_step_activate">Spustit Shizuku</string>
+    <string name="onboarding_step_activate_desc">Spusťte přes Bezdrátové ladění.</string>
+    <string name="onboarding_step_grant">Povolit přístup</string>
+    <string name="onboarding_open_shizuku">Otevřít Shizuku</string>
+
+    <!-- Home screen -->
+    <string name="home_status_no_shizuku">Shizuku neběží</string>
+    <string name="home_recordings_empty">Zatím žádné nahrávky</string>
+    <string name="home_action_settings">Nastavení</string>
+    <string name="primary_search_placeholder">Hledat jméno nebo číslo</string>
+    <string name="primary_select">Vybrat</string>
+    <string name="primary_selection_count">Vybráno: %1$d</string>
+    <string name="primary_filter_all">Vše</string>
+    <string name="primary_filter_today">Dnes</string>
+    <string name="primary_filter_week">Tento týden</string>
+    <string name="primary_filter_favorites">Oblíbené</string>
+    <string name="primary_fab_record">Nahrát</string>
+    <string name="primary_empty_search">Nic pro „%1$s“</string>
+    <string name="primary_empty_filter_title">Nic tu není</string>
+    <string name="primary_bucket_today">Dnes</string>
+    <string name="primary_bucket_yesterday">Včera</string>
+    <string name="primary_bucket_week">Tento týden</string>
+    <string name="primary_bucket_month">Tento měsíc</string>
+
+    <!-- Live recording -->
+    <string name="recording_uplink">Vy</string>
+    <string name="recording_downlink">Druhá strana</string>
+    <string name="recording_stop">Zastavit</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_recording">Nahrávání</string>
+    <string name="notif_channel_recording_desc">Zobrazuje se během nahrávání hovoru</string>
+    <string name="notif_channel_status">Stav Shizuku</string>
+    <string name="notif_channel_status_desc">Když Shizuku přestane fungovat</string>
+    <string name="notif_recording_title">Nahrávání hovoru</string>
+    <string name="notif_recording_text_dual">Vy a druhá strana</string>
+    <string name="notif_recording_text_single">Jedna stopa</string>
+    <string name="notif_recording_action_stop">Zastavit</string>
+
+    <string name="notif_channel_completed">Hotové nahrávky</string>
+    <string name="notif_channel_completed_desc">Po každém nahraném hovoru</string>
+    <string name="notif_completed_title">Hovor nahrán</string>
+    <string name="notif_completed_text_with_contact">%1$s · %2$s</string>
+    <string name="notif_completed_text_anonymous">%1$s · Klepnutím otevřete</string>
+
+    <string name="notif_channel_playback">Přehrávač</string>
+    <string name="notif_channel_playback_desc">Ovládání přehrávání</string>
+
+    <!-- Recording list actions -->
+    <string name="library_share">Sdílet</string>
+    <string name="library_delete">Smazat</string>
+    <string name="library_deleted">Nahrávka smazána</string>
+    <plurals name="library_delete_bulk_msg">
+        <item quantity="one">Smazat %1$d nahrávku natrvalo?</item>
+        <item quantity="few">Smazat %1$d nahrávky natrvalo?</item>
+        <item quantity="many">Smazat %1$d nahrávky natrvalo?</item>
+        <item quantity="other">Smazat %1$d nahrávek natrvalo?</item>
+    </plurals>
+
+    <!-- Playback -->
+    <string name="playback_play">Přehrát</string>
+    <string name="playback_pause">Pozastavit</string>
+    <string name="playback_skip_back">Zpět o 10 sekund</string>
+    <string name="playback_skip_forward">Vpřed o 10 sekund</string>
+    <string name="playback_speed_label">Rychlost</string>
+    <string name="playback_share">Sdílet</string>
+    <string name="playback_share_title">Sdílet jako</string>
+    <string name="playback_share_stereo">Jeden stereo soubor</string>
+    <string name="playback_share_separate">Dva soubory</string>
+    <string name="playback_share_preparing">Příprava…</string>
+    <string name="playback_delete">Smazat</string>
+    <string name="playback_delete_title">Smazat nahrávku?</string>
+    <string name="playback_delete_message">Tuto akci nelze vrátit zpět.</string>
+    <string name="playback_delete_confirm">Smazat</string>
+    <string name="playback_delete_cancel">Zrušit</string>
+    <string name="playback_back">Zpět</string>
+    <string name="playback_meta_dual">Dvě stopy</string>
+    <string name="playback_meta_single">Jedna stopa</string>
+    <string name="playback_notes_placeholder">Poznámky</string>
+    <string name="playback_favorite_on">Odebrat z oblíbených</string>
+    <string name="playback_favorite_off">Přidat do oblíbených</string>
+    <string name="playback_transcribe">Přepsat</string>
+    <string name="playback_transcribe_running">Přepisování…</string>
+
+    <!-- Recording status -->
+    <string name="rec_status_idle">Připraveno k nahrávání</string>
+    <string name="rec_status_active_dual">Nahrávání obou stran</string>
+    <string name="rec_status_active_single_full">Nahrávání obou stran</string>
+    <string name="rec_status_active_mic_only">Nahrávání jen vaší strany</string>
+    <string name="rec_status_active_voice_memo">Nahrávání</string>
+
+    <!-- Why recording isn't running -->
+    <string name="rec_reason_starting">Spouštění…</string>
+    <string name="rec_reason_probing">Hledání metody pro tento telefon…</string>
+    <string name="rec_reason_daemon_unavailable">Nahrávání není dostupné. Zkontrolujte Shizuku.</string>
+    <string name="rec_reason_bypass_broken">Tato verze Android blokuje nahrávání hovorů</string>
+    <string name="rec_reason_signature_mismatch">Tuto kopii cally nelze ověřit. Přeinstalujte ji.</string>
+    <string name="rec_reason_init_failed">Na tomto telefonu se nepodařilo spustit nahrávání</string>
+    <string name="rec_reason_all_silent">Zvuk hovoru byl ztlumený</string>
+    <string name="rec_reason_messenger_unsupported">Tento telefon neumožňuje nahrávat hovory z chatovacích aplikací</string>
+    <string name="rec_reason_unknown">Nahrávání selhalo</string>
+
+    <!-- Recording without a call -->
+    <string name="voice_memo_title">Hlasová poznámka</string>
+    <string name="rec_quality_excellent">Nejlepší kvalita</string>
+    <string name="rec_quality_good">Dobrá kvalita</string>
+    <string name="rec_quality_partial">Omezená kvalita</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_summary">Spustí nahrávání při začátku hovoru</string>
+    <string name="accessibility_service_description">Umožní cally spustit nahrávání na pozadí při začátku hovoru. Nic z obrazovky nečte.</string>
+
+    <!-- Onboarding: display over other apps -->
+    <string name="onboarding_step_overlay">Zobrazit přes jiné aplikace</string>
+    <string name="onboarding_step_overlay_desc">Umožňuje spustit nahrávání na pozadí.</string>
+    <string name="onboarding_step_overlay_action">Povolit</string>
+
+    <!-- Onboarding: battery -->
+    <string name="onboarding_step_battery">Baterie</string>
+    <string name="onboarding_step_battery_desc">Zabrání systému Android uspávat cally.</string>
+    <string name="onboarding_step_battery_action">Povolit</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_section_recording">Nahrávání</string>
+    <string name="settings_auto_record">Nahrávat hovory automaticky</string>
+    <string name="settings_record_messengers">Hovory v chatovacích aplikacích</string>
+    <string name="settings_format">Formát</string>
+    <string name="settings_format_wav">WAV, bezztrátový</string>
+    <string name="settings_format_aac">AAC, 5× menší</string>
+    <string name="settings_calibration_status">Metoda nahrávání</string>
+    <string name="settings_calibration_unknown">Nastaví se při prvním hovoru</string>
+    <string name="settings_calibration_reset">Znovu kalibrovat</string>
+    <string name="settings_section_about">O aplikaci</string>
+    <string name="settings_version">Verze</string>
+    <string name="settings_storage_path">Složka nahrávek</string>
+    <string name="settings_storage_internal">Interní úložiště</string>
+    <string name="settings_folder_reset_title">Použít výchozí složku</string>
+    <string name="settings_folder_migrate_title">Přesunout staré nahrávky?</string>
+    <string name="settings_folder_migrate_message">Tuto složku mohou vidět jiné aplikace.</string>
+    <string name="settings_folder_migrate_confirm">Přesunout</string>
+    <string name="settings_folder_migrate_skip">Teď ne</string>
+    <string name="settings_folder_migrating_title">Přesouvání…</string>
+    <string name="settings_folder_migration_done">Přesunuto: %1$d</string>
+    <string name="settings_folder_migration_done_with_failures">Přesunuto: %1$d. Selhalo: %2$d</string>
+    <string name="settings_folder_grant_failed">K této složce nelze získat přístup. Vyberte jinou.</string>
+    <string name="settings_legal_title">Právní informace</string>
+
+    <!-- Legal notice -->
+    <string name="legal_title">Než začnete nahrávat</string>
+    <string name="legal_intro">Zákony se liší podle místa. Ověřte si ty své. Toto není právní rada.</string>
+    <string name="legal_tier1_title">Netřeba upozorňovat</string>
+    <string name="legal_tier1_summary">Ukrajina, Spojené království, Kanada, Austrálie, Polsko, většina států USA</string>
+    <string name="legal_tier2_title">Upozorněte druhou stranu</string>
+    <string name="legal_tier2_summary">Kalifornie, Florida, Illinois a zhruba 8 dalších států USA. Řekněte to na začátku: cally nevydává pípnutí.</string>
+    <string name="legal_tier3_title">Nejprve se zeptejte</string>
+    <string name="legal_tier3_summary">Německo, Rakousko, Belgie. Před nahráváním získejte jasné „ano“.</string>
+    <string name="legal_share">Za to, jak nahrávky používáte a sdílíte, odpovídáte vy.</string>
+    <string name="legal_footer">Zdroje najdete v README projektu.</string>
+    <string name="legal_action_accept">Rozumím</string>
+    <string name="legal_action_close">Zavřít</string>
+    <string name="settings_calibration_done">Znovu se zkalibruje při dalším hovoru</string>
+
+    <!-- Settings: transcription -->
+    <string name="settings_section_transcribe">Přepis</string>
+    <string name="settings_transcribe_desc">Zvuk se posílá do služby, kterou zde nastavíte.</string>
+    <string name="settings_transcribe_base_url">URL serveru</string>
+    <string name="settings_transcribe_api_key">Klíč API</string>
+    <string name="settings_transcribe_model">Model</string>
+
+    <!-- Settings: auto-cleanup -->
+    <string name="settings_section_cleanup">Čištění</string>
+    <string name="settings_cleanup_age_title">Smazat po</string>
+    <string name="settings_cleanup_size_title">Limit místa</string>
+    <string name="settings_cleanup_keeps_favorites">Oblíbené se nikdy nemažou.</string>
+    <string name="settings_cleanup_off">Vyp.</string>
+    <string name="settings_cleanup_days_short">%1$d d</string>
+    <string name="settings_cleanup_year_short">1 rok</string>
+    <string name="settings_cleanup_gb_short">%1$d GB</string>
+    <string name="settings_cleanup_applied">Spouští se při každém otevření aplikace</string>
+
+    <!-- Errors -->
+    <string name="err_shizuku_denied">Přístup odepřen</string>
+
+    <!-- Shizuku status notifications -->
+    <string name="daemon_notinstalled_title">Shizuku není nainstalováno</string>
+    <string name="daemon_notinstalled_body">Klepnutím nastavíte</string>
+    <string name="daemon_notrunning_title">Shizuku se zastavilo</string>
+    <string name="daemon_notrunning_body">Klepnutím otevřete Shizuku a spustíte ho</string>
+    <string name="daemon_nopermission_title">cally potřebuje přístup k Shizuku</string>
+    <string name="daemon_nopermission_body">Klepnutím povolíte</string>
+    <string name="daemon_stale_title">Nahrávání je třeba restartovat</string>
+    <string name="daemon_stale_body">Klepnutím restartujete</string>
+    <string name="daemon_unhealthy_title">Nahrávání neodpovídá</string>
+    <string name="daemon_unhealthy_body">Klepnutím restartujete</string>
+    <string name="overlay_perm_missing_title">Povolte zobrazení přes aplikace</string>
+    <string name="overlay_perm_missing_body">Bez toho cally nemůže nahrávat</string>
+
+    <!-- Onboarding: Shizuku tip -->
+
+    <!-- Onboarding: notifications -->
+    <string name="onboarding_notif_perm_title">Oznámení</string>
+    <string name="onboarding_notif_perm_body">Aby vás cally upozornilo, pokud Shizuku přestane běžet.</string>
+
+    <!-- Misc -->
+    <string name="onboarding_step_perms">Oprávnění</string>
+    <string name="onboarding_step_perms_desc">Mikrofon, telefon, seznam hovorů a kontakty.</string>
+    <string name="err_shizuku_denied_manual">%1$s. Povolte cally v Shizuku.</string>
+    <string name="waveform_progress">Pozice přehrávání</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <string name="speaker_me">Já</string>
+    <string name="speaker_other">Druhá strana</string>
+    <string name="speaker_numbered">Mluvčí %1$d</string>
+    <string name="transcribe_error_no_api_key">Přidejte klíč API v Nastavení</string>
+    <string name="tone_friendly">vřelý</string>
+    <string name="tone_tense">napjatý</string>
+    <string name="tone_excited">nadšený</string>
+    <string name="tone_sad">smutný</string>
+    <string name="tone_angry">rozzlobený</string>
+    <string name="tone_questioning">tázavý</string>
+    <string name="tone_neutral">neutrální</string>
+    <string name="nonspeech_laugh">smích</string>
+    <string name="nonspeech_sigh">povzdech</string>
+    <string name="nonspeech_pause">pauza</string>
+    <string name="nonspeech_cough">kašel</string>
+    <string name="nonspeech_music">hudba</string>
+    <string name="nonspeech_background_voice">hlas na pozadí</string>
+    <string name="model_picker_search">Hledat modely</string>
+    <string name="model_picker_google">Google</string>
+    <string name="model_picker_all">Vše</string>
+    <string name="model_picker_failed">Seznam se nepodařilo načíst. Zadejte ID modelu.</string>
+    <string name="model_picker_use">Použít „%1$s“</string>
+    <string name="model_picker_free">zdarma</string>
+    <string name="onboarding_progress">Krok %1$d z %2$d</string>
+    <string name="onboarding_step_install_desc">Bezplatná aplikace, díky které cally nahrává hovory.</string>
+    <string name="onboarding_all_set">Vše připraveno</string>
+    <string name="settings_test_connection">Otestovat připojení</string>
+    <string name="settings_test_ok">Funguje · %1$s s</string>
+    <string name="settings_test_rejected">Server klíč odmítl</string>
+    <string name="settings_test_failed">Nepovedlo se: %1$s</string>
+    <string name="settings_show_key">Zobrazit klíč</string>
+    <string name="settings_hide_key">Skrýt klíč</string>
+    <string name="transcript_no_speech">V nahrávce není řeč</string>
+</resources>

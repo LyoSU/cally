@@ -4,6 +4,23 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0-beta.4] — 2026-12-15
+
+### Added
+- "Test connection" in transcription settings sends one tiny real request with your address, key and model, and says whether it went through.
+- 18 more languages: Arabic, Chinese (Simplified and Traditional), Czech, Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Romanian, Spanish, Turkish and Vietnamese.
+
+### Changed
+- Recordings are grouped by day in rounded blocks. Voice memos get a mic badge, unknown numbers a phone badge, and the time and length sit under the name.
+- The player shows the recording's name instead of an ID, a clearer waveform and a big "Transcribe" button.
+- Auto-cleanup is set with a slider instead of a wall of buttons.
+- Settings text fields are filled and borderless, with icons and a button to show the API key.
+
+### Fixed
+- The app could crash at launch with Shizuku Next when it was asked about the permission before it had finished connecting.
+- Opening the app right after Shizuku connected could briefly show setup again.
+- A recording with no speech showed raw JSON after transcription; it now says there is no speech.
+
 ## [0.6.0-beta.3] — 2026-12-15
 
 ### Added
@@ -220,7 +237,8 @@ First public release. MVP scaffold.
 - A Bluetooth headset during a call may break recording on some HALs.
 - Samsung One UI 5.1+ needs a fallback to MIC-only strategies: VOICE_* from the shell UID returns silence.
 
-[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.3...HEAD
+[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.4...HEAD
+[0.6.0-beta.4]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.3...v0.6.0-beta.4
 [0.6.0-beta.3]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.2...v0.6.0-beta.3
 [0.6.0-beta.2]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.1...v0.6.0-beta.2
 [0.6.0-beta.1]: https://github.com/LyoSU/cally/compare/v0.5.1...v0.6.0-beta.1
