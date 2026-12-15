@@ -4,6 +4,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.6.0-beta.3] — 2026-12-15
+
 ### Added
 - Model picker for transcription: lists the audio models your server offers, Google's first, with prices and search.
 - Live timer while recording.
@@ -21,6 +23,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [0.6.0-beta.2] — 2026-12-14
 
+> **Warning:** critical defect: recording never starts; use 0.6.0-beta.3.
+
 ### Added
 - Messenger calls on Android 14+ (Settings → Messenger calls, off by default). Both sides are recorded when the phone allows it, otherwise just the other person (#27).
 
@@ -32,6 +36,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - The sample-rate and "Record ringing" settings. "Record ringing" did nothing and the sample rate reset on restart; recording is always 16 kHz.
 
 ## [0.6.0-beta.1] — 2026-12-14
+
+> **Warning:** critical defect: recording never starts; use 0.6.0-beta.3.
 
 ### Added
 - English UI, now the default language. Ukrainian stays available and is picked automatically on Ukrainian devices (#44, thanks @Claydoesnotplay).
@@ -214,7 +220,8 @@ First public release. MVP scaffold.
 - A Bluetooth headset during a call may break recording on some HALs.
 - Samsung One UI 5.1+ needs a fallback to MIC-only strategies: VOICE_* from the shell UID returns silence.
 
-[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.2...HEAD
+[Unreleased]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.3...HEAD
+[0.6.0-beta.3]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.2...v0.6.0-beta.3
 [0.6.0-beta.2]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.1...v0.6.0-beta.2
 [0.6.0-beta.1]: https://github.com/LyoSU/cally/compare/v0.5.1...v0.6.0-beta.1
 [0.5.1]: https://github.com/LyoSU/cally/compare/v0.5.0...v0.5.1
