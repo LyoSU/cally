@@ -246,4 +246,19 @@
     <string name="settings_show_key">Sleutel tonen</string>
     <string name="settings_hide_key">Sleutel verbergen</string>
     <string name="transcript_no_speech">Geen spraak in deze opname</string>
+    <string name="rules_whom_title">Opnemen</string>
+    <string name="rules_whom_all">Alle</string>
+    <string name="rules_whom_unknown">Onbekend</string>
+    <string name="rules_whom_contacts">Contacten</string>
+    <string name="rules_never_title">Nooit opnemen</string>
+    <string name="rules_never_none">Niemand</string>
+    <string name="rules_never_desc">Gesprekken met deze nummers worden nooit opgenomen. Uitgaande worden direct na het gesprek verwijderd.</string>
+    <string name="rules_never_remove">Weer opnemen</string>
+    <string name="rules_never_add">Toevoegen uit contacten</string>
+    <string name="rules_never_record_this">Dit nummer nooit opnemen</string>
+    <string name="rules_record_again">Dit nummer weer opnemen</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d nummer</item>
+        <item quantity="other">%d nummers</item>
+    </plurals>
 </resources>

@@ -246,4 +246,19 @@
     <string name="settings_show_key">Anahtarı göster</string>
     <string name="settings_hide_key">Anahtarı gizle</string>
     <string name="transcript_no_speech">Bu kayıtta konuşma yok</string>
+    <string name="rules_whom_title">Kaydet</string>
+    <string name="rules_whom_all">Tümü</string>
+    <string name="rules_whom_unknown">Bilinmeyen</string>
+    <string name="rules_whom_contacts">Kişiler</string>
+    <string name="rules_never_title">Asla kaydetme</string>
+    <string name="rules_never_none">Kimse</string>
+    <string name="rules_never_desc">Bu numaralarla yapılan aramalar kaydedilmez. Giden aramalar aramadan hemen sonra silinir.</string>
+    <string name="rules_never_remove">Yeniden kaydet</string>
+    <string name="rules_never_add">Kişilerden ekle</string>
+    <string name="rules_never_record_this">Bu numarayı asla kaydetme</string>
+    <string name="rules_record_again">Bu numarayı yeniden kaydet</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d numara</item>
+        <item quantity="other">%d numara</item>
+    </plurals>
 </resources>

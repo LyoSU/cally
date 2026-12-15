@@ -246,4 +246,19 @@
     <string name="settings_show_key">Schlüssel anzeigen</string>
     <string name="settings_hide_key">Schlüssel ausblenden</string>
     <string name="transcript_no_speech">Keine Sprache in dieser Aufnahme</string>
+    <string name="rules_whom_title">Aufnehmen</string>
+    <string name="rules_whom_all">Alle</string>
+    <string name="rules_whom_unknown">Unbekannte</string>
+    <string name="rules_whom_contacts">Kontakte</string>
+    <string name="rules_never_title">Nie aufnehmen</string>
+    <string name="rules_never_none">Niemand</string>
+    <string name="rules_never_desc">Anrufe mit diesen Nummern werden nie aufgenommen. Ausgehende werden direkt nach dem Anruf gelöscht.</string>
+    <string name="rules_never_remove">Wieder aufnehmen</string>
+    <string name="rules_never_add">Aus Kontakten hinzufügen</string>
+    <string name="rules_never_record_this">Diese Nummer nie aufnehmen</string>
+    <string name="rules_record_again">Diese Nummer wieder aufnehmen</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d Nummer</item>
+        <item quantity="other">%d Nummern</item>
+    </plurals>
 </resources>

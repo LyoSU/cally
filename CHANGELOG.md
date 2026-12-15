@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Record rules: auto-record all calls, only unknown numbers or only contacts, plus a "Never record" list. Add numbers from contacts in Settings or from a call's player. Incoming calls on the list aren't recorded at all; outgoing ones are deleted right after the call, since their number is only known then.
+
+### Fixed
+- Transcripts showed "null" next to the time when the model left a field empty.
+
 ## [0.6.0-beta.4] — 2026-12-15
 
 ### Added

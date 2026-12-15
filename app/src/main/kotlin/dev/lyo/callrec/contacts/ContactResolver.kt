@@ -62,5 +62,18 @@ object ContactResolver {
         }
     }
 
+    /** Whether the number is saved in contacts; `null` if contacts can't be read. */
+    suspend fun isContact(ctx: Context, number: String): Boolean? = withContext(Dispatchers.IO) {
+        if (number.isBlank()) return@withContext null
+        runCatching {
+            val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(normalize(number)))
+            ctx.contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
+                ?.use { it.moveToFirst() }
+        }.getOrElse {
+            L.w("Contacts", "isContact failed: ${it.message}")
+            null
+        }
+    }
+
     fun normalize(raw: String): String = PhoneNumberUtils.stripSeparators(raw) ?: raw
 }

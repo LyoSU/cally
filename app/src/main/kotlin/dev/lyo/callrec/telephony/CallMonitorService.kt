@@ -17,6 +17,8 @@ import dev.lyo.callrec.notify.RecordingNotification
 import dev.lyo.callrec.recorder.DaemonHealth
 import dev.lyo.callrec.recorder.FailureReason
 import dev.lyo.callrec.recorder.RecorderController
+import dev.lyo.callrec.rules.RuleCheck
+import dev.lyo.callrec.storage.BulkOps
 import dev.lyo.callrec.storage.CallRecord
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -356,18 +358,6 @@ class CallMonitorService : LifecycleService() {
         container.appScope.launch {
             persistOutcomeFinal(id, outcome, wasVoiceMemo)
             container.db.calls().markEnded(id, System.currentTimeMillis())
-            // Surface the saved-recording notification so the user notices
-            // a recording happened even when their phone was face-down or
-            // they were speaking via headset and never glanced at the FGS
-            // notification. Tap → playback for that callId.
-            runCatching {
-                val saved = container.db.calls().byId(id)
-                if (saved == null) {
-                    L.w("Service", "completed-notif: byId($id) returned null")
-                } else {
-                    CompletedRecordingNotification.show(appCtx, saved)
-                }
-            }.onFailure { L.w("Service", "completed-notif failed: ${it.message}") }
             // Post-mortem: only the system-committed CallLog row carries
             // the dialed number for outgoing calls (and for incoming on
             // Android 9+ where EXTRA_INCOMING_NUMBER is redacted).
@@ -402,6 +392,30 @@ class CallMonitorService : LifecycleService() {
                     }
                 }.onFailure { L.w("Service", "post-mortem contact lookup failed: ${it.message}") }
             }
+            // Record rules for calls whose number only the call log knew
+            // (outgoing). Incoming ones were already filtered before start.
+            if (!wasVoiceMemo && !wasMessenger) {
+                val rec = runCatching { container.db.calls().byId(id) }.getOrNull()
+                val num = rec?.contactNumber
+                if (rec != null && !num.isNullOrBlank() && !RuleCheck.allowed(appCtx, container.settings, num)) {
+                    BulkOps.deleteFiles(appCtx, listOf(rec))
+                    container.db.calls().delete(id)
+                    L.i("Service", "recording dropped: record rule")
+                    return@launch
+                }
+            }
+            // Surface the saved-recording notification so the user notices
+            // a recording happened even when their phone was face-down or
+            // they were speaking via headset and never glanced at the FGS
+            // notification. Tap → playback for that callId.
+            runCatching {
+                val saved = container.db.calls().byId(id)
+                if (saved == null) {
+                    L.w("Service", "completed-notif: byId($id) returned null")
+                } else {
+                    CompletedRecordingNotification.show(appCtx, saved)
+                }
+            }.onFailure { L.w("Service", "completed-notif failed: ${it.message}") }
         }
     }
 

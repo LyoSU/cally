@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -45,8 +47,10 @@ import dev.lyo.callrec.codec.Waveform
 import dev.lyo.callrec.core.L
 import dev.lyo.callrec.di.AppContainer
 import dev.lyo.callrec.playback.ScreenPlaybackController
+import dev.lyo.callrec.rules.RecordRules
 import dev.lyo.callrec.storage.CallRecord
 import dev.lyo.callrec.storage.RecordingPaths
+import dev.lyo.callrec.telephony.CallMonitorService.Companion.MODE_VOICE_MEMO
 import dev.lyo.callrec.transcription.TranscriptCodec
 import dev.lyo.callrec.ui.primary.displayTitle
 import java.io.File
@@ -430,6 +434,29 @@ fun PlaybackScreen(
             )
 
             rec?.let { MetaCard(it, isDual) }
+
+            // One tap from a call to "never record this number again".
+            val callNumber = rec?.takeIf { it.mode != MODE_VOICE_MEMO }?.contactNumber?.takeIf { it.isNotBlank() }
+            if (callNumber != null) {
+                val excluded by container.settings.excludedNumbers.collectAsState(initial = emptySet())
+                val isExcluded = excluded.any { RecordRules.sameNumber(it, callNumber) }
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            if (isExcluded) {
+                                container.settings.includeNumber(callNumber)
+                            } else {
+                                container.settings.excludeNumber(callNumber)
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        stringResource(if (isExcluded) R.string.rules_record_again else R.string.rules_never_record_this),
+                    )
+                }
+            }
         }
     }
 }

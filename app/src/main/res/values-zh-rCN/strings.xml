@@ -245,4 +245,18 @@
     <string name="settings_show_key">显示密钥</string>
     <string name="settings_hide_key">隐藏密钥</string>
     <string name="transcript_no_speech">此录音中没有语音</string>
+    <string name="rules_whom_title">录音</string>
+    <string name="rules_whom_all">全部</string>
+    <string name="rules_whom_unknown">未知</string>
+    <string name="rules_whom_contacts">联系人</string>
+    <string name="rules_never_title">从不录音</string>
+    <string name="rules_never_none">无</string>
+    <string name="rules_never_desc">与这些号码的通话不会录音。拨出的通话会在结束后立即删除。</string>
+    <string name="rules_never_remove">恢复录音</string>
+    <string name="rules_never_add">从联系人添加</string>
+    <string name="rules_never_record_this">从不录这个号码</string>
+    <string name="rules_record_again">恢复录这个号码</string>
+    <plurals name="rules_never_count">
+        <item quantity="other">%d 个号码</item>
+    </plurals>
 </resources>

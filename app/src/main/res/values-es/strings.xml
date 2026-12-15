@@ -246,4 +246,19 @@
     <string name="settings_show_key">Mostrar clave</string>
     <string name="settings_hide_key">Ocultar clave</string>
     <string name="transcript_no_speech">No hay voz en esta grabación</string>
+    <string name="rules_whom_title">Grabar</string>
+    <string name="rules_whom_all">Todas</string>
+    <string name="rules_whom_unknown">Desconocidos</string>
+    <string name="rules_whom_contacts">Contactos</string>
+    <string name="rules_never_title">No grabar nunca</string>
+    <string name="rules_never_none">Nadie</string>
+    <string name="rules_never_desc">Las llamadas con estos números nunca se graban. Las salientes se borran justo después de la llamada.</string>
+    <string name="rules_never_remove">Volver a grabar</string>
+    <string name="rules_never_add">Añadir de contactos</string>
+    <string name="rules_never_record_this">No grabar nunca este número</string>
+    <string name="rules_record_again">Volver a grabar este número</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d número</item>
+        <item quantity="other">%d números</item>
+    </plurals>
 </resources>

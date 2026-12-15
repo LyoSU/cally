@@ -247,4 +247,20 @@
     <string name="settings_show_key">Arată cheia</string>
     <string name="settings_hide_key">Ascunde cheia</string>
     <string name="transcript_no_speech">Nu există vorbire în această înregistrare</string>
+    <string name="rules_whom_title">Înregistrează</string>
+    <string name="rules_whom_all">Toate</string>
+    <string name="rules_whom_unknown">Necunoscute</string>
+    <string name="rules_whom_contacts">Contacte</string>
+    <string name="rules_never_title">Nu înregistra niciodată</string>
+    <string name="rules_never_none">Nimeni</string>
+    <string name="rules_never_desc">Apelurile cu aceste numere nu sunt înregistrate. Cele efectuate sunt șterse imediat după apel.</string>
+    <string name="rules_never_remove">Înregistrează din nou</string>
+    <string name="rules_never_add">Adaugă din contacte</string>
+    <string name="rules_never_record_this">Nu înregistra acest număr</string>
+    <string name="rules_record_again">Înregistrează din nou acest număr</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d număr</item>
+        <item quantity="few">%d numere</item>
+        <item quantity="other">%d de numere</item>
+    </plurals>
 </resources>

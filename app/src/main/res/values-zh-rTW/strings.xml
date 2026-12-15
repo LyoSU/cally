@@ -245,4 +245,18 @@
     <string name="settings_show_key">顯示金鑰</string>
     <string name="settings_hide_key">隱藏金鑰</string>
     <string name="transcript_no_speech">此錄音中沒有語音</string>
+    <string name="rules_whom_title">錄音</string>
+    <string name="rules_whom_all">全部</string>
+    <string name="rules_whom_unknown">未知</string>
+    <string name="rules_whom_contacts">聯絡人</string>
+    <string name="rules_never_title">永不錄音</string>
+    <string name="rules_never_none">無</string>
+    <string name="rules_never_desc">與這些號碼的通話不會錄音。撥出的通話會在結束後立即刪除。</string>
+    <string name="rules_never_remove">恢復錄音</string>
+    <string name="rules_never_add">從聯絡人新增</string>
+    <string name="rules_never_record_this">永不錄這個號碼</string>
+    <string name="rules_record_again">恢復錄這個號碼</string>
+    <plurals name="rules_never_count">
+        <item quantity="other">%d 個號碼</item>
+    </plurals>
 </resources>

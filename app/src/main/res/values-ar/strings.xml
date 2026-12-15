@@ -250,4 +250,23 @@
     <string name="settings_show_key">إظهار المفتاح</string>
     <string name="settings_hide_key">إخفاء المفتاح</string>
     <string name="transcript_no_speech">لا يوجد كلام في هذا التسجيل</string>
+    <string name="rules_whom_title">تسجيل</string>
+    <string name="rules_whom_all">الكل</string>
+    <string name="rules_whom_unknown">غير المعروفة</string>
+    <string name="rules_whom_contacts">جهات الاتصال</string>
+    <string name="rules_never_title">عدم التسجيل أبدًا</string>
+    <string name="rules_never_none">لا أحد</string>
+    <string name="rules_never_desc">لا تُسجَّل المكالمات مع هذه الأرقام أبدًا. تُحذف الصادرة فور انتهاء المكالمة.</string>
+    <string name="rules_never_remove">التسجيل مجددًا</string>
+    <string name="rules_never_add">إضافة من جهات الاتصال</string>
+    <string name="rules_never_record_this">عدم تسجيل هذا الرقم أبدًا</string>
+    <string name="rules_record_again">تسجيل هذا الرقم مجددًا</string>
+    <plurals name="rules_never_count">
+        <item quantity="zero">%d رقم</item>
+        <item quantity="one">رقم واحد</item>
+        <item quantity="two">رقمان</item>
+        <item quantity="few">%d أرقام</item>
+        <item quantity="many">%d رقمًا</item>
+        <item quantity="other">%d رقم</item>
+    </plurals>
 </resources>

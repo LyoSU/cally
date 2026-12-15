@@ -245,4 +245,18 @@
     <string name="settings_show_key">Tampilkan kunci</string>
     <string name="settings_hide_key">Sembunyikan kunci</string>
     <string name="transcript_no_speech">Tidak ada suara bicara di rekaman ini</string>
+    <string name="rules_whom_title">Rekam</string>
+    <string name="rules_whom_all">Semua</string>
+    <string name="rules_whom_unknown">Tak dikenal</string>
+    <string name="rules_whom_contacts">Kontak</string>
+    <string name="rules_never_title">Jangan pernah rekam</string>
+    <string name="rules_never_none">Tidak ada</string>
+    <string name="rules_never_desc">Panggilan dengan nomor ini tidak pernah direkam. Panggilan keluar dihapus segera setelah selesai.</string>
+    <string name="rules_never_remove">Rekam lagi</string>
+    <string name="rules_never_add">Tambah dari kontak</string>
+    <string name="rules_never_record_this">Jangan rekam nomor ini</string>
+    <string name="rules_record_again">Rekam nomor ini lagi</string>
+    <plurals name="rules_never_count">
+        <item quantity="other">%d nomor</item>
+    </plurals>
 </resources>

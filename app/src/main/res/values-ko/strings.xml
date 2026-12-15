@@ -245,4 +245,18 @@
     <string name="settings_show_key">키 표시</string>
     <string name="settings_hide_key">키 숨기기</string>
     <string name="transcript_no_speech">이 녹음에는 음성이 없습니다</string>
+    <string name="rules_whom_title">녹음</string>
+    <string name="rules_whom_all">전체</string>
+    <string name="rules_whom_unknown">모르는 번호</string>
+    <string name="rules_whom_contacts">연락처</string>
+    <string name="rules_never_title">녹음 안 함</string>
+    <string name="rules_never_none">없음</string>
+    <string name="rules_never_desc">이 번호와의 통화는 녹음되지 않습니다. 발신 통화는 통화 직후 삭제됩니다.</string>
+    <string name="rules_never_remove">다시 녹음</string>
+    <string name="rules_never_add">연락처에서 추가</string>
+    <string name="rules_never_record_this">이 번호 녹음 안 함</string>
+    <string name="rules_record_again">이 번호 다시 녹음</string>
+    <plurals name="rules_never_count">
+        <item quantity="other">번호 %d개</item>
+    </plurals>
 </resources>

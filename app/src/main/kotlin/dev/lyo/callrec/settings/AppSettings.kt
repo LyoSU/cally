@@ -7,7 +7,10 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dev.lyo.callrec.core.CryptoBox
+import dev.lyo.callrec.rules.RecordRules
+import dev.lyo.callrec.rules.RecordWhom
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -23,6 +26,23 @@ class AppSettings(private val store: DataStore<Preferences>) {
     /** Messenger calls (Android 14+). Off by default: it is new and less tested. */
     val recordMessengers: Flow<Boolean> = store.data.map { it[Keys.RECORD_MESSENGERS] ?: false }
     suspend fun setRecordMessengers(v: Boolean) = store.edit { it[Keys.RECORD_MESSENGERS] = v }
+
+    /** Which phone calls auto-record keeps. Messenger calls carry no number and ignore this. */
+    val recordWhom: Flow<RecordWhom> = store.data.map {
+        runCatching { RecordWhom.valueOf(it[Keys.RECORD_WHOM] ?: RecordWhom.ALL.name) }.getOrDefault(RecordWhom.ALL)
+    }
+    suspend fun setRecordWhom(v: RecordWhom) = store.edit { it[Keys.RECORD_WHOM] = v.name }
+
+    /** Numbers never recorded, normalised by [RecordRules.normalize]. */
+    val excludedNumbers: Flow<Set<String>> = store.data.map { it[Keys.EXCLUDED_NUMBERS] ?: emptySet() }
+    suspend fun excludeNumber(number: String) = store.edit {
+        val n = RecordRules.normalize(number)
+        if (n.isNotEmpty()) it[Keys.EXCLUDED_NUMBERS] = (it[Keys.EXCLUDED_NUMBERS] ?: emptySet()) + n
+    }
+    suspend fun includeNumber(number: String) = store.edit {
+        val left = (it[Keys.EXCLUDED_NUMBERS] ?: emptySet()).filterNot { e -> RecordRules.sameNumber(e, number) }.toSet()
+        if (left.isEmpty()) it.remove(Keys.EXCLUDED_NUMBERS) else it[Keys.EXCLUDED_NUMBERS] = left
+    }
 
     suspend fun setOnboardingDone(v: Boolean) = store.edit { it[Keys.ONBOARDING_DONE] = v }
 
@@ -126,5 +146,7 @@ class AppSettings(private val store: DataStore<Preferences>) {
         val CLEANUP_MAX_AGE_DAYS = intPreferencesKey("auto_cleanup_max_age_days")
         val CLEANUP_MAX_SIZE_GB = intPreferencesKey("auto_cleanup_max_size_gb")
         val RECORDING_FOLDER_URI = stringPreferencesKey("recording_folder_uri")
+        val RECORD_WHOM = stringPreferencesKey("record_whom")
+        val EXCLUDED_NUMBERS = stringSetPreferencesKey("excluded_numbers")
     }
 }

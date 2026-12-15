@@ -246,4 +246,19 @@
     <string name="settings_show_key">Show key</string>
     <string name="settings_hide_key">Hide key</string>
     <string name="transcript_no_speech">No speech in this recording</string>
+    <string name="rules_whom_title">Record</string>
+    <string name="rules_whom_all">All</string>
+    <string name="rules_whom_unknown">Unknown</string>
+    <string name="rules_whom_contacts">Contacts</string>
+    <string name="rules_never_title">Never record</string>
+    <string name="rules_never_none">Nobody</string>
+    <string name="rules_never_desc">Calls with these numbers are never recorded. Outgoing ones are deleted right after the call.</string>
+    <string name="rules_never_remove">Record again</string>
+    <string name="rules_never_add">Add from contacts</string>
+    <string name="rules_never_record_this">Never record this number</string>
+    <string name="rules_record_again">Record this number again</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d number</item>
+        <item quantity="other">%d numbers</item>
+    </plurals>
 </resources>

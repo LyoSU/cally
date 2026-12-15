@@ -77,8 +77,8 @@ object TranscriptCodec {
                 (0 until arr.length()).mapNotNull { i ->
                     val o = arr.optJSONObject(i) ?: return@mapNotNull null
                     Transcript.SpeakerInfo(
-                        id = o.optString("id").ifBlank { "S${i + 1}" },
-                        label = o.optString("label").takeIf { it.isNotBlank() },
+                        id = o.str("id").ifBlank { "S${i + 1}" },
+                        label = o.str("label").takeIf { it.isNotBlank() },
                     )
                 }
             }
@@ -90,8 +90,8 @@ object TranscriptCodec {
             for (i in 0 until segs.length()) {
                 // Skip malformed entries rather than losing the whole transcript.
                 val s = segs.optJSONObject(i) ?: continue
-                val explicitId = s.optString("speaker_id").takeIf { it.isNotBlank() }
-                val legacyTag = s.optString("speaker").takeIf { it.isNotBlank() }
+                val explicitId = s.str("speaker_id").takeIf { it.isNotBlank() }
+                val legacyTag = s.str("speaker").takeIf { it.isNotBlank() }
                 val resolvedId = explicitId
                     ?: legacyTag?.let { legacyToId(it) }
                     ?: Transcript.LEGACY_UNKNOWN
@@ -100,10 +100,10 @@ object TranscriptCodec {
                     startSec = s.optDouble("start", 0.0),
                     endSec = s.optDouble("end", 0.0),
                     speakerId = resolvedId,
-                    text = s.optString("text", "").trim(),
-                    tone = s.optString("tone").takeIf { it.isNotBlank() },
+                    text = s.str("text").trim(),
+                    tone = s.str("tone").takeIf { it.isNotBlank() },
                     nonSpeech = s.optJSONArray("non_speech")?.let { arr ->
-                        List(arr.length()) { arr.optString(it) }.filter { it.isNotBlank() }
+                        List(arr.length()) { arr.optString(it) }.filter { it.isNotBlank() && it != "null" }
                     } ?: emptyList(),
                 )
             }
@@ -113,8 +113,8 @@ object TranscriptCodec {
             }
 
             val t = Transcript(
-                title = root.optString("title").takeIf { it.isNotBlank() },
-                language = root.optString("language").takeIf { it.isNotBlank() },
+                title = root.str("title").takeIf { it.isNotBlank() },
+                language = root.str("language").takeIf { it.isNotBlank() },
                 durationSec = if (root.has("duration_sec")) root.optDouble("duration_sec") else null,
                 speakers = speakers,
                 segments = outSegs,
@@ -135,7 +135,7 @@ object TranscriptCodec {
     fun extractTitle(raw: String?): String? {
         val trimmed = jsonObjectText(raw) ?: return null
         return runCatching {
-            JSONObject(trimmed).optString("title").takeIf { it.isNotBlank() }
+            JSONObject(trimmed).str("title").takeIf { it.isNotBlank() }
         }.getOrNull()
     }
 
@@ -167,4 +167,10 @@ object TranscriptCodec {
         val closeIdx = withoutOpen.lastIndexOf("```")
         return if (closeIdx >= 0) withoutOpen.substring(0, closeIdx).trim() else withoutOpen
     }
+
+    /**
+     * org.json's optString turns a JSON null into the text "null", which
+     * then showed up in the UI. Models do send null for unknown fields.
+     */
+    private fun JSONObject.str(key: String): String = if (isNull(key)) "" else optString(key)
 }

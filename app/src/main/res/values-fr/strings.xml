@@ -246,4 +246,19 @@
     <string name="settings_show_key">Afficher la clé</string>
     <string name="settings_hide_key">Masquer la clé</string>
     <string name="transcript_no_speech">Aucune parole dans cet enregistrement</string>
+    <string name="rules_whom_title">Enregistrer</string>
+    <string name="rules_whom_all">Tous</string>
+    <string name="rules_whom_unknown">Inconnus</string>
+    <string name="rules_whom_contacts">Contacts</string>
+    <string name="rules_never_title">Ne jamais enregistrer</string>
+    <string name="rules_never_none">Personne</string>
+    <string name="rules_never_desc">Les appels avec ces numéros ne sont jamais enregistrés. Les appels sortants sont supprimés juste après.</string>
+    <string name="rules_never_remove">Enregistrer à nouveau</string>
+    <string name="rules_never_add">Ajouter depuis les contacts</string>
+    <string name="rules_never_record_this">Ne jamais enregistrer ce numéro</string>
+    <string name="rules_record_again">Enregistrer à nouveau ce numéro</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d numéro</item>
+        <item quantity="other">%d numéros</item>
+    </plurals>
 </resources>

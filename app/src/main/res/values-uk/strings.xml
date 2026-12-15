@@ -248,4 +248,21 @@
     <string name="settings_show_key">Показати ключ</string>
     <string name="settings_hide_key">Сховати ключ</string>
     <string name="transcript_no_speech">У записі немає мовлення</string>
+    <string name="rules_whom_title">Записувати</string>
+    <string name="rules_whom_all">Усі</string>
+    <string name="rules_whom_unknown">Невідомі</string>
+    <string name="rules_whom_contacts">Контакти</string>
+    <string name="rules_never_title">Не записувати</string>
+    <string name="rules_never_none">Нікого</string>
+    <string name="rules_never_desc">Дзвінки з цими номерами не записуються. Вихідні видаляються одразу після дзвінка.</string>
+    <string name="rules_never_remove">Знову записувати</string>
+    <string name="rules_never_add">Додати з контактів</string>
+    <string name="rules_never_record_this">Не записувати цей номер</string>
+    <string name="rules_record_again">Знову записувати цей номер</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d номер</item>
+        <item quantity="few">%d номери</item>
+        <item quantity="many">%d номерів</item>
+        <item quantity="other">%d номера</item>
+    </plurals>
 </resources>

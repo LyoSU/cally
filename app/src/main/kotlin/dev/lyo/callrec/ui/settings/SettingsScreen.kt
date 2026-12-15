@@ -89,6 +89,7 @@ import androidx.compose.ui.unit.dp
 import dev.lyo.callrec.BuildConfig
 import dev.lyo.callrec.R
 import dev.lyo.callrec.di.AppContainer
+import dev.lyo.callrec.rules.RecordWhom
 import dev.lyo.callrec.settings.AppSettings
 import dev.lyo.callrec.settings.RecordingFormat
 import dev.lyo.callrec.storage.FolderMigrationJob
@@ -111,11 +112,22 @@ fun SettingsScreen(
     val ctx = LocalContext.current
     val autoRecord by container.settings.autoRecord.collectAsState(initial = true)
     val recordMessengers by container.settings.recordMessengers.collectAsState(initial = false)
+    val recordWhom by container.settings.recordWhom.collectAsState(initial = RecordWhom.ALL)
+    val excludedNumbers by container.settings.excludedNumbers.collectAsState(initial = emptySet())
+    var showExceptions by remember { mutableStateOf(false) }
     val format by container.settings.format.collectAsState(initial = RecordingFormat.AAC)
     val sttBaseUrl by container.settings.sttBaseUrl.collectAsState(initial = AppSettings.DEFAULT_STT_BASE_URL)
     val sttApiKey by container.settings.sttApiKey.collectAsState(initial = "")
     val sttModel by container.settings.sttModel.collectAsState(initial = AppSettings.DEFAULT_STT_MODEL)
     var showModelPicker by remember { mutableStateOf(false) }
+    if (showExceptions) {
+        ExceptionsSheet(
+            numbers = excludedNumbers,
+            onAdd = { scope.launch { container.settings.excludeNumber(it) } },
+            onRemove = { scope.launch { container.settings.includeNumber(it) } },
+            onDismiss = { showExceptions = false },
+        )
+    }
     if (showModelPicker) {
         ModelPickerSheet(
             baseUrl = sttBaseUrl,
@@ -230,6 +242,14 @@ fun SettingsScreen(
                         checked = autoRecord,
                         onCheckedChange = { scope.launch { container.settings.setAutoRecord(it) } },
                     )
+                    Divider()
+                    RecordWhomRow(
+                        current = recordWhom,
+                        enabled = autoRecord,
+                        onSelect = { scope.launch { container.settings.setRecordWhom(it) } },
+                    )
+                    Divider()
+                    ExceptionsRow(count = excludedNumbers.size, onClick = { showExceptions = true })
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                         Divider()
                         ToggleRow(

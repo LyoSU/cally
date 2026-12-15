@@ -248,4 +248,21 @@
     <string name="settings_show_key">Zobrazit klíč</string>
     <string name="settings_hide_key">Skrýt klíč</string>
     <string name="transcript_no_speech">V nahrávce není řeč</string>
+    <string name="rules_whom_title">Nahrávat</string>
+    <string name="rules_whom_all">Vše</string>
+    <string name="rules_whom_unknown">Neznámé</string>
+    <string name="rules_whom_contacts">Kontakty</string>
+    <string name="rules_never_title">Nikdy nenahrávat</string>
+    <string name="rules_never_none">Nikdo</string>
+    <string name="rules_never_desc">Hovory s těmito čísly se nikdy nenahrávají. Odchozí se smažou hned po hovoru.</string>
+    <string name="rules_never_remove">Znovu nahrávat</string>
+    <string name="rules_never_add">Přidat z kontaktů</string>
+    <string name="rules_never_record_this">Toto číslo nikdy nenahrávat</string>
+    <string name="rules_record_again">Toto číslo znovu nahrávat</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d číslo</item>
+        <item quantity="few">%d čísla</item>
+        <item quantity="many">%d čísla</item>
+        <item quantity="other">%d čísel</item>
+    </plurals>
 </resources>

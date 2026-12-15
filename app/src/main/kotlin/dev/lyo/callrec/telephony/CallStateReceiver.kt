@@ -11,6 +11,7 @@ import dev.lyo.callrec.App
 import dev.lyo.callrec.R
 import dev.lyo.callrec.core.L
 import dev.lyo.callrec.notify.NotificationChannels
+import dev.lyo.callrec.rules.RuleCheck
 import dev.lyo.callrec.ui.MainActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -33,6 +34,12 @@ import kotlinx.coroutines.launch
  * restriction. Requires SYSTEM_ALERT_WINDOW.
  */
 class CallStateReceiver : BroadcastReceiver() {
+
+    companion object {
+        // Android sends each state twice, with and without the number. Once
+        // a rule skips a call, the numberless copy must not start it either.
+        @Volatile private var skippedCall = false
+    }
 
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action != TelephonyManager.ACTION_PHONE_STATE_CHANGED) return
@@ -81,6 +88,20 @@ class CallStateReceiver : BroadcastReceiver() {
                                 return@launch
                             }
                             L.i("Receiver", "$state with no SIM call — recording as messenger call")
+                        }
+                        // Record rules. Incoming calls carry the number here;
+                        // outgoing ones don't, and CallMonitorService checks
+                        // those once the call log has the number.
+                        if (!messenger && skippedCall) {
+                            L.i("Receiver", "$state — call already skipped by a record rule")
+                            return@launch
+                        }
+                        if (!messenger && !number.isNullOrBlank() &&
+                            !RuleCheck.allowed(ctx, container.settings, number)
+                        ) {
+                            skippedCall = true
+                            L.i("Receiver", "$state — not recorded: record rule")
+                            return@launch
                         }
                         // Pre-promote the process to a foreground UI state
                         // via the overlay trick — without it, Android 14+
@@ -136,6 +157,7 @@ class CallStateReceiver : BroadcastReceiver() {
             }
 
             TelephonyManager.EXTRA_STATE_IDLE -> {
+                skippedCall = false
                 // IDLE → tell the service to wind down. Idempotent: if the
                 // service was never started (auto-record OFF), this is a
                 // cheap no-op intent dispatch.

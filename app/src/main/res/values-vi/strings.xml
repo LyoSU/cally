@@ -245,4 +245,18 @@
     <string name="settings_show_key">Hiện khóa</string>
     <string name="settings_hide_key">Ẩn khóa</string>
     <string name="transcript_no_speech">Bản ghi này không có lời nói</string>
+    <string name="rules_whom_title">Ghi âm</string>
+    <string name="rules_whom_all">Tất cả</string>
+    <string name="rules_whom_unknown">Không xác định</string>
+    <string name="rules_whom_contacts">Danh bạ</string>
+    <string name="rules_never_title">Không bao giờ ghi</string>
+    <string name="rules_never_none">Không ai</string>
+    <string name="rules_never_desc">Cuộc gọi với các số này không bao giờ được ghi. Cuộc gọi đi sẽ bị xóa ngay sau khi kết thúc.</string>
+    <string name="rules_never_remove">Ghi lại</string>
+    <string name="rules_never_add">Thêm từ danh bạ</string>
+    <string name="rules_never_record_this">Không ghi số này</string>
+    <string name="rules_record_again">Ghi lại số này</string>
+    <plurals name="rules_never_count">
+        <item quantity="other">%d số</item>
+    </plurals>
 </resources>

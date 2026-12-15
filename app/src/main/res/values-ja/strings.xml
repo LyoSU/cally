@@ -245,4 +245,18 @@
     <string name="settings_show_key">キーを表示</string>
     <string name="settings_hide_key">キーを隠す</string>
     <string name="transcript_no_speech">この録音に音声はありません</string>
+    <string name="rules_whom_title">録音</string>
+    <string name="rules_whom_all">すべて</string>
+    <string name="rules_whom_unknown">不明</string>
+    <string name="rules_whom_contacts">連絡先</string>
+    <string name="rules_never_title">録音しない</string>
+    <string name="rules_never_none">なし</string>
+    <string name="rules_never_desc">これらの番号との通話は録音されません。発信は通話後すぐに削除されます。</string>
+    <string name="rules_never_remove">再び録音</string>
+    <string name="rules_never_add">連絡先から追加</string>
+    <string name="rules_never_record_this">この番号を録音しない</string>
+    <string name="rules_record_again">この番号を再び録音</string>
+    <plurals name="rules_never_count">
+        <item quantity="other">%d 件の番号</item>
+    </plurals>
 </resources>

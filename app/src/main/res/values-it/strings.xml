@@ -246,4 +246,19 @@
     <string name="settings_show_key">Mostra chiave</string>
     <string name="settings_hide_key">Nascondi chiave</string>
     <string name="transcript_no_speech">Nessun parlato in questa registrazione</string>
+    <string name="rules_whom_title">Registra</string>
+    <string name="rules_whom_all">Tutti</string>
+    <string name="rules_whom_unknown">Sconosciuti</string>
+    <string name="rules_whom_contacts">Contatti</string>
+    <string name="rules_never_title">Non registrare mai</string>
+    <string name="rules_never_none">Nessuno</string>
+    <string name="rules_never_desc">Le chiamate con questi numeri non vengono mai registrate. Quelle in uscita vengono eliminate subito dopo.</string>
+    <string name="rules_never_remove">Registra di nuovo</string>
+    <string name="rules_never_add">Aggiungi dai contatti</string>
+    <string name="rules_never_record_this">Non registrare mai questo numero</string>
+    <string name="rules_record_again">Registra di nuovo questo numero</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d numero</item>
+        <item quantity="other">%d numeri</item>
+    </plurals>
 </resources>

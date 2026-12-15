@@ -246,4 +246,19 @@
     <string name="settings_show_key">कुंजी दिखाएँ</string>
     <string name="settings_hide_key">कुंजी छिपाएँ</string>
     <string name="transcript_no_speech">इस रिकॉर्डिंग में कोई बोली नहीं है</string>
+    <string name="rules_whom_title">रिकॉर्ड करें</string>
+    <string name="rules_whom_all">सभी</string>
+    <string name="rules_whom_unknown">अनजान</string>
+    <string name="rules_whom_contacts">संपर्क</string>
+    <string name="rules_never_title">कभी रिकॉर्ड न करें</string>
+    <string name="rules_never_none">कोई नहीं</string>
+    <string name="rules_never_desc">इन नंबरों वाली कॉल कभी रिकॉर्ड नहीं होतीं। आउटगोइंग कॉल के बाद तुरंत हटा दी जाती हैं।</string>
+    <string name="rules_never_remove">फिर से रिकॉर्ड करें</string>
+    <string name="rules_never_add">संपर्कों से जोड़ें</string>
+    <string name="rules_never_record_this">यह नंबर कभी रिकॉर्ड न करें</string>
+    <string name="rules_record_again">यह नंबर फिर से रिकॉर्ड करें</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d नंबर</item>
+        <item quantity="other">%d नंबर</item>
+    </plurals>
 </resources>

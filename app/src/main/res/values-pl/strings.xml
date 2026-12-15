@@ -248,4 +248,21 @@
     <string name="settings_show_key">Pokaż klucz</string>
     <string name="settings_hide_key">Ukryj klucz</string>
     <string name="transcript_no_speech">W nagraniu nie ma mowy</string>
+    <string name="rules_whom_title">Nagrywaj</string>
+    <string name="rules_whom_all">Wszystkie</string>
+    <string name="rules_whom_unknown">Nieznane</string>
+    <string name="rules_whom_contacts">Kontakty</string>
+    <string name="rules_never_title">Nigdy nie nagrywaj</string>
+    <string name="rules_never_none">Nikt</string>
+    <string name="rules_never_desc">Rozmowy z tymi numerami nie są nagrywane. Wychodzące są usuwane zaraz po rozmowie.</string>
+    <string name="rules_never_remove">Nagrywaj ponownie</string>
+    <string name="rules_never_add">Dodaj z kontaktów</string>
+    <string name="rules_never_record_this">Nigdy nie nagrywaj tego numeru</string>
+    <string name="rules_record_again">Nagrywaj ten numer ponownie</string>
+    <plurals name="rules_never_count">
+        <item quantity="one">%d numer</item>
+        <item quantity="few">%d numery</item>
+        <item quantity="many">%d numerów</item>
+        <item quantity="other">%d numeru</item>
+    </plurals>
 </resources>
