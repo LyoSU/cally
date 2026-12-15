@@ -78,9 +78,8 @@ fun PlaybackScreen(
     callId: String,
     onBack: () -> Unit,
 ) {
-    val rec by produceState<CallRecord?>(initialValue = null, key1 = callId) {
-        value = container.db.calls().byId(callId)
-    }
+    // Observed, so the title follows a fresh transcription.
+    val rec by remember(callId) { container.db.calls().observeById(callId) }.collectAsState(initial = null)
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
 

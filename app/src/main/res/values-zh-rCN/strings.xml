@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku 未运行</string>
     <string name="home_recordings_empty">还没有录音</string>
     <string name="home_action_settings">设置</string>
-    <string name="primary_search_placeholder">搜索姓名或号码</string>
+    <string name="primary_search_placeholder">搜索</string>
     <string name="primary_select">选择</string>
     <string name="primary_selection_count">已选 %1$d 项</string>
     <string name="primary_filter_all">全部</string>
@@ -259,4 +259,9 @@
     <plurals name="rules_never_count">
         <item quantity="other">%d 个号码</item>
     </plurals>
+    <string name="summary_title">摘要</string>
+    <string name="summary_actions">待办</string>
+    <string name="rules_min_title">删除短于此时长的通话</string>
+    <string name="rules_min_off">关</string>
+    <string name="rules_min_sec">%1$d 秒</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku가 실행 중이 아닙니다</string>
     <string name="home_recordings_empty">아직 녹음이 없습니다</string>
     <string name="home_action_settings">설정</string>
-    <string name="primary_search_placeholder">이름 또는 번호 검색</string>
+    <string name="primary_search_placeholder">검색</string>
     <string name="primary_select">선택</string>
     <string name="primary_selection_count">%1$d개 선택됨</string>
     <string name="primary_filter_all">전체</string>
@@ -259,4 +259,9 @@
     <plurals name="rules_never_count">
         <item quantity="other">번호 %d개</item>
     </plurals>
+    <string name="summary_title">요약</string>
+    <string name="summary_actions">할 일</string>
+    <string name="rules_min_title">이보다 짧은 통화 삭제</string>
+    <string name="rules_min_off">끔</string>
+    <string name="rules_min_sec">%1$d초</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku が実行されていません</string>
     <string name="home_recordings_empty">録音はまだありません</string>
     <string name="home_action_settings">設定</string>
-    <string name="primary_search_placeholder">名前や番号で検索</string>
+    <string name="primary_search_placeholder">検索</string>
     <string name="primary_select">選択</string>
     <string name="primary_selection_count">%1$d 件選択中</string>
     <string name="primary_filter_all">すべて</string>
@@ -259,4 +259,9 @@
     <plurals name="rules_never_count">
         <item quantity="other">%d 件の番号</item>
     </plurals>
+    <string name="summary_title">要約</string>
+    <string name="summary_actions">やること</string>
+    <string name="rules_min_title">これより短い通話を削除</string>
+    <string name="rules_min_off">オフ</string>
+    <string name="rules_min_sec">%1$d 秒</string>
 </resources>

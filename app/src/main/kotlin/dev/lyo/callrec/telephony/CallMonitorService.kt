@@ -392,15 +392,20 @@ class CallMonitorService : LifecycleService() {
                     }
                 }.onFailure { L.w("Service", "post-mortem contact lookup failed: ${it.message}") }
             }
-            // Record rules for calls whose number only the call log knew
-            // (outgoing). Incoming ones were already filtered before start.
-            if (!wasVoiceMemo && !wasMessenger) {
+            if (!wasVoiceMemo) {
                 val rec = runCatching { container.db.calls().byId(id) }.getOrNull()
                 val num = rec?.contactNumber
-                if (rec != null && !num.isNullOrBlank() && !RuleCheck.allowed(appCtx, container.settings, num)) {
+                val minSec = container.settings.minCallSec.first()
+                val tooShort = rec != null && minSec > 0 && rec.endedAt != null &&
+                    rec.endedAt - rec.startedAt < minSec * 1000L
+                // Record rules for calls whose number only the call log knew
+                // (outgoing). Incoming ones were already filtered before start.
+                val ruled = rec != null && !wasMessenger && !num.isNullOrBlank() &&
+                    !RuleCheck.allowed(appCtx, container.settings, num)
+                if (rec != null && (tooShort || ruled)) {
                     BulkOps.deleteFiles(appCtx, listOf(rec))
                     container.db.calls().delete(id)
-                    L.i("Service", "recording dropped: record rule")
+                    L.i("Service", "recording dropped: ${if (tooShort) "shorter than ${minSec}s" else "record rule"}")
                     return@launch
                 }
             }

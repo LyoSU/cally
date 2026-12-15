@@ -115,6 +115,7 @@ fun SettingsScreen(
     val recordWhom by container.settings.recordWhom.collectAsState(initial = RecordWhom.ALL)
     val excludedNumbers by container.settings.excludedNumbers.collectAsState(initial = emptySet())
     var showExceptions by remember { mutableStateOf(false) }
+    val minCallSec by container.settings.minCallSec.collectAsState(initial = 0)
     val format by container.settings.format.collectAsState(initial = RecordingFormat.AAC)
     val sttBaseUrl by container.settings.sttBaseUrl.collectAsState(initial = AppSettings.DEFAULT_STT_BASE_URL)
     val sttApiKey by container.settings.sttApiKey.collectAsState(initial = "")
@@ -250,6 +251,11 @@ fun SettingsScreen(
                     )
                     Divider()
                     ExceptionsRow(count = excludedNumbers.size, onClick = { showExceptions = true })
+                    Divider()
+                    MinCallRow(
+                        currentSec = minCallSec,
+                        onSelect = { scope.launch { container.settings.setMinCallSec(it) } },
+                    )
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                         Divider()
                         ToggleRow(

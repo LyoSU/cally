@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku नहीं चल रहा है</string>
     <string name="home_recordings_empty">अभी कोई रिकॉर्डिंग नहीं</string>
     <string name="home_action_settings">सेटिंग्स</string>
-    <string name="primary_search_placeholder">नाम या नंबर खोजें</string>
+    <string name="primary_search_placeholder">खोजें</string>
     <string name="primary_select">चुनें</string>
     <string name="primary_selection_count">%1$d चुने गए</string>
     <string name="primary_filter_all">सभी</string>
@@ -261,4 +261,9 @@
         <item quantity="one">%d नंबर</item>
         <item quantity="other">%d नंबर</item>
     </plurals>
+    <string name="summary_title">सारांश</string>
+    <string name="summary_actions">करने के काम</string>
+    <string name="rules_min_title">इससे छोटी कॉल हटाएँ</string>
+    <string name="rules_min_off">बंद</string>
+    <string name="rules_min_sec">%1$d से</string>
 </resources>

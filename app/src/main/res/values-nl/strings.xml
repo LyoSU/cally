@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku is niet actief</string>
     <string name="home_recordings_empty">Nog geen opnamen</string>
     <string name="home_action_settings">Instellingen</string>
-    <string name="primary_search_placeholder">Zoek naam of nummer</string>
+    <string name="primary_search_placeholder">Zoeken</string>
     <string name="primary_select">Selecteren</string>
     <string name="primary_selection_count">%1$d geselecteerd</string>
     <string name="primary_filter_all">Alle</string>
@@ -261,4 +261,9 @@
         <item quantity="one">%d nummer</item>
         <item quantity="other">%d nummers</item>
     </plurals>
+    <string name="summary_title">Samenvatting</string>
+    <string name="summary_actions">Te doen</string>
+    <string name="rules_min_title">Gesprekken korter dan verwijderen</string>
+    <string name="rules_min_off">Uit</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>

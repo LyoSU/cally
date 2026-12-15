@@ -33,6 +33,10 @@ class AppSettings(private val store: DataStore<Preferences>) {
     }
     suspend fun setRecordWhom(v: RecordWhom) = store.edit { it[Keys.RECORD_WHOM] = v.name }
 
+    /** Phone calls shorter than this are deleted when they end; 0 keeps everything. */
+    val minCallSec: Flow<Int> = store.data.map { it[Keys.MIN_CALL_SEC] ?: 0 }
+    suspend fun setMinCallSec(v: Int) = store.edit { it[Keys.MIN_CALL_SEC] = v.coerceAtLeast(0) }
+
     /** Numbers never recorded, normalised by [RecordRules.normalize]. */
     val excludedNumbers: Flow<Set<String>> = store.data.map { it[Keys.EXCLUDED_NUMBERS] ?: emptySet() }
     suspend fun excludeNumber(number: String) = store.edit {
@@ -147,6 +151,7 @@ class AppSettings(private val store: DataStore<Preferences>) {
         val CLEANUP_MAX_SIZE_GB = intPreferencesKey("auto_cleanup_max_size_gb")
         val RECORDING_FOLDER_URI = stringPreferencesKey("recording_folder_uri")
         val RECORD_WHOM = stringPreferencesKey("record_whom")
+        val MIN_CALL_SEC = intPreferencesKey("min_call_sec")
         val EXCLUDED_NUMBERS = stringSetPreferencesKey("excluded_numbers")
     }
 }

@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku non è attivo</string>
     <string name="home_recordings_empty">Nessuna registrazione</string>
     <string name="home_action_settings">Impostazioni</string>
-    <string name="primary_search_placeholder">Cerca nome o numero</string>
+    <string name="primary_search_placeholder">Cerca</string>
     <string name="primary_select">Seleziona</string>
     <string name="primary_selection_count">%1$d selezionati</string>
     <string name="primary_filter_all">Tutte</string>
@@ -261,4 +261,9 @@
         <item quantity="one">%d numero</item>
         <item quantity="other">%d numeri</item>
     </plurals>
+    <string name="summary_title">Riepilogo</string>
+    <string name="summary_actions">Da fare</string>
+    <string name="rules_min_title">Elimina chiamate più brevi di</string>
+    <string name="rules_min_off">No</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku nu rulează</string>
     <string name="home_recordings_empty">Nicio înregistrare încă</string>
     <string name="home_action_settings">Setări</string>
-    <string name="primary_search_placeholder">Caută nume sau număr</string>
+    <string name="primary_search_placeholder">Caută</string>
     <string name="primary_select">Selectează</string>
     <string name="primary_selection_count">%1$d selectate</string>
     <string name="primary_filter_all">Toate</string>
@@ -263,4 +263,9 @@
         <item quantity="few">%d numere</item>
         <item quantity="other">%d de numere</item>
     </plurals>
+    <string name="summary_title">Rezumat</string>
+    <string name="summary_actions">De făcut</string>
+    <string name="rules_min_title">Șterge apelurile mai scurte de</string>
+    <string name="rules_min_off">Nu</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>

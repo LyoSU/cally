@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -121,6 +122,10 @@ internal fun TranscriptionSection(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                }
+                if (!parsed.summary.isNullOrBlank() || parsed.actions.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    SummaryCard(parsed.summary, parsed.actions)
                 }
                 Spacer(Modifier.height(12.dp))
                 TranscriptView(parsed, onSeek)
@@ -405,4 +410,45 @@ private fun nonSpeechLabel(s: String): String = when (s.lowercase()) {
     "background_music" -> stringResource(R.string.nonspeech_music)
     "background_voice" -> stringResource(R.string.nonspeech_background_voice)
     else -> s
+}
+
+/** What the call was about and what was promised, above the full transcript. */
+@Composable
+private fun SummaryCard(summary: String?, actions: List<String>) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.summary_title),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (!summary.isNullOrBlank()) {
+                Text(summary, style = MaterialTheme.typography.bodyLarge)
+            }
+            if (actions.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.summary_actions),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                actions.forEach { item ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(
+                            Icons.Rounded.CheckCircleOutline,
+                            contentDescription = null,
+                            modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                        )
+                        Spacer(Modifier.size(8.dp))
+                        Text(item, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+    }
 }

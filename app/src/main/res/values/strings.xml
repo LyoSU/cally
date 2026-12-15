@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku isn\'t running</string>
     <string name="home_recordings_empty">No recordings yet</string>
     <string name="home_action_settings">Settings</string>
-    <string name="primary_search_placeholder">Search name or number</string>
+    <string name="primary_search_placeholder">Search</string>
     <string name="primary_select">Select</string>
     <string name="primary_selection_count">%1$d selected</string>
     <string name="primary_filter_all">All</string>
@@ -261,4 +261,9 @@
         <item quantity="one">%d number</item>
         <item quantity="other">%d numbers</item>
     </plurals>
+    <string name="summary_title">Summary</string>
+    <string name="summary_actions">To do</string>
+    <string name="rules_min_title">Delete calls shorter than</string>
+    <string name="rules_min_off">Off</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku läuft nicht</string>
     <string name="home_recordings_empty">Noch keine Aufnahmen</string>
     <string name="home_action_settings">Einstellungen</string>
-    <string name="primary_search_placeholder">Name oder Nummer suchen</string>
+    <string name="primary_search_placeholder">Suchen</string>
     <string name="primary_select">Auswählen</string>
     <string name="primary_selection_count">%1$d ausgewählt</string>
     <string name="primary_filter_all">Alle</string>
@@ -261,4 +261,9 @@
         <item quantity="one">%d Nummer</item>
         <item quantity="other">%d Nummern</item>
     </plurals>
+    <string name="summary_title">Zusammenfassung</string>
+    <string name="summary_actions">Zu erledigen</string>
+    <string name="rules_min_title">Anrufe löschen, kürzer als</string>
+    <string name="rules_min_off">Aus</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>

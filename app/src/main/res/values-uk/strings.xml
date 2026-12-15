@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku не запущено</string>
     <string name="home_recordings_empty">Записів ще немає</string>
     <string name="home_action_settings">Налаштування</string>
-    <string name="primary_search_placeholder">Ім\'я або номер</string>
+    <string name="primary_search_placeholder">Пошук</string>
     <string name="primary_select">Вибрати</string>
     <string name="primary_selection_count">Вибрано: %1$d</string>
     <string name="primary_filter_all">Усі</string>
@@ -265,4 +265,9 @@
         <item quantity="many">%d номерів</item>
         <item quantity="other">%d номера</item>
     </plurals>
+    <string name="summary_title">Підсумок</string>
+    <string name="summary_actions">Зробити</string>
+    <string name="rules_min_title">Видаляти дзвінки, коротші за</string>
+    <string name="rules_min_off">Ні</string>
+    <string name="rules_min_sec">%1$d с</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku tidak berjalan</string>
     <string name="home_recordings_empty">Belum ada rekaman</string>
     <string name="home_action_settings">Setelan</string>
-    <string name="primary_search_placeholder">Cari nama atau nomor</string>
+    <string name="primary_search_placeholder">Cari</string>
     <string name="primary_select">Pilih</string>
     <string name="primary_selection_count">%1$d dipilih</string>
     <string name="primary_filter_all">Semua</string>
@@ -259,4 +259,9 @@
     <plurals name="rules_never_count">
         <item quantity="other">%d nomor</item>
     </plurals>
+    <string name="summary_title">Ringkasan</string>
+    <string name="summary_actions">Tugas</string>
+    <string name="rules_min_title">Hapus panggilan lebih pendek dari</string>
+    <string name="rules_min_off">Mati</string>
+    <string name="rules_min_sec">%1$d dtk</string>
 </resources>

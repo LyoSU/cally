@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku nie działa</string>
     <string name="home_recordings_empty">Brak nagrań</string>
     <string name="home_action_settings">Ustawienia</string>
-    <string name="primary_search_placeholder">Szukaj nazwy lub numeru</string>
+    <string name="primary_search_placeholder">Szukaj</string>
     <string name="primary_select">Zaznacz</string>
     <string name="primary_selection_count">Zaznaczono: %1$d</string>
     <string name="primary_filter_all">Wszystkie</string>
@@ -265,4 +265,9 @@
         <item quantity="many">%d numerów</item>
         <item quantity="other">%d numeru</item>
     </plurals>
+    <string name="summary_title">Podsumowanie</string>
+    <string name="summary_actions">Do zrobienia</string>
+    <string name="rules_min_title">Usuwaj rozmowy krótsze niż</string>
+    <string name="rules_min_off">Nie</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>

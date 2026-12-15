@@ -76,6 +76,34 @@ internal fun RecordWhomRow(current: RecordWhom, enabled: Boolean, onSelect: (Rec
     }
 }
 
+/** "Skip calls shorter than: Off / 5 s / 15 s / 30 s". */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun MinCallRow(currentSec: Int, onSelect: (Int) -> Unit) {
+    Column(modifier = Modifier.padding(20.dp)) {
+        Text(stringResource(R.string.rules_min_title), style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(12.dp))
+        ButtonGroup(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(0, 5, 15, 30).forEach { sec ->
+                ToggleButton(
+                    checked = currentSec == sec,
+                    onCheckedChange = { onSelect(sec) },
+                    shapes = ToggleButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        if (sec == 0) stringResource(R.string.rules_min_off) else stringResource(R.string.rules_min_sec, sec),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** Opens the list of numbers that are never recorded. */
 @Composable
 internal fun ExceptionsRow(count: Int, onClick: () -> Unit) {

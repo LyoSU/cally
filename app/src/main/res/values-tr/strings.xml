@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku çalışmıyor</string>
     <string name="home_recordings_empty">Henüz kayıt yok</string>
     <string name="home_action_settings">Ayarlar</string>
-    <string name="primary_search_placeholder">Ad veya numara ara</string>
+    <string name="primary_search_placeholder">Ara</string>
     <string name="primary_select">Seç</string>
     <string name="primary_selection_count">%1$d seçildi</string>
     <string name="primary_filter_all">Tümü</string>
@@ -261,4 +261,9 @@
         <item quantity="one">%d numara</item>
         <item quantity="other">%d numara</item>
     </plurals>
+    <string name="summary_title">Özet</string>
+    <string name="summary_actions">Yapılacaklar</string>
+    <string name="rules_min_title">Şundan kısa aramaları sil</string>
+    <string name="rules_min_off">Kapalı</string>
+    <string name="rules_min_sec">%1$d sn</string>
 </resources>

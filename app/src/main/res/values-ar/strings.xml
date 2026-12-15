@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku لا يعمل</string>
     <string name="home_recordings_empty">لا توجد تسجيلات بعد</string>
     <string name="home_action_settings">الإعدادات</string>
-    <string name="primary_search_placeholder">ابحث بالاسم أو الرقم</string>
+    <string name="primary_search_placeholder">بحث</string>
     <string name="primary_select">تحديد</string>
     <string name="primary_selection_count">تم تحديد %1$d</string>
     <string name="primary_filter_all">الكل</string>
@@ -269,4 +269,9 @@
         <item quantity="many">%d رقمًا</item>
         <item quantity="other">%d رقم</item>
     </plurals>
+    <string name="summary_title">الملخص</string>
+    <string name="summary_actions">المهام</string>
+    <string name="rules_min_title">حذف المكالمات الأقصر من</string>
+    <string name="rules_min_off">إيقاف</string>
+    <string name="rules_min_sec">%1$d ث</string>
 </resources>

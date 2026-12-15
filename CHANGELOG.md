@@ -4,6 +4,16 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Call summary: new transcripts open with a short summary of the call and a to-do list of what was promised.
+- Delete calls shorter than 5, 15 or 30 seconds automatically (Settings, off by default).
+
+### Changed
+- Search also looks through notes and transcripts.
+
+### Fixed
+- The player kept the old title after a recording was transcribed again.
+
 ## [0.6.0] — 2026-12-15
 
 First stable 0.6.0. Everything from 0.6.0-beta.1 to beta.4, plus:

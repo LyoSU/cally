@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku chưa chạy</string>
     <string name="home_recordings_empty">Chưa có bản ghi nào</string>
     <string name="home_action_settings">Cài đặt</string>
-    <string name="primary_search_placeholder">Tìm tên hoặc số</string>
+    <string name="primary_search_placeholder">Tìm kiếm</string>
     <string name="primary_select">Chọn</string>
     <string name="primary_selection_count">Đã chọn %1$d</string>
     <string name="primary_filter_all">Tất cả</string>
@@ -259,4 +259,9 @@
     <plurals name="rules_never_count">
         <item quantity="other">%d số</item>
     </plurals>
+    <string name="summary_title">Tóm tắt</string>
+    <string name="summary_actions">Việc cần làm</string>
+    <string name="rules_min_title">Xóa cuộc gọi ngắn hơn</string>
+    <string name="rules_min_off">Tắt</string>
+    <string name="rules_min_sec">%1$d giây</string>
 </resources>

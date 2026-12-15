@@ -42,6 +42,9 @@ interface CallDao {
     @Query("SELECT * FROM calls WHERE callId = :id LIMIT 1")
     suspend fun byId(id: String): CallRecord?
 
+    @Query("SELECT * FROM calls WHERE callId = :id LIMIT 1")
+    fun observeById(id: String): Flow<CallRecord?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(rec: CallRecord)
 
@@ -77,6 +80,8 @@ interface CallDao {
         WHERE LOWER(IFNULL(contact_name, '')) LIKE '%' || LOWER(:q) || '%'
            OR IFNULL(contact_number, '') LIKE '%' || :q || '%'
            OR callId LIKE '%' || :q || '%'
+           OR LOWER(IFNULL(notes, '')) LIKE '%' || LOWER(:q) || '%'
+           OR LOWER(IFNULL(transcript, '')) LIKE '%' || LOWER(:q) || '%'
         ORDER BY started_at DESC
     """,
     )

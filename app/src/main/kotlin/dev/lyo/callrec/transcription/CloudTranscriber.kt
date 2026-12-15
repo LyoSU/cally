@@ -257,10 +257,25 @@ class CloudTranscriber(
             recording contains no speech, use the $titleLanguage equivalent
             of "No speech".
 
+            The "summary" field is what the conversation was about, in
+            $titleLanguage: one to three short plain sentences with the
+            facts that matter later (who, what was decided, numbers, dates,
+            places). Start with the substance, never with "The speakers
+            discuss" or similar; e.g. "Meeting moved to Thursday 15:00 at
+            the cafe on Podil; Olena brings the contract". Empty string if
+            there is no speech or nothing worth summarising.
+
+            The "action_items" field lists promises, tasks and agreed next
+            steps, in $titleLanguage, each a short phrase that says who does
+            what and when, if that was said (e.g. "Olia sends the contract
+            by Friday"). Empty array if there are none; do not invent any.
+
             Return ONLY a JSON object of the following shape (no markdown
             fences):
             {
               "title": "Short description",
+              "summary": "One to three sentences.",
+              "action_items": ["Who does what and when"],
               "language": "uk",
               "duration_sec": 142.5,
               "speakers": [

@@ -28,6 +28,10 @@ data class Transcript(
     val durationSec: Double?,
     val speakers: List<SpeakerInfo>,
     val segments: List<Segment>,
+    /** A few sentences on what was said; null in older transcripts. */
+    val summary: String? = null,
+    /** Promises, tasks and agreed next steps, one per entry. */
+    val actions: List<String> = emptyList(),
 ) {
     data class SpeakerInfo(
         /** Stable id within this transcript — referenced by [Segment.speakerId]. */
@@ -118,10 +122,17 @@ object TranscriptCodec {
                 durationSec = if (root.has("duration_sec")) root.optDouble("duration_sec") else null,
                 speakers = speakers,
                 segments = outSegs,
+                summary = root.str("summary").trim().takeIf { it.isNotBlank() },
+                actions = root.optJSONArray("action_items")?.let { arr ->
+                    (0 until arr.length()).mapNotNull { i ->
+                        if (arr.isNull(i)) null else arr.optString(i).trim().takeIf { it.isNotBlank() }
+                    }
+                } ?: emptyList(),
             )
             L.i(
                 "Transcript",
-                "parsed ${outSegs.size} segs / ${speakers.size} speakers, lang=${t.language}, title=${t.title?.take(40) ?: "-"}",
+                "parsed ${outSegs.size} segs / ${speakers.size} speakers, lang=${t.language}, " +
+                    "summary=${t.summary != null}, actions=${t.actions.size}",
             )
             t
         }.onFailure { L.w("Transcript", "parse failed: ${it.message}") }.getOrNull()

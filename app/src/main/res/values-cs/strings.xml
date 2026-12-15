@@ -14,7 +14,7 @@
     <string name="home_status_no_shizuku">Shizuku neběží</string>
     <string name="home_recordings_empty">Zatím žádné nahrávky</string>
     <string name="home_action_settings">Nastavení</string>
-    <string name="primary_search_placeholder">Hledat jméno nebo číslo</string>
+    <string name="primary_search_placeholder">Hledat</string>
     <string name="primary_select">Vybrat</string>
     <string name="primary_selection_count">Vybráno: %1$d</string>
     <string name="primary_filter_all">Vše</string>
@@ -265,4 +265,9 @@
         <item quantity="many">%d čísla</item>
         <item quantity="other">%d čísel</item>
     </plurals>
+    <string name="summary_title">Shrnutí</string>
+    <string name="summary_actions">Úkoly</string>
+    <string name="rules_min_title">Mazat hovory kratší než</string>
+    <string name="rules_min_off">Ne</string>
+    <string name="rules_min_sec">%1$d s</string>
 </resources>
