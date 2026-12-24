@@ -3,7 +3,7 @@
 
 [versions]
 # Backdrop blur for the glass bars. Keep all haze artifacts on one version.
-haze = "2.2.0"
+haze = "2.3.0"
 # Build tools
 agp = "9.5.1"
 kotlin = "2.4.21"
