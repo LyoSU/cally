@@ -4,6 +4,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.7.0-beta.2] — 2026-12-24
+
 ### Added
 - Messenger calls on Android 12 and 13 (Settings → Messenger calls, off by default), microphone only: turn on the speaker to record the other person too (#27).
 
@@ -272,7 +274,8 @@ First public release. MVP scaffold.
 - A Bluetooth headset during a call may break recording on some HALs.
 - Samsung One UI 5.1+ needs a fallback to MIC-only strategies: VOICE_* from the shell UID returns silence.
 
-[Unreleased]: https://github.com/LyoSU/cally/compare/v0.7.0-beta.1...HEAD
+[Unreleased]: https://github.com/LyoSU/cally/compare/v0.7.0-beta.2...HEAD
+[0.7.0-beta.2]: https://github.com/LyoSU/cally/compare/v0.7.0-beta.1...v0.7.0-beta.2
 [0.7.0-beta.1]: https://github.com/LyoSU/cally/compare/v0.6.0...v0.7.0-beta.1
 [0.6.0]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.4...v0.6.0
 [0.6.0-beta.4]: https://github.com/LyoSU/cally/compare/v0.6.0-beta.3...v0.6.0-beta.4

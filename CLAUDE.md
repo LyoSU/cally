@@ -69,4 +69,4 @@ AGP 9 has Kotlin built in: never apply `org.jetbrains.kotlin.android` (the build
 
 ## Versions
 
-Current: `versionCode = 13`, `versionName = "0.7.0-beta.1"`, `userServiceVersion = 15`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).
+Current: `versionCode = 14`, `versionName = "0.7.0-beta.2"`, `userServiceVersion = 15`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).
