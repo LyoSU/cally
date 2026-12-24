@@ -134,6 +134,7 @@
     <string name="settings_section_recording">التسجيل</string>
     <string name="settings_auto_record">تسجيل المكالمات تلقائيًا</string>
     <string name="settings_record_messengers">مكالمات تطبيقات المراسلة</string>
+    <string name="settings_record_messengers_mic_only">الميكروفون فقط. شغّل مكبر الصوت لتسجيل الطرف الآخر أيضًا.</string>
     <string name="settings_format">التنسيق</string>
     <string name="settings_format_wav">WAV، بدون فقدان جودة</string>
     <string name="settings_format_aac">AAC، أصغر 5 مرات</string>

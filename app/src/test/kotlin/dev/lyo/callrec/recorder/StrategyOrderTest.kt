@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package dev.lyo.callrec.recorder
 
+import android.media.MediaRecorder.AudioSource
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
@@ -42,5 +43,11 @@ class StrategyOrderTest {
         assertThat(StrategyPolicy.orderedLadder(caps)).doesNotContain(Strategy.Messenger)
         assertThat(Strategy.Messenger.isDual).isTrue()
         assertThat(Strategy.Messenger.uplinkSource).isNotNull()
+    }
+
+    @Test fun `messenger calls never open a privacy-sensitive mic source`() {
+        val sensitive = listOf(AudioSource.VOICE_COMMUNICATION, AudioSource.CAMCORDER)
+        assertThat(Strategy.Messenger.uplinkSource).isNotIn(sensitive)
+        assertThat(Strategy.SingleMic.singleSource).isNotIn(sensitive)
     }
 }

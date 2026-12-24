@@ -131,6 +131,7 @@
     <string name="settings_section_recording">Înregistrare</string>
     <string name="settings_auto_record">Înregistrează apelurile automat</string>
     <string name="settings_record_messengers">Apeluri de mesagerie</string>
+    <string name="settings_record_messengers_mic_only">Doar microfonul. Pornește difuzorul pentru a înregistra și cealaltă persoană.</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, fără pierderi</string>
     <string name="settings_format_aac">AAC, de 5× mai mic</string>

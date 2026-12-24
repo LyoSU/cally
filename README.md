@@ -34,7 +34,7 @@ cally records both sides as separate, clean tracks on an unmodified phone.
 
 **Shizuku stops when adb restarts**: plugging the phone into a computer (the USB mode changes), `adb tcpip`/`adb usb`, or turning debugging off. cally saves the recording so far and carries on once Shizuku is back. To avoid it: keep USB debugging on and set the default USB mode to *File transfer*, or use a Shizuku build that restarts itself (Shizuku Next's watchdog).
 
-**Messenger calls** (WhatsApp, Telegram, Signal and others) can be recorded on Android 14+: Settings → Messenger calls. This is new and may not work on every phone or app.
+**Messenger calls**: Settings → Messenger calls. Android 14+ records both sides if the phone allows it. Android 12–13, and phones that refuse, record only the microphone, so turn on the speaker if you want the other person too. Recording starts by itself only for apps that register their calls with Android. Telegram doesn't, so start it with the record button (microphone only). This is new and may not work on every phone or app.
 
 Recordings live in the app's private storage (`Android/data/dev.lyo.callrec/files/recordings/`) unless you pick another folder in Settings.
 

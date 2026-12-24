@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Aufnahme</string>
     <string name="settings_auto_record">Anrufe automatisch aufnehmen</string>
     <string name="settings_record_messengers">Messenger-Anrufe</string>
+    <string name="settings_record_messengers_mic_only">Nur Mikrofon. Schalte den Lautsprecher ein, um auch die andere Person aufzunehmen.</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, verlustfrei</string>
     <string name="settings_format_aac">AAC, 5× kleiner</string>

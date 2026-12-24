@@ -129,6 +129,7 @@
     <string name="settings_section_recording">Ghi âm</string>
     <string name="settings_auto_record">Tự động ghi âm cuộc gọi</string>
     <string name="settings_record_messengers">Cuộc gọi ứng dụng nhắn tin</string>
+    <string name="settings_record_messengers_mic_only">Chỉ micrô. Bật loa ngoài để ghi âm cả người bên kia.</string>
     <string name="settings_format">Định dạng</string>
     <string name="settings_format_wav">WAV, không nén</string>
     <string name="settings_format_aac">AAC, nhỏ hơn 5×</string>

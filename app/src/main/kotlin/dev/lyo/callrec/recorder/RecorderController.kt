@@ -224,7 +224,7 @@ class RecorderController(
             // capability cache and the silence watchdog (mic ambient is
             // expected to be quiet at start).
             L.i("Recorder", "voiceMemo=true → MIC-only ladder")
-            startVoiceMemo(svc, callId, gen)
+            startMicOnly(svc, callId, gen, initFailure = FailureReason.InitFailed)
             return
         }
         val ladder = StrategyPolicy.orderedLadder(caps).ifEmpty {
@@ -330,18 +330,19 @@ class RecorderController(
         }
     }
 
-    private suspend fun startVoiceMemo(svc: IRecorderService, callId: String, gen: Long) {
+    /** Voice memos, and messenger calls whose other side can't be captured. */
+    private fun startMicOnly(svc: IRecorderService, callId: String, gen: Long, initFailure: FailureReason) {
         sessionMutatesCache = false
         _state.value = RecordingState.Probing(Strategy.SingleMic)
         when (val result = openStrategy(svc, callId, Strategy.SingleMic)) {
             is OpenResult.Transient -> {
-                L.w("Recorder", "voice-memo TRANSIENT: ${result.reason}")
+                L.w("Recorder", "mic-only TRANSIENT: ${result.reason}")
                 fail(result.reason, result.kind)
             }
 
             is OpenResult.InitFailure -> {
-                L.w("Recorder", "voice-memo INIT_FAIL: ${result.reason}")
-                fail(result.reason, FailureReason.InitFailed)
+                L.w("Recorder", "mic-only INIT_FAIL: ${result.reason}")
+                fail(result.reason, initFailure)
             }
 
             is OpenResult.Success -> {
@@ -351,9 +352,18 @@ class RecorderController(
         }
     }
 
-    /** Messenger calls skip the ladder and the capability cache: there is one method, and it works or it doesn't. */
+    /**
+     * Messenger calls skip the ladder and the capability cache. Capturing the
+     * other side needs Android 14 and a phone that allows it; anywhere else the
+     * mic is all there is.
+     */
     private fun startMessenger(svc: IRecorderService, callId: String, gen: Long) {
         sessionMutatesCache = false
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            L.i("Recorder", "messenger: no two-sided capture before Android 14, recording the mic only")
+            startMicOnly(svc, callId, gen, initFailure = FailureReason.MessengerUnsupported)
+            return
+        }
         _state.value = RecordingState.Probing(Strategy.Messenger)
         val outcome = try {
             tryMessenger(svc, callId)
@@ -364,8 +374,8 @@ class RecorderController(
         }
         if (outcome == null) {
             val err = runCatching { svc.lastError }.getOrNull().orEmpty()
-            L.w("Recorder", "messenger INIT_FAIL: $err")
-            fail("messenger: $err", FailureReason.MessengerUnsupported)
+            L.w("Recorder", "messenger INIT_FAIL: $err, recording the mic only")
+            if (gate.isCurrent(gen)) startMicOnly(svc, callId, gen, initFailure = FailureReason.MessengerUnsupported)
             return
         }
         adopt(outcome)

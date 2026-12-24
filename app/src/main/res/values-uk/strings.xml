@@ -132,6 +132,7 @@
     <string name="settings_section_recording">Запис</string>
     <string name="settings_auto_record">Автоматичний запис</string>
     <string name="settings_record_messengers">Дзвінки в месенджерах</string>
+    <string name="settings_record_messengers_mic_only">Лише мікрофон. Щоб записати й співрозмовника, увімкніть гучний зв\'язок.</string>
     <string name="settings_format">Формат</string>
     <string name="settings_format_wav">WAV, без втрат</string>
     <string name="settings_format_aac">AAC, у 5 разів менший</string>

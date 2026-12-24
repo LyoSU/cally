@@ -129,6 +129,7 @@
     <string name="settings_section_recording">録音</string>
     <string name="settings_auto_record">通話を自動で録音</string>
     <string name="settings_record_messengers">メッセンジャー通話</string>
+    <string name="settings_record_messengers_mic_only">マイクのみ。相手の声も録音するにはスピーカーをオンにしてください。</string>
     <string name="settings_format">形式</string>
     <string name="settings_format_wav">WAV（ロスレス）</string>
     <string name="settings_format_aac">AAC（約 1/5 のサイズ）</string>

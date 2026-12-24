@@ -129,6 +129,7 @@
     <string name="settings_section_recording">錄音</string>
     <string name="settings_auto_record">自動錄製通話</string>
     <string name="settings_record_messengers">通訊軟體通話</string>
+    <string name="settings_record_messengers_mic_only">僅麥克風。若要同時錄下對方聲音，請開啟擴音。</string>
     <string name="settings_format">格式</string>
     <string name="settings_format_wav">WAV，無損</string>
     <string name="settings_format_aac">AAC，檔案小 5 倍</string>

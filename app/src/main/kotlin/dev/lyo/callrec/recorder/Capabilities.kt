@@ -69,8 +69,14 @@ enum class Strategy(
     SingleVoiceCallMono(null, null, AudioSource.VOICE_CALL, false, false),
     SingleMic(null, null, AudioSource.MIC, false, false),
 
-    /** Messenger call (Android 14+): mic plus an audio-policy copy of the app's playback. Never in the ladder. */
-    Messenger(AudioSource.VOICE_COMMUNICATION, null, null, false, true),
+    /**
+     * Messenger call (Android 14+): mic plus an audio-policy copy of the app's playback. Never in the ladder.
+     *
+     * The mic must be plain MIC. VOICE_COMMUNICATION is privacy-sensitive, and
+     * Android keeps one such app live at a time: we would either record silence
+     * or mute the messenger, so the other person stops hearing the user.
+     */
+    Messenger(AudioSource.MIC, null, null, false, true),
     ;
 
     val isMessenger: Boolean get() = this == Messenger

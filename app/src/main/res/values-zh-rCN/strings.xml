@@ -129,6 +129,7 @@
     <string name="settings_section_recording">录音</string>
     <string name="settings_auto_record">自动录制通话</string>
     <string name="settings_record_messengers">聊天应用通话</string>
+    <string name="settings_record_messengers_mic_only">仅麦克风。如需同时录下对方声音，请打开免提。</string>
     <string name="settings_format">格式</string>
     <string name="settings_format_wav">WAV，无损</string>
     <string name="settings_format_aac">AAC，体积小 5 倍</string>

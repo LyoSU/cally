@@ -130,6 +130,7 @@
     <string name="settings_section_recording">रिकॉर्डिंग</string>
     <string name="settings_auto_record">कॉल अपने आप रिकॉर्ड करें</string>
     <string name="settings_record_messengers">मैसेंजर कॉल</string>
+    <string name="settings_record_messengers_mic_only">केवल माइक्रोफ़ोन। दूसरे व्यक्ति को भी रिकॉर्ड करने के लिए स्पीकर चालू करें।</string>
     <string name="settings_format">फ़ॉर्मैट</string>
     <string name="settings_format_wav">WAV, लॉसलेस</string>
     <string name="settings_format_aac">AAC, 5× छोटा</string>

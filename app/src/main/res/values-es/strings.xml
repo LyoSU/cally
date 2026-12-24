@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Grabación</string>
     <string name="settings_auto_record">Grabar llamadas automáticamente</string>
     <string name="settings_record_messengers">Llamadas de mensajería</string>
+    <string name="settings_record_messengers_mic_only">Solo micrófono. Activa el altavoz para grabar también a la otra persona.</string>
     <string name="settings_format">Formato</string>
     <string name="settings_format_wav">WAV, sin pérdida</string>
     <string name="settings_format_aac">AAC, 5× más pequeño</string>

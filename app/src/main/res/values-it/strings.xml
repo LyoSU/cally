@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Registrazione</string>
     <string name="settings_auto_record">Registra chiamate automaticamente</string>
     <string name="settings_record_messengers">Chiamate di messaggistica</string>
+    <string name="settings_record_messengers_mic_only">Solo microfono. Attiva il vivavoce per registrare anche l\'altra persona.</string>
     <string name="settings_format">Formato</string>
     <string name="settings_format_wav">WAV, senza perdita</string>
     <string name="settings_format_aac">AAC, 5× più piccolo</string>

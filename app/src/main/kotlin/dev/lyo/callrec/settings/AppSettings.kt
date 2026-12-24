@@ -23,7 +23,7 @@ class AppSettings(private val store: DataStore<Preferences>) {
     val autoRecord: Flow<Boolean> = store.data.map { it[Keys.AUTO_RECORD] ?: true }
     suspend fun setAutoRecord(v: Boolean) = store.edit { it[Keys.AUTO_RECORD] = v }
 
-    /** Messenger calls (Android 14+). Off by default: it is new and less tested. */
+    /** Messenger calls; mic only before Android 14. Off by default: it is new and less tested. */
     val recordMessengers: Flow<Boolean> = store.data.map { it[Keys.RECORD_MESSENGERS] ?: false }
     suspend fun setRecordMessengers(v: Boolean) = store.edit { it[Keys.RECORD_MESSENGERS] = v }
 

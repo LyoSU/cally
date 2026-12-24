@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Enregistrement</string>
     <string name="settings_auto_record">Enregistrement automatique</string>
     <string name="settings_record_messengers">Appels de messagerie</string>
+    <string name="settings_record_messengers_mic_only">Micro uniquement. Activez le haut-parleur pour enregistrer aussi l\'autre personne.</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, sans perte</string>
     <string name="settings_format_aac">AAC, 5× plus léger</string>

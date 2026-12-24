@@ -129,6 +129,7 @@
     <string name="settings_section_recording">녹음</string>
     <string name="settings_auto_record">통화 자동 녹음</string>
     <string name="settings_record_messengers">메신저 통화</string>
+    <string name="settings_record_messengers_mic_only">마이크만 녹음됩니다. 상대방도 녹음하려면 스피커폰을 켜세요.</string>
     <string name="settings_format">형식</string>
     <string name="settings_format_wav">WAV, 무손실</string>
     <string name="settings_format_aac">AAC, 5배 작음</string>

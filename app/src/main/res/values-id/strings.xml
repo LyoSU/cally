@@ -129,6 +129,7 @@
     <string name="settings_section_recording">Perekaman</string>
     <string name="settings_auto_record">Rekam panggilan otomatis</string>
     <string name="settings_record_messengers">Panggilan aplikasi pesan</string>
+    <string name="settings_record_messengers_mic_only">Hanya mikrofon. Nyalakan speaker untuk merekam lawan bicara juga.</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, tanpa kompresi</string>
     <string name="settings_format_aac">AAC, 5× lebih kecil</string>

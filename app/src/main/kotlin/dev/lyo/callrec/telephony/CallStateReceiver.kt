@@ -81,8 +81,7 @@ class CallStateReceiver : BroadcastReceiver() {
                         // producing a junk file.
                         val messenger = !CellularCall.isActive(ctx)
                         if (messenger) {
-                            val wanted = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-                                runCatching { container.settings.recordMessengers.first() }.getOrDefault(false)
+                            val wanted = runCatching { container.settings.recordMessengers.first() }.getOrDefault(false)
                             if (!wanted) {
                                 L.i("Receiver", "$state with no SIM call — messenger call, recording off")
                                 return@launch

@@ -256,14 +256,17 @@ fun SettingsScreen(
                         currentSec = minCallSec,
                         onSelect = { scope.launch { container.settings.setMinCallSec(it) } },
                     )
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        Divider()
-                        ToggleRow(
-                            title = stringResource(R.string.settings_record_messengers),
-                            checked = recordMessengers,
-                            onCheckedChange = { scope.launch { container.settings.setRecordMessengers(it) } },
-                        )
-                    }
+                    Divider()
+                    ToggleRow(
+                        title = stringResource(R.string.settings_record_messengers),
+                        checked = recordMessengers,
+                        onCheckedChange = { scope.launch { container.settings.setRecordMessengers(it) } },
+                        subtitle = if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            stringResource(R.string.settings_record_messengers_mic_only)
+                        } else {
+                            null
+                        },
+                    )
                     Divider()
                     FormatRow(
                         current = format,
@@ -656,6 +659,7 @@ private fun ToggleRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    subtitle: String? = null,
 ) {
     // The whole row is the target; the switch only shows the state.
     Row(
@@ -665,12 +669,21 @@ private fun ToggleRow(
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (subtitle != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Spacer(Modifier.size(12.dp))
         Switch(checked = checked, onCheckedChange = null)
     }

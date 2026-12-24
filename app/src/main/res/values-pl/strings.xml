@@ -132,6 +132,7 @@
     <string name="settings_section_recording">Nagrywanie</string>
     <string name="settings_auto_record">Nagrywaj rozmowy automatycznie</string>
     <string name="settings_record_messengers">Rozmowy w komunikatorach</string>
+    <string name="settings_record_messengers_mic_only">Tylko mikrofon. Włącz głośnik, aby nagrać też drugą osobę.</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, bezstratny</string>
     <string name="settings_format_aac">AAC, 5× mniejszy</string>

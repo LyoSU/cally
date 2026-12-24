@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Kayıt</string>
     <string name="settings_auto_record">Aramaları otomatik kaydet</string>
     <string name="settings_record_messengers">Mesajlaşma aramaları</string>
+    <string name="settings_record_messengers_mic_only">Yalnızca mikrofon. Karşı tarafı da kaydetmek için hoparlörü açın.</string>
     <string name="settings_format">Biçim</string>
     <string name="settings_format_wav">WAV, kayıpsız</string>
     <string name="settings_format_aac">AAC, 5× daha küçük</string>

@@ -132,6 +132,7 @@
     <string name="settings_section_recording">Nahrávání</string>
     <string name="settings_auto_record">Nahrávat hovory automaticky</string>
     <string name="settings_record_messengers">Hovory v chatovacích aplikacích</string>
+    <string name="settings_record_messengers_mic_only">Pouze mikrofon. Chcete-li nahrát i druhou stranu, zapněte reproduktor.</string>
     <string name="settings_format">Formát</string>
     <string name="settings_format_wav">WAV, bezztrátový</string>
     <string name="settings_format_aac">AAC, 5× menší</string>

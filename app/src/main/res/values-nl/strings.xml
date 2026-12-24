@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Opname</string>
     <string name="settings_auto_record">Gesprekken automatisch opnemen</string>
     <string name="settings_record_messengers">Messenger-gesprekken</string>
+    <string name="settings_record_messengers_mic_only">Alleen microfoon. Zet de luidspreker aan om ook de ander op te nemen.</string>
     <string name="settings_format">Formaat</string>
     <string name="settings_format_wav">WAV, verliesvrij</string>
     <string name="settings_format_aac">AAC, 5× kleiner</string>

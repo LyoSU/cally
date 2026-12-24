@@ -130,6 +130,7 @@
     <string name="settings_section_recording">Recording</string>
     <string name="settings_auto_record">Record calls automatically</string>
     <string name="settings_record_messengers">Messenger calls</string>
+    <string name="settings_record_messengers_mic_only">Microphone only. Turn on the speaker to record the other person too.</string>
     <string name="settings_format">Format</string>
     <string name="settings_format_wav">WAV, lossless</string>
     <string name="settings_format_aac">AAC, 5× smaller</string>

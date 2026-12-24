@@ -4,6 +4,15 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- Messenger calls on Android 12 and 13 (Settings → Messenger calls, off by default), microphone only: turn on the speaker to record the other person too (#27).
+
+### Changed
+- When a phone refuses to record both sides of a messenger call, cally records the microphone instead of nothing (#27).
+
+### Fixed
+- Messenger calls on Android 14+: recording could mute your microphone for the other person, or miss your side.
+
 ## [0.7.0-beta.1] — 2026-12-15
 
 ### Added
