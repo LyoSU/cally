@@ -21,7 +21,7 @@ val appPackageId = "dev.lyo.callrec"
 //
 // 12: getBypassHealth() added; probeSource() and grantPermission() removed.
 //     AIDL contract changed — in-flight v11 daemon must respawn.
-val userServiceVersion = 14
+val userServiceVersion = 15
 
 // Auto-derive the release certificate's SHA-256 from the keystore so the
 // verifyCaller() pin always matches the APK we just signed — without forcing
@@ -85,4 +85,7 @@ android {
 dependencies {
     api(project(":aidl"))
     implementation(libs.hiddenapibypass)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.truth)
 }

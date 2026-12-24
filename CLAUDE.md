@@ -62,11 +62,11 @@ AGP 9.5.1, Gradle 9.8.2, Kotlin 2.4.21, KSP 2.3.13 (no kapt), compileSdk 37, tar
 ./gradlew :app:assembleDebug :app:installDebug
 ./gradlew test :app:lintDebug
 ./gradlew :app:connectedAndroidTest    # needs a device
-adb logcat -s RecorderController RecorderService AudioRecorderJob
+adb logcat -s Callrec
 ```
 
 AGP 9 has Kotlin built in: never apply `org.jetbrains.kotlin.android` (the build fails), and put `kotlin { }` inside `android { }`. `android.defaults.buildfeatures.buildconfig` no longer exists; modules enable `buildFeatures { buildConfig = true }` themselves.
 
 ## Versions
 
-Current: `versionCode = 13`, `versionName = "0.7.0-beta.1"`, `userServiceVersion = 14`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).
+Current: `versionCode = 13`, `versionName = "0.7.0-beta.1"`, `userServiceVersion = 15`. User-visible changes get a line under `## [Unreleased]` in `CHANGELOG.md`. Everything else is in [RELEASING.md](RELEASING.md).

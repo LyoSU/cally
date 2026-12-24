@@ -3,10 +3,13 @@ package dev.lyo.callrec.userservice
 
 import android.content.Context
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.AudioRecordingConfiguration
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.util.Log
 import java.io.FileOutputStream
 import java.util.concurrent.CountDownLatch
@@ -28,6 +31,10 @@ import java.util.concurrent.atomic.AtomicReference
  *   2. **The `Context` is a [WrappedShellContext]**, not the raw system
  *      Context. That wrapper makes AppOps see our app's package + UID 2000,
  *      not <unknown>.
+ *
+ * If the AudioRecord dies mid-call (the platform may close it when the call
+ * moves to a headset), the pump reopens it and fills the gap with silence, so
+ * both tracks stay aligned. See [TrackContinuity].
  */
 internal class AudioRecorderJob(
     private val tag: String,
@@ -41,19 +48,30 @@ internal class AudioRecorderJob(
 ) {
     private val running = AtomicBoolean(false)
     private val lastError = AtomicReference<String?>(null)
+    private val stopSignal = CountDownLatch(1)
+    private val channels = if (channelMask == AudioFormat.CHANNEL_IN_STEREO) 2 else 1
+
+    /** Guards [record] swaps between the pump (reopen) and [stop]. */
+    private val recordLock = Any()
     private var record: AudioRecord? = null
     private var thread: Thread? = null
 
     val errorMessage: String? get() = lastError.get()
 
     fun init(): Boolean {
+        val rec = open() ?: return false
+        record = rec
+        return true
+    }
+
+    /** A new initialised AudioRecord, or null with [lastError] set. */
+    private fun open(): AudioRecord? {
         val encoding = AudioFormat.ENCODING_PCM_16BIT
         val minBuf = AudioRecord.getMinBufferSize(sampleRate, channelMask, encoding)
         if (minBuf <= 0) {
             lastError.set("getMinBufferSize=$minBuf for source=$source sr=$sampleRate ch=$channelMask")
-            return false
+            return null
         }
-        val channels = if (channelMask == AudioFormat.CHANNEL_IN_STEREO) 2 else 1
         val targetBuf = (sampleRate * channels * 2) / 4 // ~250ms
         val bufSize = maxOf(minBuf * 2, targetBuf)
 
@@ -66,17 +84,39 @@ internal class AudioRecorderJob(
                     Log.w(TAG, "$tag factory threw", it)
                 }.getOrNull()
             }
-        } ?: return false
+        } ?: return null
         if (rec.state != AudioRecord.STATE_INITIALIZED) {
             val msg = "AudioRecord state=${rec.state} (not INITIALIZED) source=$source"
             Log.w(TAG, msg)
             lastError.set(msg)
             rec.release()
-            return false
+            return null
         }
-        record = rec
-        Log.i(TAG, "AudioRecord OK src=$source sr=$sampleRate ch=$channelMask buf=$bufSize")
-        return true
+        logRouting(rec)
+        Log.i(TAG, "$tag AudioRecord OK session=${rec.audioSessionId} src=$source sr=$sampleRate ch=$channelMask buf=$bufSize")
+        return rec
+    }
+
+    /**
+     * Logs what the platform actually gives this track, now and on every
+     * change. `hwSrc` differing from `src` means the track shares another
+     * client's input and may carry that client's audio.
+     */
+    private fun logRouting(rec: AudioRecord) {
+        var last: String? = null
+        val callback = object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
+                for (c in configs) {
+                    val line = "device=${c.audioDevice?.type} src=${c.clientAudioSource} hwSrc=${c.audioSource} silenced=${c.isClientSilenced}"
+                    if (line != last) Log.i(TAG, "$tag route: $line")
+                    last = line
+                }
+            }
+        }
+        // Diagnostics only: never let it get in the way of recording.
+        runCatching {
+            rec.registerAudioRecordingCallback(Handler(Looper.getMainLooper())::post, callback)
+        }.onFailure { Log.w(TAG, "$tag route logging unavailable: ${it.message}") }
     }
 
     /**
@@ -96,10 +136,12 @@ internal class AudioRecorderJob(
 
         val result = AtomicReference<AudioRecord?>(null)
         val err = AtomicReference<Throwable?>(null)
+        val abandoned = AtomicBoolean(false)
         val latch = CountDownLatch(1)
         Handler(mainLooper).post {
             try {
                 result.set(build())
+                if (abandoned.get()) result.getAndSet(null)?.release()
             } catch (t: Throwable) {
                 err.set(t)
             } finally {
@@ -108,6 +150,9 @@ internal class AudioRecorderJob(
         }
         val ok = latch.await(2, TimeUnit.SECONDS)
         if (!ok) {
+            // A late AudioRecord nobody owns would keep holding the input.
+            abandoned.set(true)
+            result.getAndSet(null)?.release()
             lastError.set("AudioRecord ctor on main Looper timed out (2s)")
             return null
         }
@@ -159,7 +204,8 @@ internal class AudioRecorderJob(
 
     fun stop(joinMs: Long = 1500) {
         if (!running.compareAndSet(true, false)) return
-        runCatching { record?.stop() }
+        stopSignal.countDown()
+        runCatching { synchronized(recordLock) { record }?.stop() }
         thread?.let { runCatching { it.join(joinMs) } }
         // force-close pipe to break a pump stuck in out.write — without this it would zombie with the FD
         if (thread?.isAlive == true) {
@@ -167,45 +213,110 @@ internal class AudioRecorderJob(
             thread?.let { runCatching { it.join(joinMs) } }
         }
         thread = null
-        runCatching { record?.release() }
-        record = null
+        releaseRecord()
     }
 
-    private fun pump(rec: AudioRecord) {
+    private fun releaseRecord() {
+        val rec = synchronized(recordLock) { record.also { record = null } }
+        runCatching { rec?.release() }
+    }
+
+    private fun pump(first: AudioRecord) {
         val out = FileOutputStream(outFd.fileDescriptor)
-        val buf = ByteArray(8 * 1024)
+        val track = TrackContinuity(sampleRate, channels, SystemClock.elapsedRealtime())
         try {
-            rec.startRecording()
+            var rec: AudioRecord? = first
             while (running.get()) {
-                val n = rec.read(buf, 0, buf.size, AudioRecord.READ_BLOCKING)
-                when {
-                    n > 0 -> out.write(buf, 0, n)
-
-                    n == AudioRecord.ERROR_INVALID_OPERATION ||
-                        n == AudioRecord.ERROR_BAD_VALUE ||
-                        n == AudioRecord.ERROR_DEAD_OBJECT -> {
-                        lastError.set("AudioRecord.read returned $n")
-                        break
-                    }
-
-                    n == 0 -> { /* spurious */ }
-
-                    else -> {
-                        lastError.set("AudioRecord.read returned $n")
-                        break
-                    }
+                if (rec != null) {
+                    val failure = drain(rec, out, track) ?: break
+                    lastError.set(failure)
+                    Log.w(TAG, "$tag track lost: $failure")
+                    releaseRecord()
                 }
+                // A policy sink belongs to its AudioPolicy and can't be rebuilt here.
+                if (factory != null || !track.tryReopen()) {
+                    Log.e(TAG, "$tag track is gone, padding with silence until the call ends")
+                    padUntilStopped(out, track)
+                    break
+                }
+                // Let the route settle before grabbing the input again.
+                if (stopSignal.await(REOPEN_DELAY_MS, TimeUnit.MILLISECONDS)) break
+                rec = reopen(track)
             }
         } catch (t: Throwable) {
+            // Includes a closed pipe: nobody is listening, so don't reopen.
             lastError.set("pump: ${t.javaClass.simpleName}: ${t.message}")
+            if (running.get()) Log.w(TAG, "$tag pump ended", t)
         } finally {
+            Log.i(TAG, "$tag track done, restarts=${track.restarts}")
             runCatching { out.flush() }
             runCatching { out.close() }
             runCatching { outFd.close() }
         }
     }
 
+    private fun reopen(track: TrackContinuity): AudioRecord? {
+        val rec = open() ?: run {
+            Log.w(TAG, "$tag reopen failed: ${lastError.get()}")
+            return null
+        }
+        val adopted = synchronized(recordLock) {
+            running.get().also { if (it) record = rec }
+        }
+        if (!adopted) {
+            rec.release()
+            return null
+        }
+        track.onReopened(SystemClock.elapsedRealtime())
+        Log.i(TAG, "$tag track reopened")
+        return rec
+    }
+
+    /** Copies PCM until [stop] (returns null) or a read failure (returns why). Pipe errors are thrown. */
+    private fun drain(rec: AudioRecord, out: FileOutputStream, track: TrackContinuity): String? {
+        val buf = ByteArray(8 * 1024)
+        try {
+            rec.startRecording()
+        } catch (e: IllegalStateException) {
+            return if (running.get()) "startRecording: ${e.message}" else null
+        }
+        writeSilence(out, if (track.restarts > 0) track.takeGapBytes(SystemClock.elapsedRealtime()) else 0)
+        while (running.get()) {
+            val n = rec.read(buf, 0, buf.size, AudioRecord.READ_BLOCKING)
+            when {
+                n > 0 -> {
+                    out.write(buf, 0, n)
+                    track.onData(SystemClock.elapsedRealtime())
+                }
+
+                n == 0 -> { /* spurious */ }
+
+                else -> return if (running.get()) "AudioRecord.read returned $n" else null
+            }
+        }
+        return null
+    }
+
+    /** Keeps a dead track as long as the call, so mixing doesn't cut the other side short. */
+    private fun padUntilStopped(out: FileOutputStream, track: TrackContinuity) {
+        do {
+            writeSilence(out, track.takeGapBytes(SystemClock.elapsedRealtime()))
+        } while (!stopSignal.await(PAD_INTERVAL_MS, TimeUnit.MILLISECONDS))
+    }
+
+    private fun writeSilence(out: FileOutputStream, bytes: Long) {
+        val zeros = ByteArray(8 * 1024)
+        var left = bytes
+        while (left > 0) {
+            val n = minOf(left, zeros.size.toLong()).toInt()
+            out.write(zeros, 0, n)
+            left -= n
+        }
+    }
+
     companion object {
         private const val TAG = "Callrec"
+        private const val REOPEN_DELAY_MS = 500L
+        private const val PAD_INTERVAL_MS = 250L
     }
 }

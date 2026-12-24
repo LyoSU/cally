@@ -9,8 +9,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Changed
 - When a phone refuses to record both sides of a messenger call, cally records the microphone instead of nothing (#27).
+- The log (`adb logcat -s Callrec`) shows which device carries the call and what each track is connected to, to track down one-sided recordings with Bluetooth headsets (#55).
 
 ### Fixed
+- A track that broke off mid-call, for example while switching to a headset, stayed lost until the end. It is now reopened, and the gap is filled with silence so both sides stay in sync.
 - Messenger calls on Android 14+: recording could mute your microphone for the other person, or miss your side.
 
 ## [0.7.0-beta.1] — 2026-12-15

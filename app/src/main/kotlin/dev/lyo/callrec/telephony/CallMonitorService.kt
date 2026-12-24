@@ -67,6 +67,7 @@ class CallMonitorService : LifecycleService() {
     private var kickoffJob: Job? = null
     private var lastStartId: Int = 0
     private var shizukuAttached = false
+    private val callRouteLog by lazy { CallRouteLog(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -263,6 +264,7 @@ class CallMonitorService : LifecycleService() {
             }
 
             L.i("Service", "kickoff: starting recorder")
+            if (!manualMode) callRouteLog.start()
             val callId = container.storage.newCallId()
             currentCallId = callId
             container.recorder.start(
@@ -329,6 +331,7 @@ class CallMonitorService : LifecycleService() {
      */
     private suspend fun stopRecordingAndAwait(reason: String) {
         L.i("Service", "stopRecording reason=$reason")
+        callRouteLog.stop()
         val id = currentCallId
         val startedAt = callStartedAt
         val firstSeenAt = callFirstSeenAt

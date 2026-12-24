@@ -26,7 +26,7 @@ assignees: ''
 ## Logs
 
 ```
-adb logcat -d -s RecorderController RecorderService AudioRecorderJob CallMonitorService > log.txt
+adb logcat -d -s Callrec > log.txt
 ```
 
 <!-- Attach log.txt. Remove phone numbers and contact names first.
