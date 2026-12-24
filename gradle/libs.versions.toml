@@ -6,7 +6,7 @@
 haze = "2.2.0"
 # Build tools
 agp = "9.5.1"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.13"
 spotless = "8.12.0"
 
@@ -40,7 +40,7 @@ documentfile = "1.1.0"
 
 # Coroutines / serialization
 coroutines = "1.11.0"
-serialization = "1.12.0"
+serialization = "1.13.0"
 
 # IPC / privileged
 shizuku = "13.1.5"
